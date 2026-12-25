@@ -4,7 +4,7 @@ import { uzOn } from "@/lib/lang";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Bot, Brain, CalendarDays, CheckCircle2, Copy, Globe2, ListChecks, LogIn, Mic, RefreshCw, RotateCcw, ScanSearch, Send, Sparkles, Square, Trash2 } from "lucide-react";
+import { Bot, Brain, CalendarDays, CheckCircle2, Copy, Globe2, ListChecks, LogIn, Mic, RefreshCw, RotateCcw, ScanSearch, Send, Square, Trash2 } from "lucide-react";
 import { useApp, today, newId, type ChatMsg } from "@/lib/store";
 import { usePlan } from "@/lib/usePlan";
 import { useAI, aiErrorText, type SampleOpts } from "@/lib/ai";
@@ -13,7 +13,7 @@ import { offlineAnswer, offlineTask } from "@/lib/offline";
 import { takePending } from "@/lib/mentorBus";
 import { splitNext } from "@/lib/mentorText";
 import { EVENTS } from "@/data/events";
-import { Page, PageHead } from "@/components/kit";
+import { Page } from "@/components/kit";
 import { homeName } from "@/lib/countries";
 import { majorNames } from "@/lib/fields";
 import { PlanEmpty } from "@/components/PlanEmpty";
@@ -283,25 +283,19 @@ export default function Mentor() {
 
   return (
     <Page fill>
-      <div className="max-lg:flex max-lg:h-full max-lg:flex-col">
-      <div className="flex items-center justify-between gap-2 lg:hidden">
-        <h1 className="font-display text-xl font-bold">{M.title}</h1>
+      <div className="flex h-full flex-col">
+      <div className="flex shrink-0 items-center justify-between gap-2">
+        <h1 className="font-display text-xl font-bold lg:text-3xl">{M.title}</h1>
         <div className="flex min-w-0 items-center gap-1.5">
           <span className={`truncate text-xs font-semibold ${serverMode || ai.sample ? "text-mint" : "text-muted"}`}>{badge}</span>
           {chat.length > 0 && <button onClick={() => void clear()} aria-label={M.clear} className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-muted"><RotateCcw size={15} /></button>}
         </div>
       </div>
-      <div className="max-lg:hidden">
-      <PageHead title={M.title} lead={ru ? "Стратег, консультант и коуч в одном. Помнит тебя между разговорами, знает твой профиль, проект и эссе, проверяет свежие данные в интернете и сам добавляет задачи и даты." : uzOn() ? "Strateg, maslahatchi va murabbiy bir joyda. Suhbatlar orasida seni eslaydi, profiling, loyihang va esselaringni biladi, internetdan yangi faktlarni tekshiradi hamda sen uchun vazifa va sanalarni qoʻshadi." : "Strategist, consultant and coach in one. Remembers you between chats, knows your profile, project and essays, checks fresh facts on the web and adds tasks and dates for you."}>
-        <span className={`chip ${serverMode || ai.sample ? "border-mint/40 text-mint" : "text-muted"}`}><Sparkles size={14} /> {badge}</span>
-        {chat.length > 0 && <button onClick={() => void clear()} className="chip text-muted hover:text-ink"><RotateCcw size={14} /> {M.clear}</button>}
-      </PageHead>
-      </div>
 
       {authReady && hasServer && !user && (
         <div className="mt-3 flex items-center gap-3 rounded-2xl border border-lilac/40 bg-accent-soft/50 p-3 text-sm sm:mt-4 sm:p-4">
           <Brain size={18} className="shrink-0 text-lilac max-sm:hidden" />
-          <span className="flex-1 leading-snug max-sm:line-clamp-3 max-sm:text-[13px]">{ru ? "Войди в аккаунт, и ментор станет полноценным ИИ: запомнит тебя, проверит факты в интернете и сохранит прогресс на всех устройствах." : uzOn() ? "Toʻliq AI mentorni ochish uchun hisobingga kir: u seni eslaydi, faktlarni internetda tekshiradi va natijalarni qurilmalar orasida sinxronlaydi." : "Sign in to unlock the full AI mentor: it remembers you, checks facts on the web and syncs progress across devices."}</span>
+          <span className="flex-1 leading-snug max-sm:line-clamp-3 max-sm:text-[13px]">{ru ? "Войди в аккаунт, и ментор станет полноценным ИИ: запомнит тебя, будет сам вносить задачи и даты и сохранит прогресс на всех устройствах." : uzOn() ? "Toʻliq AI mentorni ochish uchun hisobingga kir: u seni eslaydi, vazifa va sanalarni oʻzi qoʻshadi va natijalarni qurilmalar orasida sinxronlaydi." : "Sign in to unlock the full AI mentor: it remembers you, adds tasks and dates itself and syncs progress across devices."}</span>
           <Link href="/login?next=/mentor" className="btn-primary shrink-0 !px-4 !py-2 text-sm"><LogIn size={16} /> {ru ? "Войти" : uzOn() ? "Kirish" : "Sign in"}</Link>
         </div>
       )}
@@ -309,8 +303,8 @@ export default function Mentor() {
         <p className="mt-4 rounded-2xl border border-line p-4 text-sm text-muted">{ERR[locale].ai_disabled}</p>
       )}
 
-      <div className="mt-3 min-h-0 flex-1 gap-4 max-lg:flex max-lg:flex-col lg:mt-6 lg:grid lg:grid-cols-[1fr_300px]">
-        <section className="flex min-h-0 flex-1 flex-col lg:min-h-[560px] lg:rounded-[22px] lg:border lg:border-line lg:bg-card lg:p-6">
+      <div className="mt-3 flex min-h-0 flex-1 flex-col gap-4 lg:mt-4 lg:grid lg:grid-cols-[1fr_300px] lg:grid-rows-[minmax(0,1fr)]">
+        <section className="flex min-h-0 flex-1 flex-col lg:rounded-[22px] lg:border lg:border-line lg:bg-card lg:p-5">
           <div className="no-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain">
             <Bubble role="assistant" text={ru ? `Привет${profile.name ? `, ${profile.name}` : ""}! Я вижу твой профиль, план и${n ? ` проект «${n.title}»` : " что ниши пока нет"}. Спрашивай что угодно: стратегия, вузы, гранты, проект, эссе, экзамены, события. Скажи «добавь» или «напомни», и я сам внесу это в план.` : uzOn() ? `Salom${profile.name ? `, ${profile.name}` : ""}! Men profiling, rejang va${n ? ` "${n.title}" loyihangni` : " hali nishang yoʻqligini"} koʻryapman. Xohlagan narsani soʻra: strategiya, universitetlar, grantlar, loyiha, esselar, imtihonlar, tadbirlar. "Qoʻsh" yoki "eslat" desang, rejangga kiritib qoʻyaman.` : `Hi${profile.name ? `, ${profile.name}` : ""}! I can see your profile, plan and${n ? ` project "${n.title}"` : " that you don't have a niche yet"}. Ask anything: strategy, universities, scholarships, project, essays, exams, events. Say "add" or "remind me" and I'll put it in your plan.`} />
             {chat.length === 0 && !busy && (
@@ -366,7 +360,7 @@ export default function Mentor() {
             )}
           </form>
         </section>
-        <aside className="hidden space-y-4 lg:block">
+        <aside className="no-scrollbar hidden min-h-0 space-y-4 overflow-y-auto overscroll-contain lg:block">
           <section className="card p-5">
             <h2 className="eyebrow">{W.modes}</h2>
             <div className="mt-3 grid grid-cols-2 gap-2">

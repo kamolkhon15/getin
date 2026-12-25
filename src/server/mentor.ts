@@ -477,7 +477,7 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
     const cardsText = cards.map((c) => cardText(c.card)).join("\n\n").slice(0, p.compact ? 4500 : 20000);
     // A roomy model gets the whole handbook, so most answers need a single request.
     const sys = `${persona(false)}\n\n${p.compact ? "" : `${KNOWLEDGE}\n\n`}# GETIN ADVICE CARDS ON THIS TOPIC (Russian, reviewed ${KB_REVIEWED})\n${cardsText || "(nothing close, use search_knowledge)"}\n\n${contextBlock.slice(0, p.compact ? 6000 : 40000)}`;
-    const msgs: OaMessage[] = [{ role: "system", content: sys }];
+    const msgs: OaMessage[] = [{ role: "system", content: p.thinks ? `${sys}\n\nThink very briefly before answering: at most 60 words of private reasoning, no drafts. The student is waiting.` : sys }];
     for (const h of history.slice(p.compact ? -6 : -16)) msgs.push({ role: h.role === "assistant" ? "assistant" : "user", content: scrub(h.text).slice(0, p.compact ? 900 : 3000) });
     msgs.push({ role: "user", content: scrub(question) });
     let tools: OaTool[] | undefined = OA_TOOLS;

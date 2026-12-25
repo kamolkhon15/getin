@@ -96,7 +96,7 @@ const stripThink = (s: string) => s.replace(/<think>[\s\S]*?<\/think>\s*/g, "").
 /** What happened on each try, for the logs and the live check: "model: 3s first, 11s, stop". */
 export type Trace = string[];
 
-interface ChatReq { messages: OaMessage[]; tools?: OaTool[]; maxTokens?: number; json?: boolean; onText?: (d: string) => void; signal?: AbortSignal; effort?: "none" | "low" | "medium" | "high"; trace?: Trace; /** Start from a later model of the list: "ask again" should not hit the same slow one. */ skip?: number }
+interface ChatReq { messages: OaMessage[]; tools?: OaTool[]; maxTokens?: number; json?: boolean; onText?: (d: string) => void; signal?: AbortSignal; effort?: "none" | "minimal" | "low" | "medium" | "high"; trace?: Trace; /** Start from a later model of the list: "ask again" should not hit the same slow one. */ skip?: number; /** How long the reader can wait for the first visible word. */ visibleMs?: number }
 
 /** Free models that were silent a moment ago, until when to try others first. */
 const slow = () => (shared.__getinSlow ??= new Map<string, number>());
@@ -114,9 +114,8 @@ export async function openaiChat(p: Provider, req: ChatReq) {
   for (const model of models.slice(0, 3)) {
     let said = false;
     try {
-      // Without hidden thinking the first words come in a second or two instead of a minute.
-      // GLM can't switch it off, so it thinks as little as possible.
-      const effort = req.effort === "none" && /\/glm-/.test(model) ? "low" : req.effort;
+      // The free models on OpenRouter refuse to answer without thinking, so "none" becomes the least they accept.
+      const effort = req.effort === "none" ? "minimal" : req.effort;
       const r = await chatOnce(p, model, { ...req, effort, onText: (d) => { said = true; req.onText?.(d); } });
       if (r.text || r.toolCalls.length) return r;
       last = new LlmError("upstream", `${model} gave an empty answer (${r.finish || "no finish"})`);
@@ -131,8 +130,8 @@ export async function openaiChat(p: Provider, req: ChatReq) {
   throw last ?? new LlmError("upstream", "no free model is available");
 }
 
-/** Silence limits: until the first sign of life, until the first visible word, and between two chunks. */
-const WAIT = { start: 20_000, visible: 45_000, gap: 25_000 };
+/** Silence limits: until the first sign of life, until the first visible word (thinking counts as life, not as an answer), and between two chunks. */
+const WAIT = { start: 20_000, visible: 100_000, gap: 25_000 };
 
 async function chatOnce(p: Provider, model: string, req: ChatReq) {
   const router = p.id === "openrouter";
@@ -203,7 +202,7 @@ async function chatOnce(p: Provider, model: string, req: ChatReq) {
         if (think || ch.delta?.content || ch.delta?.tool_calls?.length) {
           first ||= sec();
           // Thinking may go on for a while, but not forever: the student is looking at an empty bubble.
-          const left = shown || calls.length || !quick ? WAIT.gap : Math.min(WAIT.gap, WAIT.visible - (Date.now() - t0));
+          const left = shown || calls.length || !quick ? WAIT.gap : Math.min(WAIT.gap, (req.visibleMs ?? WAIT.visible) - (Date.now() - t0));
           wind(Math.max(1, left));
         }
         if (ch.delta?.content) {
