@@ -207,6 +207,8 @@ export interface EssayReview {
   marks?: EssayMark[];
   ideas?: { title: string; text: string }[];
   ai?: AiCheck;
+  /** What an AI review was made from: the same text gets the same score. */
+  of?: { key: string; locale: Locale };
 }
 
 export interface EssayDoc {

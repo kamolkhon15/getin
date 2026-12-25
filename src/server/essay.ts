@@ -2,6 +2,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { BETAS, aiErrorCode, claude } from "./claude";
 import { LlmError, openaiChat, providers } from "./llm";
 import { KB, cardText } from "@/lib/kb";
+import { localReview } from "@/lib/essay";
 import { realQuote } from "@/lib/essayMarks";
 import type { EssayDoc, EssayMark, EssayReview, Locale, MarkCat } from "@/lib/types";
 
@@ -268,7 +269,13 @@ export function noReadyText(s: string, essay: string) {
 const CATS: MarkCat[] = ["grammar", "spelling", "punctuation", "cliche", "vague", "style", "logic"];
 const LANGUAGE = new Set<MarkCat>(["grammar", "spelling", "punctuation"]);
 
-export function readReview(o: Record<string, unknown>, x: Pick<EssayInput, "kind" | "text">): AiReview | null {
+/** A free model's numbers jump between runs, so half of each score comes from countable things (numbers, clichés, rhythm, length), and steps are of 5. */
+const steady = (ai: number, rule: number | undefined) => Math.round((rule === undefined ? ai : (ai + rule) / 2) / 5) * 5;
+
+export function readReview(o: Record<string, unknown>, x: Pick<EssayInput, "kind" | "text" | "limit">): AiReview | null {
+  const rules = new Map(localReview({ id: "", prompt: "", updatedAt: "", history: [], ...x }, "en").scores.map((s) => [s.key, s.value]));
+  // The rules don't see grammar.
+  rules.delete("language");
   const rubric = RUBRIC[x.kind];
   const raw = obj(o.scores);
   const scores: EssayReview["scores"] = [];
@@ -277,7 +284,7 @@ export function readReview(o: Record<string, unknown>, x: Pick<EssayInput, "kind
     const v = raw[key];
     const value = Math.round(Number(Array.isArray(v) ? v[0] : obj(v).value ?? v));
     if (!Number.isFinite(value)) continue;
-    const val = Math.max(0, Math.min(100, value));
+    const val = steady(Math.max(0, Math.min(100, value)), rules.get(key));
     scores.push({ key, label: key, value: val, note: str(Array.isArray(v) ? v[1] : obj(v).note, 300) });
     sum += val * w;
     weight += w;
@@ -297,7 +304,7 @@ export function readReview(o: Record<string, unknown>, x: Pick<EssayInput, "kind
     marks.push({ id: `a${i}`, cat, quote, before: x.text.slice(Math.max(0, at - 24), at), ...(fix ? { fix } : {}), why });
   });
   return {
-    score: Math.round(sum / weight), scores, verdict, marks: marks.slice(0, 20),
+    score: Math.round(sum / weight / 5) * 5, scores, verdict, marks: marks.slice(0, 20),
     strengths: arr(o.strengths).map((s) => str(s, 400)).filter(Boolean).slice(0, 4),
     fixes: arr(o.fixes).map(obj).map((f) => ({ issue: str(f.issue, 160), how: noReadyText(str(f.how, 700), x.text), quote: realQuote(x.text, str(f.quote)) ?? undefined })).filter((f) => f.issue && f.how).slice(0, 6),
     ideas: arr(o.ideas).map(obj).map((f) => ({ title: str(f.title, 120), text: noReadyText(str(f.text, 700), x.text) })).filter((f) => f.title && f.text).slice(0, 5),
