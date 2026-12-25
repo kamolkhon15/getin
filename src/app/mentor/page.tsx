@@ -135,7 +135,7 @@ export default function Mentor() {
   ];
 
   /** Signed in: the real mentor on the server, with memory, web search and actions. */
-  const sendServer = async (question: string) => {
+  const sendServer = async (question: string, again = false) => {
     if (!profile) return;
     const before = lines;
     setLines((l) => [...l, { role: "user", text: question }]);
@@ -149,7 +149,7 @@ export default function Mentor() {
     try {
       const r = await fetch("/api/mentor", {
         method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", signal: ctl.current.signal,
-        body: JSON.stringify({ message: question, locale, date: today(), context: mentorContext(profile, plan.unis, extra, plan.date, plan.open, done) }),
+        body: JSON.stringify({ message: question, locale, date: today(), ...(again ? { skip: 1 } : {}), context: mentorContext(profile, plan.unis, extra, plan.date, plan.open, done) }),
       });
       if (!r.ok || !r.body) {
         const d = (await r.json().catch(() => ({}))) as { error?: string };
@@ -226,14 +226,15 @@ export default function Mentor() {
     setChat([...history, { role: "assistant", text: answer }]);
   };
 
-  const send = async (text: string) => {
+  /** `again`: the student was not happy with the answer, so another model gives the next one. */
+  const send = async (text: string, again = false) => {
     const question = text.trim();
     if (!question || busy || !profile) return;
     setQ("");
     if (boxRef.current) boxRef.current.style.height = "";
     setActs([]);
     setBusy(true);
-    if (serverMode) await sendServer(question);
+    if (serverMode) await sendServer(question, again);
     else await sendLocal(question);
     setBusy(false);
   };
@@ -335,7 +336,7 @@ export default function Mentor() {
                     ))}
                     <CopyButton text={m.text} label={W.copy} done={W.copied} />
                     {chat[i - 1]?.role === "user" && (
-                      <button onClick={() => void send(chat[i - 1].text)} aria-label={W.again} title={W.again} className="grid h-8 w-8 place-items-center rounded-full text-muted hover:text-ink"><RefreshCw size={14} /></button>
+                      <button onClick={() => void send(chat[i - 1].text, true)} aria-label={W.again} title={W.again} className="grid h-8 w-8 place-items-center rounded-full text-muted hover:text-ink"><RefreshCw size={14} /></button>
                     )}
                   </div>
                 )}
