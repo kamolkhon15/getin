@@ -113,7 +113,7 @@ export function loopStart(s: string) {
 /** What happened on each try, for the logs and the live check: "model: 3s first, 11s, stop". */
 export type Trace = string[];
 
-interface ChatReq { messages: OaMessage[]; tools?: OaTool[]; maxTokens?: number; json?: boolean; onText?: (d: string) => void; signal?: AbortSignal; effort?: "none" | "minimal" | "low" | "medium" | "high"; trace?: Trace; /** Start from a later model of the list: "ask again" should not hit the same slow one. */ skip?: number; /** How long the reader can wait for the first visible word. */ visibleMs?: number }
+interface ChatReq { messages: OaMessage[]; tools?: OaTool[]; /** The answer must be a tool call. */ mustCall?: boolean; maxTokens?: number; json?: boolean; onText?: (d: string) => void; signal?: AbortSignal; effort?: "none" | "minimal" | "low" | "medium" | "high"; trace?: Trace; /** Start from a later model of the list: "ask again" should not hit the same slow one. */ skip?: number; /** How long the reader can wait for the first visible word. */ visibleMs?: number }
 
 /** Free models that were silent a moment ago, until when to try others first. */
 const slow = () => (shared.__getinSlow ??= new Map<string, number>());
@@ -159,7 +159,7 @@ async function chatOnce(p: Provider, model: string, req: ChatReq) {
     ...(router ? { provider: { data_collection: "deny" }, reasoning: effort === "none" ? { enabled: false } : { effort } } : {}),
     // GLM and Gemma think for a long time unless told not to; gpt-oss takes the usual effort setting.
     ...(p.id === "cloudflare" ? (/\/(?:glm|gemma)-/.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : { reasoning_effort: "low" }) : {}),
-    ...(req.tools?.length ? { tools: req.tools, tool_choice: "auto" } : {}),
+    ...(req.tools?.length ? { tools: req.tools, tool_choice: req.mustCall ? "required" : "auto" } : {}),
     ...(req.json ? { response_format: { type: "json_object" } } : {}),
     ...(env("AI_REASONING_EFFORT") ? { reasoning_effort: env("AI_REASONING_EFFORT") } : {}),
   };

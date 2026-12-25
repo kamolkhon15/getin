@@ -18,8 +18,8 @@ export interface Insider {
   wide?: boolean;
   /** After this day the item is history (a deadline has passed). */
   until?: string;
-  /** What it means for this student right now, said before the general text. */
-  now?: (a: Ask) => L3 | null;
+  /** What it means for this student right now: takes the place of the title and goes before the general text. */
+  now?: (a: Ask) => { title: L3; text: L3 } | null;
   /** How much it matters for this student: 0 no, 3 can cost the whole application. */
   when: (a: Ask) => number;
 }
@@ -76,9 +76,12 @@ export const INSIDER: Insider[] = [
     now: ({ score }) => {
       const has = ([["SAT", 1200], ["IELTS", 7], ["TOEFL", 94]] as const).filter(([t, min]) => (score(t) ?? 0) >= min).map(([t]) => `${t} ${score(t)}`).join(", ");
       return has ? {
-        ru: `Твой результат уже подходит (${has}): если с выдачи сертификата не прошло 180 дней, подай заявку сейчас.`,
-        en: `Your score already qualifies (${has}): if the certificate is less than 180 days old, apply now.`,
-        uz: `Natijang allaqachon mos (${has}): sertifikat berilganiga 180 kun boʻlmagan boʻlsa, hoziroq ariza ber.`,
+        title: { ru: `Государство уже должно тебе деньги за экзамен (${has})`, en: `The state already owes you an exam refund (${has})`, uz: `Davlat senga imtihon pulini qaytarishi kerak (${has})` },
+        text: {
+          ru: "Твой результат уже подходит, пересдавать для этого не нужно. Если с выдачи сертификата не прошло 180 дней, подай заявку сейчас.",
+          en: "Your score already qualifies, no retake needed. If the certificate is less than 180 days old, apply now.",
+          uz: "Natijang allaqachon mos, buning uchun qayta topshirish shart emas. Sertifikat berilganiga 180 kun boʻlmagan boʻlsa, hoziroq ariza ber.",
+        },
       } : null;
     },
     when: ({ uz, score }) => (!uz ? 0 : (score("SAT") ?? 0) >= 1200 || (score("IELTS") ?? 0) >= 7 || (score("TOEFL") ?? 0) >= 94 ? 3 : 1),
@@ -272,7 +275,8 @@ export function trapsFor(profile: StudentProfile, unis: University[], date: stri
     score: (t) => profile.tests.find((x) => x.type === t)?.score ?? null,
   };
   return INSIDER.filter((x) => !x.until || x.until >= date)
-    .map((x) => ({ id: x.id, title: x.title[l], text: [x.now?.(ask)?.[l], x.text[l]].filter(Boolean).join(" "), source: x.source, weight: x.when(ask), wide: !!x.wide }))
+    .map((x) => ({ x, now: x.now?.(ask) }))
+    .map(({ x, now }) => ({ id: x.id, title: (now?.title ?? x.title)[l], text: [now?.text[l], x.text[l]].filter(Boolean).join(" "), source: x.source, weight: x.when(ask), wide: !!x.wide }))
     .filter((x) => x.weight > 0)
     .sort((a, b) => b.weight - a.weight);
 }
