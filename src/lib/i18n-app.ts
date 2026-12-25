@@ -29,7 +29,7 @@ export const appText = {
       remove: "Удалить",
     },
     mentor: {
-      title: "Ментор", lead: "Стратегия, эссе, экзамены. Знает твой профиль.", ph: "Спроси что угодно про поступление", send: "Отправить",
+      title: "Ментор", lead: "Стратегия, эссе, экзамены. Знает твой профиль.", ph: "Спроси что угодно", send: "Отправить",
       quick: "Быстрые вопросы", knows: "Ментор знает", ai: "Отвечает Claude", local: "Отвечает по твоему профилю", clear: "Очистить чат",
       hello: "Привет! Я посмотрел твой профиль. О чём поговорим: экзамены, эссе или конкретный вуз?", thinking: "Думаю…", error: "Не получилось ответить. Попробуй ещё раз.",
     },
@@ -71,7 +71,7 @@ export const appText = {
       remove: "Remove",
     },
     mentor: {
-      title: "Mentor", lead: "Strategy, essays, tests. Knows your profile.", ph: "Ask anything about admissions", send: "Send",
+      title: "Mentor", lead: "Strategy, essays, tests. Knows your profile.", ph: "Ask anything", send: "Send",
       quick: "Quick questions", knows: "Mentor knows", ai: "Answered by Claude", local: "Answers from your profile", clear: "Clear chat",
       hello: "Hi! I've looked at your profile. Tests, essays or a specific university?", thinking: "Thinking…", error: "Couldn't answer. Try again.",
     },

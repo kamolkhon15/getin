@@ -10,7 +10,7 @@ export const POST = handle(async (req: Request) => {
   const user = await requireUser();
   const cfg = aiConfig();
   if (!cfg.enabled) throw new HttpError(503, "ai_disabled");
-  const b = await readJson<{ message?: string; context?: string; locale?: string }>(req, 200_000);
+  const b = await readJson<{ message?: string; context?: string; locale?: string; date?: string }>(req, 200_000);
   const question = String(b.message ?? "").trim().slice(0, 4000);
   if (!question) throw new HttpError(400, "empty_message");
   await bump(`mentor:${user.id}`, cfg.mentorDaily);
@@ -23,7 +23,7 @@ export const POST = handle(async (req: Request) => {
       };
       try {
         await runMentor({
-          userId: user.id, userName: user.name, question, context: String(b.context ?? ""),
+          userId: user.id, userName: user.name, question, context: String(b.context ?? ""), date: typeof b.date === "string" ? b.date : undefined,
           locale: b.locale === "en" || b.locale === "uz" ? b.locale : "ru", emit, signal: req.signal,
         });
       } catch (e) {

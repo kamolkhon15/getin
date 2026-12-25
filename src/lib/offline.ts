@@ -1,6 +1,7 @@
 import { agentReply } from "./mentor";
 import { trackOf, type TrackId } from "./fields";
-import { findCards, KB, KB_REVIEWED, type KbCard } from "./kb";
+import { findCards, hasLocal, KB, KB_REVIEWED, localCard, type KbCard } from "./kb";
+import { skillAnswer, type Turn } from "./skills";
 import type { Extra } from "./store";
 import type { Locale, RoadmapStep, StudentProfile, University } from "./types";
 import type { Nudge } from "./brain";
@@ -30,12 +31,13 @@ function opener(card: KbCard, profile: StudentProfile, unis: University[], l: Lo
  * The mentor without any AI: answers from the knowledge base and the student's own plan.
  * Used for guests, when no AI key is configured, or when the free AI limit is used up.
  */
-export function offlineAnswer(q: string, profile: StudentProfile, unis: University[], extra: Extra, date: string, open: RoadmapStep[], nudges: Nudge[], l: Locale, done: string[] = []) {
+export function offlineAnswer(q: string, profile: StudentProfile, unis: University[], extra: Extra, date: string, open: RoadmapStep[], nudges: Nudge[], l: Locale, done: string[] = [], history: Turn[] = []) {
+  const skill = skillAnswer(q, { profile, unis, extra, date, open, done, l }, history);
+  if (skill) return skill;
   const own = trackOf(profile);
   if (own && Object.values(own.ask).includes(q.trim())) {
-    // The cards are in Russian only, so other languages get the field summary alone.
-    const card = l === "ru" && FIELD_CARD[own.id] ? KB.find((c) => c.id === FIELD_CARD[own.id]) : undefined;
-    return [agentReply(q, profile, unis, extra, date, open, l, done), card ? `${card.title}\n${card.text}` : ""].filter(Boolean).join("\n\n");
+    const card = KB.find((c) => c.id === FIELD_CARD[own.id] && hasLocal(c, l));
+    return [agentReply(q, profile, unis, extra, date, open, l, done), card ? `**${localCard(card, l).title}**\n${localCard(card, l).text}` : ""].filter(Boolean).join("\n\n");
   }
   if (PERSONAL.test(q)) return agentReply(q, profile, unis, extra, date, open, l, done);
   const hits = findCards(q, 3);
@@ -47,11 +49,11 @@ export function offlineAnswer(q: string, profile: StudentProfile, unis: Universi
   const links = best.card.links?.map((x) => `${x.title}: ${x.url}`).join("\n");
   return [
     first,
-    `${best.card.title}\n${best.card.text}`,
+    `**${localCard(best.card, l).title}**\n${localCard(best.card, l).text}`,
     links ? `${l === "ru" ? "Официальные ссылки" : l === "uz" ? "Rasmiy havolalar" : "Official links"}:\n${links}` : "",
-    more.length ? `${l === "ru" ? "Ещё по теме" : l === "uz" ? "Shu mavzuda yana" : "Related"}: ${more.map((m) => `«${m.card.title}»`).join(", ")}` : "",
+    more.length ? `${l === "ru" ? "Ещё по теме" : l === "uz" ? "Shu mavzuda yana" : "Related"}: ${more.map((m) => `«${localCard(m.card, l).title}»`).join(", ")}` : "",
     next ? `${l === "ru" ? "Твой следующий шаг" : l === "uz" ? "Keyingi qadaming" : "Your next step"}: ${next}` : "",
-    l === "ru" ? `(Ответ из базы знаний Getin, проверено: ${KB_REVIEWED}. Даты и суммы сверяй на официальных сайтах.)` : l === "uz" ? `(Getin bilimlar bazasidan javob, tekshirilgan: ${KB_REVIEWED}; kartochkalar hozircha rus tilida. Sana va summalarni rasmiy saytlarda tekshir.)` : `(From Getin's knowledge base, reviewed ${KB_REVIEWED}; the cards are in Russian for now.)`,
+    l === "ru" ? `(Ответ из базы знаний Getin, проверено: ${KB_REVIEWED}. Даты и суммы сверяй на официальных сайтах.)` : l === "uz" ? `(Getin bilimlar bazasidan javob, tekshirilgan: 2026-yil dekabr. Sana va summalarni rasmiy saytlarda tekshir.)` : `(From Getin's knowledge base, reviewed December 2026. Check dates and amounts on official sites.)`,
   ].filter(Boolean).join("\n\n");
 }
 

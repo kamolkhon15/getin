@@ -4,13 +4,14 @@ import { uzOn } from "@/lib/lang";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Bot, Brain, CheckCircle2, Globe2, LogIn, RotateCcw, Send, Sparkles, Square, Trash2 } from "lucide-react";
+import { Bot, Brain, CalendarDays, CheckCircle2, Copy, Globe2, ListChecks, LogIn, Mic, RefreshCw, RotateCcw, ScanSearch, Send, Sparkles, Square, Trash2 } from "lucide-react";
 import { useApp, today, newId, type ChatMsg } from "@/lib/store";
 import { usePlan } from "@/lib/usePlan";
 import { useAI, aiErrorText, type SampleOpts } from "@/lib/ai";
 import { agentPrompt, agentQuick, mentorContext } from "@/lib/mentor";
 import { offlineAnswer, offlineTask } from "@/lib/offline";
 import { takePending } from "@/lib/mentorBus";
+import { splitNext } from "@/lib/mentorText";
 import { EVENTS } from "@/data/events";
 import { Page, PageHead } from "@/components/kit";
 import { homeName } from "@/lib/countries";
@@ -18,14 +19,21 @@ import { majorNames } from "@/lib/fields";
 import { PlanEmpty } from "@/components/PlanEmpty";
 import type { TestType } from "@/lib/types";
 
-interface Line { role: "user" | "assistant"; text: string; actions?: string[]; sources?: { url: string; title: string }[] }
+interface Line { role: "user" | "assistant"; text: string; actions?: string[]; sources?: { url: string; title: string }[]; next?: string[] }
 interface Memory { id: number; category: string; fact: string }
 
 const ERR = {
-  ru: { rate_limited: "На сегодня лимит сообщений ментору исчерпан. Завтра продолжим!", ai_disabled: "ИИ-ключ ещё не подключён: ментор отвечает из базы знаний Getin и по твоему плану.", not_signed_in: "Сессия закончилась, войди снова.", def: "Ментор сейчас не ответил. Попробуй ещё раз через минуту." },
-  en: { rate_limited: "You've used today's mentor messages. Let's continue tomorrow!", ai_disabled: "No AI key connected yet: the mentor answers from Getin's knowledge base and your plan.", not_signed_in: "Your session ended, please sign in again.", def: "The mentor didn't answer. Try again in a minute." },
-  uz: { rate_limited: "Bugungi mentor xabarlari limiti tugadi. Ertaga davom etamiz!", ai_disabled: "AI kaliti hali ulanmagan: mentor Getin bilimlar bazasi va rejang asosida javob beradi.", not_signed_in: "Sessiya tugadi, qaytadan kir.", def: "Mentor hozir javob bermadi. Bir daqiqadan keyin yana urinib koʻr." },
+  ru: { rate_limited: "Лимит ИИ на сегодня закончился, завтра он обновится. Пока отвечаю из базы знаний Getin и по твоему плану:", ai_disabled: "ИИ-ключ ещё не подключён: ментор отвечает из базы знаний Getin и по твоему плану.", not_signed_in: "Сессия закончилась, войди снова.", def: "Ментор сейчас не ответил. Попробуй ещё раз через минуту." },
+  en: { rate_limited: "You've used today's AI messages, they reset tomorrow. For now, from Getin's knowledge base and your plan:", ai_disabled: "No AI key connected yet: the mentor answers from Getin's knowledge base and your plan.", not_signed_in: "Your session ended, please sign in again.", def: "The mentor didn't answer. Try again in a minute." },
+  uz: { rate_limited: "Bugungi AI limiti tugadi, ertaga yangilanadi. Hozircha Getin bilimlar bazasi va rejang asosida:", ai_disabled: "AI kaliti hali ulanmagan: mentor Getin bilimlar bazasi va rejang asosida javob beradi.", not_signed_in: "Sessiya tugadi, qaytadan kir.", def: "Mentor hozir javob bermadi. Bir daqiqadan keyin yana urinib koʻr." },
 };
+
+const WORDS = {
+  ru: { copy: "Скопировать", copied: "Скопировано", again: "Спросить ещё раз", modes: "Что умеет ментор", list: [["Разбор профиля", "Разбери мой профиль честно"], ["Список вузов", "Проверь мой список вузов"], ["План недели", "Составь мне план на неделю"], ["Пробное интервью", "Проведи пробное интервью"]] },
+  en: { copy: "Copy", copied: "Copied", again: "Ask again", modes: "What the mentor can do", list: [["Profile review", "Review my profile honestly"], ["University list", "Check my university list"], ["Week plan", "Plan my week"], ["Mock interview", "Do a mock interview with me"]] },
+  uz: { copy: "Nusxalash", copied: "Nusxalandi", again: "Yana soʻrash", modes: "Mentor nimalar qila oladi", list: [["Profil tahlili", "Profilimni halol tahlil qil"], ["Universitetlar", "Universitetlar roʻyxatimni tekshir"], ["Haftalik reja", "Haftalik reja tuz"], ["Sinov intervyu", "Sinov intervyu oʻtkaz"]] },
+} as const;
+const MODE_ICON = [ScanSearch, ListChecks, CalendarDays, Mic];
 
 export default function Mentor() {
   const { t, locale, profile, ready, done, extra, setChat, updateExtra, addCustomTask, user, authReady, hasServer, serverAi, flush, applyServer } = useApp();
@@ -34,13 +42,13 @@ export default function Mentor() {
   const ai = useAI();
   const ru = locale === "ru";
   /** Without AI, still carry out "add a task" requests so the mentor's promise in its greeting holds. */
-  const offline = (question: string) => {
+  const offline = (question: string, before: Line[]) => {
     const task = offlineTask(question);
     if (task) {
       addCustomTask(task.title, task.minutes);
       return ru ? `Готово, добавил в задачи на сегодня: «${task.title}» (${task.minutes} мин).` : uzOn() ? `Tayyor, bugungi vazifalarga qoʻshildi: "${task.title}" (${task.minutes} daq).` : `Done, added to today's tasks: "${task.title}" (${task.minutes} min).`;
     }
-    return offlineAnswer(question, profile!, plan.unis, extra, plan.date, plan.open, plan.nudges, locale, done);
+    return offlineAnswer(question, profile!, plan.unis, extra, plan.date, plan.open, plan.nudges, locale, done, before);
   };
   const serverMode = !!user && serverAi.enabled;
   const [q, setQ] = useState("");
@@ -51,6 +59,7 @@ export default function Mentor() {
   const [lines, setLines] = useState<Line[]>([]);
   const [memory, setMemory] = useState<Memory[] | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLTextAreaElement>(null);
   const ctl = useRef<AbortController | null>(null);
   const sentPending = useRef(false);
   const chat: Line[] = serverMode ? lines : extra.chat;
@@ -128,6 +137,7 @@ export default function Mentor() {
   /** Signed in: the real mentor on the server, with memory, web search and actions. */
   const sendServer = async (question: string) => {
     if (!profile) return;
+    const before = lines;
     setLines((l) => [...l, { role: "user", text: question }]);
     setLive("");
     setStatus(M.thinking);
@@ -139,7 +149,7 @@ export default function Mentor() {
     try {
       const r = await fetch("/api/mentor", {
         method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", signal: ctl.current.signal,
-        body: JSON.stringify({ message: question, locale, context: mentorContext(profile, plan.unis, extra, plan.date, plan.open, done) }),
+        body: JSON.stringify({ message: question, locale, date: today(), context: mentorContext(profile, plan.unis, extra, plan.date, plan.open, done) }),
       });
       if (!r.ok || !r.body) {
         const d = (await r.json().catch(() => ({}))) as { error?: string };
@@ -157,13 +167,13 @@ export default function Mentor() {
             const raw = buf.slice(0, i);
             buf = buf.slice(i + 1);
             if (!raw.trim()) continue;
-            const ev = JSON.parse(raw) as { t: string; d?: unknown; text?: string; actions?: string[]; sources?: Line["sources"]; state?: unknown; rev?: number };
-            if (ev.t === "text") { text += String(ev.d); setLive(text); setStatus(null); }
+            const ev = JSON.parse(raw) as { t: string; d?: unknown; text?: string; actions?: string[]; sources?: Line["sources"]; next?: string[]; state?: unknown; rev?: number };
+            if (ev.t === "text") { text += String(ev.d); setLive(splitNext(text).text); setStatus(null); }
             else if (ev.t === "status") setStatus(String(ev.d));
             else if (ev.t === "memory") void loadMemory();
             else if (ev.t === "error") err = String(ev.d);
             else if (ev.t === "done") {
-              final = { role: "assistant", text: ev.text ?? text, actions: ev.actions ?? [], sources: ev.sources ?? [] };
+              final = { role: "assistant", text: ev.text ?? text, actions: ev.actions ?? [], sources: ev.sources ?? [], next: ev.next ?? [] };
               if (ev.state && typeof ev.rev === "number") applyServer(ev.state as never, ev.rev);
             }
           }
@@ -174,11 +184,11 @@ export default function Mentor() {
     }
     const fin = final as Line | null;
     if (fin) setLines((l) => [...l, fin]);
-    else if (text) setLines((l) => [...l, { role: "assistant", text }]);
-    else if (err && ["ai_unavailable", "rate_limited_upstream", "ai_disabled", "def", "server_error"].includes(err)) {
+    else if (splitNext(text).text) setLines((l) => [...l, { role: "assistant", ...splitNext(text) }]);
+    else if (err && ["ai_unavailable", "rate_limited_upstream", "ai_disabled", "def", "server_error", "rate_limited"].includes(err)) {
       // The AI is out of free quota or unreachable: answer from the knowledge base instead of failing.
-      const note = ru ? "ИИ сейчас перегружен, поэтому отвечаю из базы знаний Getin:" : uzOn() ? "AI hozir band, shuning uchun Getin bilimlar bazasidan javob:" : "The AI is busy right now, so here's the answer from Getin's knowledge base:";
-      const off = offline(question);
+      const note = err === "rate_limited" ? ERR[locale].rate_limited : ru ? "ИИ сейчас перегружен, поэтому отвечаю из базы знаний Getin:" : uzOn() ? "AI hozir band, shuning uchun Getin bilimlar bazasidan javob:" : "The AI is busy right now, so here's the answer from Getin's knowledge base:";
+      const off = offline(question, before);
       setLines((l) => [...l, { role: "assistant", text: `${note}\n\n${off}` }]);
     } else if (err && err !== "cancelled") {
       const E = ERR[locale] as Record<string, string>;
@@ -202,8 +212,8 @@ export default function Mentor() {
         const msgs = [{ role: "user" as const, content: sys }, ...history.slice(-16).map((m) => ({ role: m.role, content: m.text }))];
         while (msgs.length > 1 && msgs[1].role !== "user") msgs.splice(1, 1);
         setLive(M.thinking);
-        const r = await ai.sample(msgs, { cache: false, signal: ctl.current.signal, onText: ({ text: tx }) => setLive(tx), ...(ai.tools ? { tools } : {}) });
-        answer = r.text;
+        const r = await ai.sample(msgs, { cache: false, signal: ctl.current.signal, onText: ({ text: tx }) => setLive(splitNext(tx).text), ...(ai.tools ? { tools } : {}) });
+        answer = splitNext(r.text).text;
       } catch (e) {
         const code = ai.fail(e);
         const partial = (e as { text?: string }).text;
@@ -211,7 +221,7 @@ export default function Mentor() {
         else if (code === "rate_limited") answer = aiErrorText(code, ru);
       }
     }
-    if (!answer) answer = offline(question);
+    if (!answer) answer = offline(question, history.slice(0, -1));
     setLive(null);
     setChat([...history, { role: "assistant", text: answer }]);
   };
@@ -220,6 +230,7 @@ export default function Mentor() {
     const question = text.trim();
     if (!question || busy || !profile) return;
     setQ("");
+    if (boxRef.current) boxRef.current.style.height = "";
     setActs([]);
     setBusy(true);
     if (serverMode) await sendServer(question);
@@ -254,6 +265,7 @@ export default function Mentor() {
   if (!ready) return null;
   if (!profile) return <PlanEmpty text={t.dashboard.empty} />;
 
+  const W = WORDS[locale];
   const n = extra.niche?.chosen;
   const knows = [
     `${profile.grade} ${ru ? "класс" : uzOn() ? "sinf" : "grade"}${profile.country ? ` · ${homeName(profile.country, locale)}` : ""}`,
@@ -300,10 +312,33 @@ export default function Mentor() {
         <section className="flex min-h-0 flex-1 flex-col lg:min-h-[560px] lg:rounded-[22px] lg:border lg:border-line lg:bg-card lg:p-6">
           <div className="no-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain">
             <Bubble role="assistant" text={ru ? `Привет${profile.name ? `, ${profile.name}` : ""}! Я вижу твой профиль, план и${n ? ` проект «${n.title}»` : " что ниши пока нет"}. Спрашивай что угодно: стратегия, вузы, гранты, проект, эссе, экзамены, события. Скажи «добавь» или «напомни», и я сам внесу это в план.` : uzOn() ? `Salom${profile.name ? `, ${profile.name}` : ""}! Men profiling, rejang va${n ? ` "${n.title}" loyihangni` : " hali nishang yoʻqligini"} koʻryapman. Xohlagan narsani soʻra: strategiya, universitetlar, grantlar, loyiha, esselar, imtihonlar, tadbirlar. "Qoʻsh" yoki "eslat" desang, rejangga kiritib qoʻyaman.` : `Hi${profile.name ? `, ${profile.name}` : ""}! I can see your profile, plan and${n ? ` project "${n.title}"` : " that you don't have a niche yet"}. Ask anything: strategy, universities, scholarships, project, essays, exams, events. Say "add" or "remind me" and I'll put it in your plan.`} />
+            {chat.length === 0 && !busy && (
+              <div className="ml-11 grid max-w-md grid-cols-2 gap-2" aria-label={W.modes}>
+                {W.list.map(([label, ask], i) => {
+                  const Icon = MODE_ICON[i];
+                  return (
+                    <button key={label} onClick={() => void send(ask)} className="flex items-center gap-2 rounded-2xl border border-line bg-card p-3 text-left text-sm font-semibold transition hover:border-pink/50 hover:bg-soft">
+                      <Icon size={17} className="shrink-0 text-lilac" /> {label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
             {chat.map((m, i) => (
               <Fragment key={i}>
                 <Bubble role={m.role} text={m.text} sources={(m as Line).sources} />
                 {(m as Line).actions?.map((a) => <Action key={a} text={a} />)}
+                {m.role === "assistant" && i === chat.length - 1 && !busy && (
+                  <div className="ml-11 flex flex-wrap items-center gap-2">
+                    {((m as Line).next ?? []).map((x) => (
+                      <button key={x} onClick={() => void send(x)} className="rounded-full border border-lilac/50 px-3 py-1.5 text-left text-[13px] font-semibold transition hover:bg-soft">{x}</button>
+                    ))}
+                    <CopyButton text={m.text} label={W.copy} done={W.copied} />
+                    {chat[i - 1]?.role === "user" && (
+                      <button onClick={() => void send(chat[i - 1].text)} aria-label={W.again} title={W.again} className="grid h-8 w-8 place-items-center rounded-full text-muted hover:text-ink"><RefreshCw size={14} /></button>
+                    )}
+                  </div>
+                )}
               </Fragment>
             ))}
             {live && <Bubble role="assistant" text={live} />}
@@ -317,16 +352,33 @@ export default function Mentor() {
               <button key={p} onClick={() => void send(p)} disabled={busy} className="shrink-0 whitespace-nowrap rounded-full border border-line bg-card px-3.5 py-2 text-[13px] font-semibold disabled:opacity-50">{p}</button>
             ))}
           </div>
-          <form onSubmit={(e) => { e.preventDefault(); void send(q); }} className="mt-3 flex shrink-0 gap-2 lg:mt-4">
-            <input className="input !rounded-full" value={q} onChange={(e) => setQ(e.target.value)} placeholder={M.ph} enterKeyHint="send" disabled={busy} maxLength={4000} />
+          <form onSubmit={(e) => { e.preventDefault(); void send(q); }} className="mt-3 flex shrink-0 items-end gap-2 lg:mt-4">
+            <textarea
+              ref={boxRef} rows={1} className="input no-scrollbar max-h-36 resize-none !rounded-[22px] leading-snug" value={q} placeholder={M.ph} aria-label={M.ph} enterKeyHint="send" maxLength={4000}
+              onChange={(e) => { setQ(e.target.value); e.target.style.height = "auto"; e.target.style.height = `${e.target.scrollHeight + 2}px`; }}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(q); } }}
+            />
             {busy && (serverMode || ai.sample) ? (
               <button type="button" onClick={() => ctl.current?.abort()} className="btn-ghost !px-4" aria-label="Stop"><Square size={16} /></button>
             ) : (
-              <button className="btn-primary !px-4" disabled={busy} aria-label={M.send}><Send size={18} /></button>
+              <button className="btn-primary !px-4" disabled={busy || !q.trim()} aria-label={M.send}><Send size={18} /></button>
             )}
           </form>
         </section>
         <aside className="hidden space-y-4 lg:block">
+          <section className="card p-5">
+            <h2 className="eyebrow">{W.modes}</h2>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {W.list.map(([label, ask], i) => {
+                const Icon = MODE_ICON[i];
+                return (
+                  <button key={label} onClick={() => void send(ask)} disabled={busy} className="flex flex-col gap-2 rounded-2xl border border-line p-3 text-left text-[13px] font-semibold leading-tight transition hover:border-pink/50 hover:bg-soft disabled:opacity-50">
+                    <Icon size={17} className="text-lilac" /> {label}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
           <section className="card p-5">
             <h2 className="eyebrow">{M.quick}</h2>
             <div className="mt-3 flex flex-col gap-2">
@@ -371,6 +423,24 @@ function Action({ text }: { text: string }) {
   return <motion.p initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="ml-11 flex w-fit items-center gap-2 rounded-full bg-good-soft px-3 py-1.5 text-xs font-bold text-good"><CheckCircle2 size={14} /> {text}</motion.p>;
 }
 
+/** Bold (**word**) and links; the mentor's lists already read well as plain lines. */
+function Rich({ text }: { text: string }) {
+  const clean = text.replace(/^#{1,4}\s+(.+)$/gm, "**$1**").replace(/^(\s*)[*-]\s+/gm, "$1• ");
+  return <>{clean.split(/\*\*([^*\n]+)\*\*/g).map((p, i) => (i % 2 ? <strong key={i} className="font-bold">{p}</strong> : <Linked key={i} text={p} />))}</>;
+}
+
+function CopyButton({ text, label, done }: { text: string; label: string; done: string }) {
+  const [ok, setOk] = useState(false);
+  return (
+    <button
+      onClick={() => void navigator.clipboard?.writeText(text.replace(/\*\*/g, "")).then(() => { setOk(true); setTimeout(() => setOk(false), 1500); }).catch(() => null)}
+      aria-label={ok ? done : label} title={ok ? done : label} className="grid h-8 w-8 place-items-center rounded-full text-muted hover:text-ink"
+    >
+      {ok ? <CheckCircle2 size={14} className="text-good" /> : <Copy size={14} />}
+    </button>
+  );
+}
+
 /** Turns bare https links in the mentor's text into clickable links. */
 function Linked({ text }: { text: string }) {
   const parts = text.split(/(https:\/\/[^\s)»"]+)/g);
@@ -385,7 +455,7 @@ function Bubble({ role, text, sources, pulse }: { role: "user" | "assistant"; te
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className={`flex gap-3 ${me ? "justify-end" : ""}`}>
       {!me && <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-lilac text-on-primary"><Bot size={17} /></span>}
       <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${me ? "rounded-br-md bg-pink text-on-primary" : "rounded-tl-md bg-soft"} ${pulse ? "animate-pulse" : ""}`}>
-        <p className="whitespace-pre-wrap">{me ? text : <Linked text={text} />}</p>
+        <p className="whitespace-pre-wrap">{me ? text : <Rich text={text} />}</p>
         {!!sources?.length && (
           <div className="mt-3 flex flex-wrap gap-1.5 border-t border-line pt-2">
             {sources.map((s) => (

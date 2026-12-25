@@ -4,7 +4,7 @@
  */
 import { OPERATOR, type LegalDoc } from "./legal";
 
-export const LEGAL_DATE_EN = "24 December 2026";
+export const LEGAL_DATE_EN = "25 December 2026";
 
 const O = OPERATOR;
 
@@ -55,7 +55,7 @@ const offer: LegalDoc = {
         "5.1. The Service's recommendations, including the AI mentor's answers, are informational and educational. They are not a guarantee of admission, an official position of any university, or legal, financial or medical advice.",
         "5.2. The AI mentor's answers are generated automatically and may contain errors or outdated information. The User must check requirements, deadlines and tuition costs on the official websites of universities and exam organisers.",
         "5.3. The User (and, for minors, also the legal representative) makes their own decisions about admission, choice of university, applications and expenses.",
-        "5.4. To run the AI mentor, the Operator uses third-party AI providers (Groq, Cerebras, OpenRouter, Anthropic and others, listed in the Privacy Policy). The User's messages and the necessary profile information are sent to them to produce an answer. The Operator is the party to the contracts with the providers and is responsible to the User for the choice of providers. The Operator is not liable for temporary unavailability of AI features caused by provider limits or outages.",
+        "5.4. To run the AI mentor, the Operator uses third-party AI providers (Groq, Cerebras, OpenRouter, Cloudflare, Anthropic and others, listed in the Privacy Policy). The User's messages and the necessary profile information are sent to them to produce an answer. The Operator is the party to the contracts with the providers and is responsible to the User for the choice of providers. The Operator is not liable for temporary unavailability of AI features caused by provider limits or outages.",
         "5.5. Event information is collected from open sources, including public Telegram channels and organisers' websites. The Operator does not organise these events and is not responsible for their being held, changed or cancelled.",
       ],
     },
@@ -190,7 +190,7 @@ const privacy: LegalDoc = {
         "6.1. We do not sell personal data. We send useful offers, including partners' offers, ourselves, and pass your contacts to partners (for example, tutors) only with your separate consent.",
         "6.2. Without separate consent we share data only with contractors the Service cannot work without, under a contract and to the minimum extent needed:",
         [
-          "artificial intelligence providers, to produce the AI mentor's answers and run other AI features: Groq, Inc. (USA); when connected, also Cerebras Systems, Inc. (USA), OpenRouter, Inc. (USA, which passes the request to the developer of the selected model) and Anthropic PBC (USA). We send the message text, the conversation history and the profile information needed for the answer (grade, marks, exams, activities, goals, chosen universities). We try not to send names, contacts or parents' details unless the answer requires them;",
+          "artificial intelligence providers, to produce the AI mentor's answers and run other AI features: Groq, Inc. (USA); when connected, also Cerebras Systems, Inc. (USA), OpenRouter, Inc. (USA, which passes the request to the developer of the selected model), Cloudflare, Inc. (USA) and Anthropic PBC (USA). We send the message text, the conversation history and the profile information needed for the answer (grade, marks, exams, activities, goals, chosen universities). We try not to send names, contacts or parents' details unless the answer requires them;",
           "hosting and cloud providers, to store data and run the website;",
           "notification delivery services, if you turn on notifications.",
         ],
@@ -278,7 +278,7 @@ const consent: LegalDoc = {
     {
       h: "4. Cross-border transfer",
       p: [
-        "I agree to the transfer of my data outside the Republic of Uzbekistan to the artificial intelligence providers (Groq, Inc., Cerebras Systems, Inc., OpenRouter, Inc., Anthropic PBC, USA) and cloud infrastructure providers named in the Privacy Policy, solely for the operation of the Service.",
+        "I agree to the transfer of my data outside the Republic of Uzbekistan to the artificial intelligence providers (Groq, Inc., Cerebras Systems, Inc., OpenRouter, Inc., Cloudflare, Inc., Anthropic PBC, USA) and cloud infrastructure providers named in the Privacy Policy, solely for the operation of the Service.",
       ],
     },
     {

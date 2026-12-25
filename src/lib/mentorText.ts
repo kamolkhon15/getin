@@ -1,0 +1,10 @@
+/** The mentor ends an answer with "[[next: question | question]]". The app shows these as buttons, never as text. */
+export function splitNext(raw: string): { text: string; next: string[] } {
+  const next: string[] = [];
+  const text = raw
+    .replace(/\s*\[\[\s*next\s*:([\s\S]*?)\]\]/gi, (_, list: string) => { next.push(...list.split("|").map((s) => s.trim().replace(/^["«“]|["»”]$/g, "")).filter((s) => s.length > 2 && s.length <= 90)); return ""; })
+    // Unfinished marker while the answer is still streaming (or was cut off).
+    .replace(/\s*\[(\[[^\]]*\]?)?$/, "")
+    .trim();
+  return { text, next: [...new Set(next)].slice(-3) };
+}
