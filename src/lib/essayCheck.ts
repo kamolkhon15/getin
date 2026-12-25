@@ -50,6 +50,14 @@ function withMistakes(r: EssayReview, words: number): EssayReview {
   return { ...r, scores, score: clamp(scores.reduce((a, b) => a + b.value, 0) / scores.length) };
 }
 
+/** Short fingerprint of what gets graded. */
+export function essayKey(d: Pick<EssayDoc, "kind" | "prompt" | "limit" | "text">) {
+  let h = 5381;
+  const s = `${d.kind}|${d.limit}|${d.prompt}|${d.text.trim()}`;
+  for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+  return `${s.length}-${h.toString(36)}`;
+}
+
 /** Same place reported twice: the earlier list wins. */
 const join = (...lists: EssayMark[][]) => {
   const seen = new Set<string>();
@@ -106,6 +114,12 @@ export async function checkEssay(o: {
   } catch (e) {
     if ((e as Error)?.name === "AbortError") throw e;
     error = (e as Error).message || "upstream_error";
+  }
+  if (review.source === "ai" && !error) {
+    // Checked again in another language: new words, same numbers.
+    const old = doc.review?.of?.key === essayKey(doc) ? doc.review : null;
+    if (old) review = { ...review, score: old.score, scores: review.scores.map((s) => ({ ...s, value: old.scores.find((x) => x.key === s.key)?.value ?? s.value })) };
+    review = { ...review, of: { key: essayKey(doc), locale } };
   }
   o.onStage?.("done", review);
   return { review, error };
