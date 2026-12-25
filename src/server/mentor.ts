@@ -507,6 +507,7 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
   };
 
   let failCode = "ai_unavailable";
+  let why = "";
   for (const p of providers()) {
     try {
       if (p.kind === "anthropic") await claudeLoop(p.model);
@@ -516,6 +517,7 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
       if (signal.aborted) break;
       const code = e instanceof LlmError ? e.code : aiErrorCode(e);
       if (code !== "cancelled") console.error(`mentor ${p.id} error`, e);
+      why = `${p.id} ${e instanceof LlmError ? e.reason : code}`;
       // Something is already in the app: another model must not add it a second time.
       if (answer.trim() || edits.length) break;
       failCode = code === "rate_limited" ? "rate_limited_upstream" : "ai_unavailable";
@@ -528,7 +530,7 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
   // Saved even when the student stopped the answer: the tools have already reported success.
   const stored = edits.length ? await saveEdits(userId, edits) : null;
   if (!answer) {
-    emit({ t: "error", d: signal.aborted ? "cancelled" : failCode });
+    emit({ t: "error", d: signal.aborted ? "cancelled" : failCode, why });
     return;
   }
   const src = [...sources].map(([url, title]) => ({ url, title })).slice(0, 6);

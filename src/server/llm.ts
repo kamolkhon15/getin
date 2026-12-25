@@ -43,6 +43,11 @@ export function providers(): Provider[] {
 
 export class LlmError extends Error {
   constructor(public code: "rate_limited" | "auth" | "bad_request" | "upstream" | "cancelled", message: string, public retryAfter = 0) { super(message); }
+  /** Short reason for logs and the error event: the provider's own message without ids or keys. */
+  get reason() {
+    const m = this.message.match(/"message"\s*:\s*"([^"]{1,200})/)?.[1] ?? this.message;
+    return `${this.code}: ${m.replace(/sk-[\w-]+|user_\w+|org_\w+/g, "…").slice(0, 200)}`;
+  }
 }
 
 /** OpenAI chat format (the common denominator of free providers). */
