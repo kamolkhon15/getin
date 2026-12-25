@@ -58,7 +58,7 @@ export type OaMessage =
 export interface OaToolCall { id: string; type: "function"; function: { name: string; arguments: string } }
 export interface OaTool { type: "function"; function: { name: string; description: string; parameters: object } }
 
-const shared = globalThis as unknown as { __getinFreeModels?: { at: number; ids: string[] }; __getinBusy?: Map<string, number> };
+const shared = globalThis as unknown as { __getinFreeModels?: { at: number; ids: string[] }; __getinBusy?: Map<string, number>; __getinSlow?: Map<string, number> };
 
 /**
  * Free models come and go within weeks, so the list is read from OpenRouter's public catalogue (cached for 6 hours).
@@ -93,76 +93,138 @@ const busy = () => (shared.__getinBusy ??= new Map<string, number>());
 /** Drops reasoning some open models print inline. */
 const stripThink = (s: string) => s.replace(/<think>[\s\S]*?<\/think>\s*/g, "").replace(/^<think>[\s\S]*$/, "");
 
+/** What happened on each try, for the logs and the live check: "model: 3s first, 11s, stop". */
+export type Trace = string[];
+
+interface ChatReq { messages: OaMessage[]; tools?: OaTool[]; maxTokens?: number; json?: boolean; onText?: (d: string) => void; signal?: AbortSignal; effort?: "none" | "low" | "medium" | "high"; trace?: Trace; /** Start from a later model of the list: "ask again" should not hit the same slow one. */ skip?: number }
+
+/** Free models that were silent a moment ago, until when to try others first. */
+const slow = () => (shared.__getinSlow ??= new Map<string, number>());
+
 /** One streamed chat completion. Calls onText with visible text deltas; returns text and tool calls. */
-export async function openaiChat(p: Provider, req: { messages: OaMessage[]; tools?: OaTool[]; maxTokens?: number; json?: boolean; onText?: (d: string) => void; signal?: AbortSignal; effort?: "low" | "medium" | "high" }) {
+export async function openaiChat(p: Provider, req: ChatReq) {
   const until = busy().get(p.id) ?? 0;
   if (until > Date.now()) throw new LlmError("rate_limited", "free quota used up for today", Math.ceil((until - Date.now()) / 1000));
-  const models = p.id === "openrouter" ? await openrouterModels() : null;
+  if (p.id !== "openrouter") return chatOnce(p, p.model, req);
+  // A free host may accept the request and then stay silent, and OpenRouter's own fallback does not cover that. So the models are tried here one by one.
+  let models = await openrouterModels();
+  if (req.skip) models = [...models.slice(req.skip % models.length), ...models.slice(0, req.skip % models.length)];
+  else models = [...models].sort((a, b) => Number((slow().get(a) ?? 0) > Date.now()) - Number((slow().get(b) ?? 0) > Date.now()));
+  let last: LlmError | null = null;
+  for (const model of models.slice(0, 3)) {
+    let said = false;
+    try {
+      const r = await chatOnce(p, model, { ...req, onText: (d) => { said = true; req.onText?.(d); } });
+      if (r.text || r.toolCalls.length) return r;
+      last = new LlmError("upstream", `${model} gave an empty answer (${r.finish || "no finish"})`);
+    } catch (e) {
+      if (!(e instanceof LlmError)) throw e;
+      // The daily quota and the key are shared by all models; and a half-shown answer must not be started over.
+      if (e.code === "cancelled" || e.code === "auth" || said || (busy().get(p.id) ?? 0) > Date.now()) throw e;
+      last = e;
+    }
+    slow().set(model, Date.now() + 10 * 60_000);
+  }
+  throw last ?? new LlmError("upstream", "no free model is available");
+}
+
+/** Silence limits: until the first sign of life, until the first visible word, and between two chunks. */
+const WAIT = { start: 20_000, visible: 45_000, gap: 25_000 };
+
+async function chatOnce(p: Provider, model: string, req: ChatReq) {
+  const router = p.id === "openrouter";
+  const effort = req.effort ?? "low";
   const body: Record<string, unknown> = {
-    model: models?.[0] ?? p.model, messages: req.messages, stream: true, max_tokens: (req.maxTokens ?? 2500) + (p.thinks ? 6000 : 0), temperature: 0.6,
-    // Students are minors: only hosts that do not collect or train on requests. The next model answers when the first is down.
-    ...(models ? { ...(models.length > 1 ? { models } : {}), provider: { data_collection: "deny" }, reasoning: { effort: req.effort ?? "low" } } : {}),
+    model, messages: req.messages, stream: true, max_tokens: (req.maxTokens ?? 2500) + (p.thinks && effort !== "none" ? 6000 : 0), temperature: 0.6,
+    // Students are minors: only hosts that do not collect or train on requests.
+    ...(router ? { provider: { data_collection: "deny" }, reasoning: effort === "none" ? { enabled: false } : { effort } } : {}),
     ...(req.tools?.length ? { tools: req.tools, tool_choice: "auto" } : {}),
     ...(req.json ? { response_format: { type: "json_object" } } : {}),
     ...(env("AI_REASONING_EFFORT") ? { reasoning_effort: env("AI_REASONING_EFFORT") } : {}),
   };
-  let r: Response;
+  const t0 = Date.now();
+  const sec = () => `${((Date.now() - t0) / 1000).toFixed(1)}s`;
+  let first = "", thought = 0;
+  const note = (end: string) => req.trace?.push(`${model}: ${first ? `first ${first}, ` : ""}${thought ? `${thought} thinking chars, ` : ""}${sec()}, ${end}`);
+  // One timer that is wound again on every sign of life.
+  const ctl = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let timedOut = false;
+  const wind = (ms: number) => { clearTimeout(timer); timer = setTimeout(() => { timedOut = true; ctl.abort(); }, ms); };
+  const signal = req.signal ? AbortSignal.any([req.signal, ctl.signal]) : ctl.signal;
+  const quick = router || p.compact;
+  wind(quick ? WAIT.start : 60_000);
+  let shown = "";
   try {
-    r = await fetch(`${p.baseURL}/chat/completions`, {
-      method: "POST", signal: req.signal ? AbortSignal.any([req.signal, AbortSignal.timeout(150_000)]) : AbortSignal.timeout(150_000),
-      headers: { "content-type": "application/json", authorization: `Bearer ${p.apiKey}`, ...(p.id === "openrouter" ? { "x-title": "Getin" } : {}) },
+    const r = await fetch(`${p.baseURL}/chat/completions`, {
+      method: "POST", signal,
+      headers: { "content-type": "application/json", authorization: `Bearer ${p.apiKey}`, ...(router ? { "x-title": "Getin" } : {}) },
       body: JSON.stringify(body),
     });
+    if (!r.ok) {
+      const text = await r.text().catch(() => "");
+      const ra = Number(r.headers.get("retry-after")) || 0;
+      if (r.status === 429) {
+        // OpenRouter sends the reset time of the daily quota in milliseconds; per-minute limits reset too soon to matter here.
+        const reset = Number(r.headers.get("x-ratelimit-reset")) || Number(text.match(/"X-RateLimit-Reset":\s*"?(\d{13})/)?.[1]) || 0;
+        if (/per-day|daily free allocation|neurons/i.test(text) || reset - Date.now() > 10 * 60_000) busy().set(p.id, Math.min(reset > Date.now() ? reset : Date.now() + 3600_000, Date.now() + 6 * 3600_000));
+      }
+      if (r.status === 429) throw new LlmError("rate_limited", text.slice(0, 300), ra);
+      if (r.status === 401 || r.status === 403) throw new LlmError("auth", text.slice(0, 300));
+      if (r.status === 400 || r.status === 404 || r.status === 413 || r.status === 422) throw new LlmError("bad_request", text.slice(0, 500));
+      throw new LlmError("upstream", `${r.status} ${text.slice(0, 300)}`);
+    }
+    const reader = r.body!.getReader();
+    const dec = new TextDecoder();
+    let buf = "", raw = "", finish = "";
+    const calls: OaToolCall[] = [];
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i: number;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).trim();
+        buf = buf.slice(i + 1);
+        // Keep-alive comments (": OPENROUTER PROCESSING") are not a sign of life: the model may still be queued.
+        if (!line.startsWith("data:")) continue;
+        const data = line.slice(5).trim();
+        if (data === "[DONE]") continue;
+        let ev: { choices?: { delta?: { content?: string | null; reasoning?: string | null; reasoning_content?: string | null; tool_calls?: { index: number; id?: string; function?: { name?: string; arguments?: string } }[] }; finish_reason?: string | null }[]; error?: { message?: string } };
+        try { ev = JSON.parse(data); } catch { continue; }
+        if (ev.error) throw new LlmError("upstream", ev.error.message ?? "stream error");
+        const ch = ev.choices?.[0];
+        if (!ch) continue;
+        const think = ch.delta?.reasoning ?? ch.delta?.reasoning_content ?? "";
+        thought += think.length;
+        if (think || ch.delta?.content || ch.delta?.tool_calls?.length) {
+          first ||= sec();
+          // Thinking may go on for a while, but not forever: the student is looking at an empty bubble.
+          const left = shown || calls.length || !quick ? WAIT.gap : Math.min(WAIT.gap, WAIT.visible - (Date.now() - t0));
+          wind(Math.max(1, left));
+        }
+        if (ch.delta?.content) {
+          raw += ch.delta.content;
+          const vis = stripThink(raw);
+          if (vis.length > shown.length && vis.startsWith(shown)) { req.onText?.(vis.slice(shown.length)); shown = vis; }
+        }
+        for (const tc of ch.delta?.tool_calls ?? []) {
+          const c = (calls[tc.index] ??= { id: tc.id ?? `call_${tc.index}`, type: "function", function: { name: "", arguments: "" } });
+          if (tc.id) c.id = tc.id;
+          if (tc.function?.name) c.function.name += tc.function.name;
+          if (tc.function?.arguments) c.function.arguments += tc.function.arguments;
+        }
+        if (ch.finish_reason) finish = ch.finish_reason;
+      }
+    }
+    note(finish || "no finish");
+    return { text: stripThink(raw).trim(), toolCalls: calls.filter(Boolean), finish, model };
   } catch (e) {
-    if ((e as Error)?.name === "AbortError" && req.signal?.aborted) throw new LlmError("cancelled", "cancelled");
-    throw new LlmError("upstream", String((e as Error)?.message ?? e));
+    if (req.signal?.aborted) throw new LlmError("cancelled", "cancelled");
+    const err = e instanceof LlmError ? e : new LlmError("upstream", timedOut ? `no answer in time after ${sec()}` : String((e as Error)?.message ?? e));
+    note(err.reason);
+    throw err;
+  } finally {
+    clearTimeout(timer);
   }
-  if (!r.ok) {
-    const text = await r.text().catch(() => "");
-    const ra = Number(r.headers.get("retry-after")) || 0;
-    if (r.status === 429) {
-      // OpenRouter sends the reset time of the daily quota in milliseconds; per-minute limits reset too soon to matter here.
-      const reset = Number(r.headers.get("x-ratelimit-reset")) || Number(text.match(/"X-RateLimit-Reset":\s*"?(\d{13})/)?.[1]) || 0;
-      if (/per-day|daily free allocation|neurons/i.test(text) || reset - Date.now() > 10 * 60_000) busy().set(p.id, Math.min(reset > Date.now() ? reset : Date.now() + 3600_000, Date.now() + 6 * 3600_000));
-    }
-    if (r.status === 429) throw new LlmError("rate_limited", text.slice(0, 300), ra);
-    if (r.status === 401 || r.status === 403) throw new LlmError("auth", text.slice(0, 300));
-    if (r.status === 400 || r.status === 404 || r.status === 413 || r.status === 422) throw new LlmError("bad_request", text.slice(0, 500));
-    throw new LlmError("upstream", `${r.status} ${text.slice(0, 300)}`);
-  }
-  const reader = r.body!.getReader();
-  const dec = new TextDecoder();
-  let buf = "", raw = "", shown = "", finish = "";
-  const calls: OaToolCall[] = [];
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buf += dec.decode(value, { stream: true });
-    let i: number;
-    while ((i = buf.indexOf("\n")) >= 0) {
-      const line = buf.slice(0, i).trim();
-      buf = buf.slice(i + 1);
-      if (!line.startsWith("data:")) continue;
-      const data = line.slice(5).trim();
-      if (data === "[DONE]") continue;
-      let ev: { choices?: { delta?: { content?: string | null; tool_calls?: { index: number; id?: string; function?: { name?: string; arguments?: string } }[] }; finish_reason?: string | null }[]; error?: { message?: string } };
-      try { ev = JSON.parse(data); } catch { continue; }
-      if (ev.error) throw new LlmError("upstream", ev.error.message ?? "stream error");
-      const ch = ev.choices?.[0];
-      if (!ch) continue;
-      if (ch.delta?.content) {
-        raw += ch.delta.content;
-        const vis = stripThink(raw);
-        if (vis.length > shown.length && vis.startsWith(shown)) { req.onText?.(vis.slice(shown.length)); shown = vis; }
-      }
-      for (const tc of ch.delta?.tool_calls ?? []) {
-        const c = (calls[tc.index] ??= { id: tc.id ?? `call_${tc.index}`, type: "function", function: { name: "", arguments: "" } });
-        if (tc.id) c.id = tc.id;
-        if (tc.function?.name) c.function.name += tc.function.name;
-        if (tc.function?.arguments) c.function.arguments += tc.function.arguments;
-      }
-      if (ch.finish_reason) finish = ch.finish_reason;
-    }
-  }
-  return { text: stripThink(raw).trim(), toolCalls: calls.filter(Boolean), finish };
 }

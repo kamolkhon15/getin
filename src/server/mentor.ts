@@ -184,6 +184,16 @@ const RANGE: Record<string, [number, number]> = { SAT: [400, 1600], ACT: [1, 36]
 const TIER = { ru: { dream: "мечта", target: "реально", safety: "запасной" }, en: { dream: "dream", target: "target", safety: "safety" }, uz: { dream: "orzu", target: "real", safety: "zaxira" } };
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
+/** AI hosts never learn who the student is: the name stays on our server, and mail addresses and phone numbers are cut out. */
+const withoutName = (context: string) => {
+  try {
+    const c = JSON.parse(context) as { profile?: { name?: unknown } };
+    if (c.profile) delete c.profile.name;
+    return JSON.stringify(c);
+  } catch { return context.replace(/"name":"[^"]*",?/, ""); }
+};
+const scrub = (s: string) => s.replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "[email]").replace(/\+\d[\d ()-]{8,}\d|\b998\d{9}\b/g, "[phone]");
+
 interface StateRow { data: Record<string, unknown>; rev: number }
 type ExtraLike = { customTasks?: unknown[]; scoreLog?: { id: string; test: string; score: number; date: string }[]; examDates?: Record<string, string>; savedEvents?: string[]; savedFeed?: Opportunity[]; niche?: { chosen?: unknown; log?: { date: string; text: string }[] } | null };
 
@@ -205,7 +215,7 @@ const record = (u: University, subjects: SubjectId[]) => ({
 });
 
 /** Runs one mentor turn: streams text to `emit`, executes tools against the DB, stores the exchange. */
-export async function runMentor(opts: { userId: string; userName: string; question: string; context: string; date?: string; locale: "ru" | "en" | "uz"; emit: Emit; signal: AbortSignal }) {
+export async function runMentor(opts: { userId: string; question: string; context: string; date?: string; locale: "ru" | "en" | "uz"; skip?: number; emit: Emit; signal: AbortSignal }) {
   const { userId, question, emit, signal } = opts;
   const cfg = aiConfig();
   const L = ACTION_LABEL[opts.locale];
@@ -239,11 +249,11 @@ export async function runMentor(opts: { userId: string; userName: string; questi
   const named = unisIn(question).length ? unisIn(question) : unisIn(history.slice(-2).map((h) => h.text).join(" "), 2);
   const memText = memories.length ? memories.map((m) => `[${m.id}] (${m.category}) ${m.fact}`).join("\n") : "(nothing yet)";
   const contextBlock = `<student_context>
-Today: ${today} (${new Date(`${today}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })}). Student's account name: ${opts.userName || "—"}. App language: ${opts.locale}. ${LANG_RULE[opts.locale]}
+Today: ${today} (${new Date(`${today}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })}). App language: ${opts.locale}. ${LANG_RULE[opts.locale]}
 What you remember about this student (id, category, fact):
 ${memText}
 App data (profile, plan, progress) as JSON:
-${opts.context.slice(0, 14000) || "(no profile yet: suggest filling the profile in the app)"}
+${withoutName(opts.context).slice(0, 14000) || "(no profile yet: suggest filling the profile in the app)"}
 ${named.length ? `Catalogue records of the universities in this conversation:\n${JSON.stringify(named.map((u) => record(u, subjects)))}\n` : ""}Events from Getin's list and fresh Telegram/web feed for their city (${city}), online and worldwide (id: title): ${events || "none"}
 </student_context>`;
 
@@ -255,10 +265,10 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
       if (!messages.length && role === "assistant") continue;
       const last = messages[messages.length - 1];
       if (last && last.role === role) last.content = `${last.content as string}\n\n${h.text}`;
-      else messages.push({ role, content: h.text });
+      else messages.push({ role, content: scrub(h.text) });
     }
     if (messages.length && messages[messages.length - 1].role === "user") messages.pop();
-    messages.push({ role: "user", content: [{ type: "text", text: contextBlock }, { type: "text", text: question }] });
+    messages.push({ role: "user", content: [{ type: "text", text: contextBlock }, { type: "text", text: scrub(question) }] });
     return messages;
   };
 
@@ -266,6 +276,7 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
   const actions: string[] = [];
   const sources = new Map<string, string>();
   let answer = "";
+  const trace: string[] = [];
 
   const runTool = async (name: string, input: Record<string, unknown>): Promise<string> => {
     switch (name) {
@@ -467,14 +478,14 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
     // A roomy model gets the whole handbook, so most answers need a single request.
     const sys = `${persona(false)}\n\n${p.compact ? "" : `${KNOWLEDGE}\n\n`}# GETIN ADVICE CARDS ON THIS TOPIC (Russian, reviewed ${KB_REVIEWED})\n${cardsText || "(nothing close, use search_knowledge)"}\n\n${contextBlock.slice(0, p.compact ? 6000 : 40000)}`;
     const msgs: OaMessage[] = [{ role: "system", content: sys }];
-    for (const h of history.slice(p.compact ? -6 : -16)) msgs.push({ role: h.role === "assistant" ? "assistant" : "user", content: h.text.slice(0, p.compact ? 900 : 3000) });
-    msgs.push({ role: "user", content: question });
+    for (const h of history.slice(p.compact ? -6 : -16)) msgs.push({ role: h.role === "assistant" ? "assistant" : "user", content: scrub(h.text).slice(0, p.compact ? 900 : 3000) });
+    msgs.push({ role: "user", content: scrub(question) });
     let tools: OaTool[] | undefined = OA_TOOLS;
     for (let step = 0; step < 6; step++) {
       let r;
       try {
         // The last round has no tools, so the student always gets an answer in words.
-        r = await openaiChat(p, { messages: msgs, tools: step < 5 ? tools : undefined, signal, maxTokens: 3000, onText: (d) => { answer += d; emit({ t: "text", d }); } });
+        r = await openaiChat(p, { messages: msgs, tools: step < 5 ? tools : undefined, signal, maxTokens: 3000, trace, skip: opts.skip, onText: (d) => { answer += d; emit({ t: "text", d }); } });
       } catch (e) {
         // Some free models don't support tools: retry once without them.
         if (e instanceof LlmError && e.code === "bad_request" && tools && /tool|function/i.test(e.message)) { tools = undefined; step--; continue; }
@@ -530,13 +541,13 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
   // Saved even when the student stopped the answer: the tools have already reported success.
   const stored = edits.length ? await saveEdits(userId, edits) : null;
   if (!answer) {
-    emit({ t: "error", d: signal.aborted ? "cancelled" : failCode, why });
+    emit({ t: "error", d: signal.aborted ? "cancelled" : failCode, why, trace });
     return;
   }
   const src = [...sources].map(([url, title]) => ({ url, title })).slice(0, 6);
   await q("insert into mentor_messages (user_id, role, text) values ($1, 'user', $2)", [userId, question]);
   await q("insert into mentor_messages (user_id, role, text, meta) values ($1, 'assistant', $2, $3::jsonb)", [userId, answer, JSON.stringify({ actions, sources: src, next })]);
-  emit({ t: "done", text: answer, actions, sources: src, next, ...(stored ? { state: stored.data, rev: stored.rev } : {}) });
+  emit({ t: "done", text: answer, actions, sources: src, next, trace, ...(stored ? { state: stored.data, rev: stored.rev } : {}) });
 }
 
 /** Applies the mentor's changes to the latest saved state. If a device saves at the same moment, reads again and retries. */
