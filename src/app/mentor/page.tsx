@@ -9,6 +9,7 @@ import { useApp, today, newId, type ChatMsg } from "@/lib/store";
 import { usePlan } from "@/lib/usePlan";
 import { useAI, aiErrorText, type SampleOpts } from "@/lib/ai";
 import { agentPrompt, agentQuick, mentorContext } from "@/lib/mentor";
+import { readyAnswer } from "@/lib/skills";
 import { offlineAnswer, offlineTask } from "@/lib/offline";
 import { takePending } from "@/lib/mentorBus";
 import { splitNext } from "@/lib/mentorText";
@@ -138,6 +139,12 @@ export default function Mentor() {
   const sendServer = async (question: string, again = false) => {
     if (!profile) return;
     const before = lines;
+    const ready = again ? null : readyAnswer(question, { profile, unis: plan.unis, extra, date: plan.date, open: plan.open, done, l: locale }, before);
+    if (ready) {
+      setLines((l) => [...l, { role: "user", text: question }, { role: "assistant", text: ready }]);
+      await fetch("/api/mentor", { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ message: question, ready }) }).catch(() => null);
+      return;
+    }
     setLines((l) => [...l, { role: "user", text: question }]);
     setLive("");
     setStatus(M.thinking);

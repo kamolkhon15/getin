@@ -140,7 +140,7 @@ async function chatOnce(p: Provider, model: string, req: ChatReq) {
   const router = p.id === "openrouter";
   const effort = req.effort ?? "low";
   const body: Record<string, unknown> = {
-    model, messages: req.messages, stream: true, max_tokens: (req.maxTokens ?? 2500) + (p.thinks && effort !== "none" ? 6000 : 0), temperature: 0.6,
+    model, messages: req.messages, stream: true, ...(p.id === "cloudflare" ? { stream_options: { include_usage: true } } : {}), max_tokens: (req.maxTokens ?? 2500) + (p.thinks && effort !== "none" ? 6000 : 0), temperature: p.id === "cloudflare" ? 0.3 : 0.6,
     // Students are minors: only hosts that do not collect or train on requests.
     ...(router ? { provider: { data_collection: "deny" }, reasoning: effort === "none" ? { enabled: false } : { effort } } : {}),
     // GLM thinks for a long time unless told not to; gpt-oss takes the usual effort setting.
@@ -151,8 +151,8 @@ async function chatOnce(p: Provider, model: string, req: ChatReq) {
   };
   const t0 = Date.now();
   const sec = () => `${((Date.now() - t0) / 1000).toFixed(1)}s`;
-  let first = "", thought = 0;
-  const note = (end: string) => req.trace?.push(`${model}: ${first ? `first ${first}, ` : ""}${thought ? `${thought} thinking chars, ` : ""}${sec()}, ${end}`);
+  let first = "", thought = 0, used = "";
+  const note = (end: string) => req.trace?.push(`${model}: ${first ? `first ${first}, ` : ""}${thought ? `${thought} thinking chars, ` : ""}${sec()}${used}, ${end}`);
   // One timer that is wound again on every sign of life.
   const ctl = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -197,9 +197,10 @@ async function chatOnce(p: Provider, model: string, req: ChatReq) {
         if (!line.startsWith("data:")) continue;
         const data = line.slice(5).trim();
         if (data === "[DONE]") continue;
-        let ev: { choices?: { delta?: { content?: string | null; reasoning?: string | null; reasoning_content?: string | null; tool_calls?: { index: number; id?: string; function?: { name?: string; arguments?: string } }[] }; finish_reason?: string | null }[]; error?: { message?: string } };
+        let ev: { usage?: { prompt_tokens?: number; completion_tokens?: number } | null; choices?: { delta?: { content?: string | null; reasoning?: string | null; reasoning_content?: string | null; tool_calls?: { index: number; id?: string; function?: { name?: string; arguments?: string } }[] }; finish_reason?: string | null }[]; error?: { message?: string } };
         try { ev = JSON.parse(data); } catch { continue; }
         if (ev.error) throw new LlmError("upstream", ev.error.message ?? "stream error");
+        if (ev.usage) used = `, ${ev.usage.prompt_tokens}+${ev.usage.completion_tokens} tokens`;
         const ch = ev.choices?.[0];
         if (!ch) continue;
         const think = ch.delta?.reasoning ?? ch.delta?.reasoning_content ?? "";

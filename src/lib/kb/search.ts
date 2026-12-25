@@ -25,7 +25,8 @@ export function tokens(s: string): string[] {
 
 /** Russian ↔ English bridges so "грант" finds "scholarship" cards and the other way round. */
 const BRIDGE: Record<string, string[]> = {
-  грант: ["scholarship", "aid", "стипенд", "финпом"], стипенд: ["scholarship", "грант"], финпом: ["aid", "financial", "need"], деньг: ["aid", "стоим", "бюдже"],
+  грант: ["scholarship", "aid", "стипенд", "финпом"], стипенд: ["scholarship", "грант"], финпом: ["aid", "financial", "need"], деньг: ["aid", "стоим", "бюдже"], денег: ["aid", "грант", "blind", "полны"], платит: ["aid", "грант", "blind", "бюдже"], оплат: ["aid", "грант"], дешев: ["бюдже", "европ"], недоро: ["бюдже", "европ"],
+  money: ["aid", "grant", "blind"], afford: ["aid", "grant", "blind"], pul: ["aid", "grant", "blind"], pulim: ["aid", "grant", "blind"], tekin: ["aid", "grant", "blind"],
   бесплат: ["aid", "free", "грант"], эссе: ["essay", "сочин"], сочин: ["essay", "эссе"], мотив: ["essay", "statement", "письм"],
   рекоме: ["recommendation", "letter"], учите: ["teacher", "рекоме"], сат: ["sat"], sat: ["сат"], айелт: ["ielts"], ielts: ["айелт", "английск"],
   тоефл: ["toefl"], английск: ["english", "ielts", "toefl", "duolingo"], олимп: ["olympiad", "competition", "конку"], конку: ["competition", "олимп"],
