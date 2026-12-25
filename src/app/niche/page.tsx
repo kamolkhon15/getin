@@ -170,7 +170,7 @@ function Thinking({ text, ai }: { text: string; ai: boolean }) {
           <span className="absolute inset-6 grid place-items-center rounded-full bg-pink text-on-primary"><Lightbulb size={22} /></span>
         </div>
         <p className="mt-6 font-display text-2xl font-bold">{text}</p>
-        {ai && <p className="mt-2 text-sm text-muted">{uzOn() ? "Odatda 10–40 soniya" : ru ? "Обычно 10–40 секунд" : "Usually 10–40 seconds"}</p>}
+        {ai && <p className="mt-2 text-sm text-muted">{uzOn() ? "Bir daqiqagacha: avval qoralamalar, keyin eng yaxshi uchtasi" : ru ? "До минуты: сначала черновики, потом три лучших" : "Up to a minute: rough drafts first, then the best three"}</p>}
       </div>
     </div>
   );

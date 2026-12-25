@@ -25,6 +25,9 @@ export function looseArray(text: string): Record<string, unknown>[] {
   return out;
 }
 
+/** Tests of heat, pain, hunger or lost sleep on people are not for a school project, whatever the model thinks. */
+const unsafe = (s: string) => /\b(heat|hot|cold|burn\w*|pain|ice|hunger|fasting|sleep depriv\w*|breath.?hold\w*)\b/i.test(s) && /\b(skin|finger\w*|touch|tactile|hands?|body|bodies|reaction|pulse|heart)\b/i.test(s);
+
 /** One answer from the first provider that gives enough usable objects. */
 async function ask<T>(prompt: string, o: { userId: string; signal: AbortSignal; maxTokens: number; temperature: number }, read: (rows: Record<string, unknown>[]) => T[], enough: number): Promise<{ rows: T[]; provider: string }> {
   let last: unknown = new Error("ai_disabled");
@@ -74,7 +77,7 @@ const bank = CORES.map((c) => stems(`${c.title[1]}. ${c.hook[1]}`));
 export function freshConcepts(all: Concept[], given: Set<string>[]) {
   const kept: { c: Concept; s: Set<string> }[] = [];
   for (const c of all) {
-    if (isCliche(`${c.title}. ${c.question} ${c.how}`) || invented(c.question)) continue;
+    if (isCliche(`${c.title}. ${c.question} ${c.how}`) || invented(c.question) || unsafe(`${c.title} ${c.question} ${c.how}`)) continue;
     const s = stems(sigOf(c));
     if ([...given, ...bank, ...kept.map((k) => k.s)].some((x) => similarity(s, x) >= TOO_CLOSE)) continue;
     kept.push({ c, s });
@@ -89,7 +92,7 @@ async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdea
   const brief = nicheBrief(x.answers, x.profile, x.unis, x.city);
   const sparks = pickCores(x.answers, x.profile, 3, { seen: x.seen, used: given.used });
   const shown = x.seen.filter((s) => /\s/.test(s));
-  const raw = await ask(conceptsPrompt(brief, sparks, shown, x.feedback), { userId, signal, maxTokens: 1400, temperature: 0.9 }, readConcepts, 4);
+  const raw = await ask(conceptsPrompt(brief, sparks, shown, x.feedback), { userId, signal, maxTokens: 1100, temperature: 0.9 }, readConcepts, 3);
   const concepts = freshConcepts(raw.rows, given.sigs);
   if (!concepts.length) throw new Error("no fresh concepts");
   const dev = await ask(developPrompt(brief, x.locale, concepts, [], shown, x.feedback), { userId, signal, maxTokens: 3200, temperature: 0.5 }, (rows) => rows.flatMap((r) => {
