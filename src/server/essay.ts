@@ -87,7 +87,7 @@ Rules:
 - Never write the essay for the student. "fix" is allowed only for spelling, grammar and punctuation. For everything else say what to do and what to ask themselves, with no ready sentence.
 - marks: real language mistakes first (articles, tenses, prepositions, word choice, word order), then clichés, vague places, broken logic. Do not invent mistakes and do not mark a correct phrase.
 - ideas: new angles from the student's own story: a scene to add, an unexpected link, a stronger opening moment, an ending. Start from facts in the essay or about the student. Do not make up facts.
-- generic: up to 4 sentences that sound templated or chatbot-like, with how to make each one theirs. Empty list if none. Never claim the student used AI.
+- generic: up to 4 sentences that sound templated or chatbot-like, with what to think about to make each one theirs (no example sentence). Empty list if none. Never claim the student used AI.
 
 Write all explanations in ${LANG[x.locale]}. Quotes stay in the essay's language.
 JSON:
@@ -239,6 +239,13 @@ async function ask<T>(prompt: string, shortPrompt: string, maxTokens: number, us
 const arr = (v: unknown) => (Array.isArray(v) ? v : []);
 const obj = (v: unknown) => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
 const str = (v: unknown, max = 500) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+/** Advice only: free models like to add 'for example: "I built my first computer…"', a ready (and invented) sentence. It is cut out unless it quotes the essay. */
+export function noReadyText(s: string, essay: string) {
+  return s.replace(/[\s,(]*(?:например|к примеру|masalan|for example|for instance|e\.g\.)[:,]?\s*(["'«“‘][A-Za-z][^"«»“”]*?["'»”’](?=[\s.,;)!?]|$)(?:\s*(?:или|yoki|or|,)\s*["'«“‘][A-Za-z][^"«»“”]*?["'»”’](?=[\s.,;)!?]|$))*)\)?/giu, (all, quoted: string) => {
+    const inner = quoted.slice(1, -1);
+    return inner.split(/\s+/).length < 4 || realQuote(essay, inner) ? all : "";
+  }).replace(/\.{2}$/, ".").trim();
+}
 const CATS: MarkCat[] = ["grammar", "spelling", "punctuation", "cliche", "vague", "style", "logic"];
 const LANGUAGE = new Set<MarkCat>(["grammar", "spelling", "punctuation"]);
 
@@ -273,10 +280,10 @@ export function readReview(o: Record<string, unknown>, x: Pick<EssayInput, "kind
   return {
     score: Math.round(sum / weight), scores, verdict, marks: marks.slice(0, 20),
     strengths: arr(o.strengths).map((s) => str(s, 400)).filter(Boolean).slice(0, 4),
-    fixes: arr(o.fixes).map(obj).map((f) => ({ issue: str(f.issue, 160), how: str(f.how, 700), quote: realQuote(x.text, str(f.quote)) ?? undefined })).filter((f) => f.issue && f.how).slice(0, 6),
-    ideas: arr(o.ideas).map(obj).map((f) => ({ title: str(f.title, 120), text: str(f.text, 700) })).filter((f) => f.title && f.text).slice(0, 5),
+    fixes: arr(o.fixes).map(obj).map((f) => ({ issue: str(f.issue, 160), how: noReadyText(str(f.how, 700), x.text), quote: realQuote(x.text, str(f.quote)) ?? undefined })).filter((f) => f.issue && f.how).slice(0, 6),
+    ideas: arr(o.ideas).map(obj).map((f) => ({ title: str(f.title, 120), text: noReadyText(str(f.text, 700), x.text) })).filter((f) => f.title && f.text).slice(0, 5),
     questions: arr(o.questions).map((s) => str(s, 300)).filter(Boolean).slice(0, 4),
-    generic: arr(o.generic).map(obj).map((f) => ({ quote: realQuote(x.text, str(f.quote)) ?? "", note: str(f.note, 400) })).filter((f) => f.quote && f.note).slice(0, 4),
+    generic: arr(o.generic).map(obj).map((f) => ({ quote: realQuote(x.text, str(f.quote)) ?? "", note: noReadyText(str(f.note, 400), x.text) })).filter((f) => f.quote && f.note).slice(0, 4),
   };
 }
 
