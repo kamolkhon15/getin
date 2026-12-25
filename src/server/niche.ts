@@ -5,7 +5,7 @@ import { openaiChat, providers } from "./llm";
 import { sanitizeIdeas } from "@/lib/niche";
 import { CORES, NICHE_RULES, conceptsPrompt, developPrompt, localIdeas, nicheBrief, pickCores, type Concept, type Feedback } from "@/lib/nicheIdeas";
 import { TOO_CLOSE, isCliche, similarity, stems } from "@/lib/niche-bank/novelty";
-import type { Locale, NicheIdea, NicheState, StudentProfile, University } from "@/lib/types";
+import type { Locale, NicheIdea, NicheState, ProjectType, StudentProfile, University } from "@/lib/types";
 
 /** Project ideas that are not repeated between accounts: every idea given out is remembered, and close ones are thrown away. */
 
@@ -89,22 +89,32 @@ const readConcepts = (rows: Record<string, unknown>[]): Concept[] =>
   rows.map((r) => ({ title: str(r.title, 120), question: str(r.question, 260), uses: str(r.uses, 160), how: str(r.how, 260) })).filter((c) => c.title && c.question && c.how);
 
 async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdeas>>, userId: string, signal: AbortSignal) {
+  const t0 = Date.now();
   const brief = nicheBrief(x.answers, x.profile, x.unis, x.city);
   const sparks = pickCores(x.answers, x.profile, 3, { seen: x.seen, used: given.used });
   const shown = x.seen.filter((s) => /\s/.test(s));
   const raw = await ask(conceptsPrompt(brief, sparks, shown, x.feedback), { userId, signal, maxTokens: 1100, temperature: 0.9 }, readConcepts, 3);
-  const concepts = freshConcepts(raw.rows, given.sigs);
-  if (!concepts.length) throw new Error("no fresh concepts");
-  const dev = await ask(developPrompt(brief, x.locale, concepts, [], shown, x.feedback), { userId, signal, maxTokens: 3200, temperature: 0.5 }, (rows) => rows.flatMap((r) => {
-    const idea = sanitizeIdeas([r])[0];
-    const concept = concepts[Number(r.n) - 1];
-    if (!idea || !concept || !idea.why || !idea.outcome || idea.firstSteps.length < 2) return [];
-    const all = [idea.title, idea.hook, idea.why, idea.edge, idea.uniFit, idea.outcome, ...idea.firstSteps].join(" ");
-    return isCliche(`${idea.title}. ${idea.hook}`) || invented(all) ? [] : [{ idea, concept }];
-  }), Math.min(2, concepts.length));
-  // The model may develop one concept twice.
-  const rows = [...new Map(dev.rows.map((r) => [r.concept, r])).values()].slice(0, 3);
-  return { rows: rows.map((r, i) => ({ ...r, idea: { ...r.idea, id: `${r.idea.id}${i}` } })), provider: dev.provider };
+  const fresh = freshConcepts(raw.rows, given.sigs);
+  if (!fresh.length) throw new Error(`no fresh concepts of ${raw.rows.length}`);
+  const t1 = Date.now();
+  const develop = async (concept: Concept, type?: ProjectType) => {
+    const read = (rows: Record<string, unknown>[]) => rows.slice(0, 1).flatMap((r) => {
+      const idea = sanitizeIdeas([r])[0];
+      if (!idea || !idea.why || !idea.outcome || idea.firstSteps.length < 2) return [];
+      const all = [idea.title, idea.hook, idea.why, idea.edge, idea.uniFit, idea.outcome, ...idea.firstSteps].join(" ");
+      return isCliche(`${idea.title}. ${idea.hook}`) || invented(all) ? [] : [idea];
+    });
+    const r = await ask(developPrompt(brief, x.locale, concept, [], shown, x.feedback, type), { userId, signal, maxTokens: 1300, temperature: 0.5 }, read, 1);
+    return { idea: r.rows[0], concept, provider: r.provider };
+  };
+  const want = (Array.isArray(x.answers.type) ? x.answers.type[0] : x.answers.type) as ProjectType | undefined;
+  const done = await Promise.allSettled(fresh.slice(0, 3).map((c, i) => develop(c, i ? undefined : want)));
+  const rows = done.flatMap((d) => (d.status === "fulfilled" && d.value.idea ? [d.value] : []));
+  // One more try with the next concepts when some did not work out.
+  if (rows.length < 3 && fresh.length > 3) rows.push(...(await Promise.allSettled(fresh.slice(3, 6 - rows.length).map((c) => develop(c)))).flatMap((d) => (d.status === "fulfilled" && d.value.idea ? [d.value] : [])));
+  if (!rows.length) throw new Error(`nothing usable from ${fresh.length} concepts`);
+  const trace = `drafts ${raw.rows.length}, fresh ${fresh.length}, ideas ${rows.length}, ${((t1 - t0) / 1000).toFixed(0)}+${((Date.now() - t1) / 1000).toFixed(0)}s`;
+  return { rows: rows.slice(0, 3).map((r, i) => ({ ...r, idea: { ...r.idea, id: `${r.idea.id}${i}` } })), provider: rows[0].provider, trace };
 }
 
 export async function makeIdeas(x: NicheInput, userId: string, signal: AbortSignal, useAi: boolean): Promise<{ ideas: NicheIdea[]; source: NicheState["source"]; provider?: string; why?: string }> {
@@ -124,7 +134,7 @@ export async function makeIdeas(x: NicheInput, userId: string, signal: AbortSign
     "insert into niche_ideas (user_id, key, sig) select $1::text, r->>'key', r->>'sig' from jsonb_array_elements($2::jsonb) as r",
     [userId, JSON.stringify([...ai.map((r) => ({ key: "ai", sig: sigOf(r.concept) })), ...local.map((i) => ({ key: i.key ?? "", sig: "" }))])],
   ).catch((e) => console.error("niche save", e));
-  return { ideas: [...ai.map((r) => r.idea), ...local], source: ai.length ? "ai" : "local", provider: made?.provider, why };
+  return { ideas: [...ai.map((r) => r.idea), ...local], source: ai.length ? "ai" : "local", provider: made?.provider, why: why ?? made?.trace };
 }
 
 /** How many ideas the student got in the last 24 hours. */

@@ -54,7 +54,7 @@ export default function NichePage() {
     } else {
       try {
         const brief = nicheBrief(answers, profile, plan.unis, extra.city);
-        const raw = await ai.sample.json(`${NICHE_RULES}\n\n${developPrompt(brief, locale, [], pickCores(answers, profile, 3, { seen }), seen.filter((x) => /\s/.test(x)), feedback)}`, { cache: false });
+        const raw = await ai.sample.json(`${NICHE_RULES}\n\n${developPrompt(brief, locale, null, pickCores(answers, profile, 3, { seen }), seen.filter((x) => /\s/.test(x)), feedback)}`, { cache: false });
         ideas = sanitizeIdeas(raw).slice(0, 3);
         if (ideas.length) source = "ai";
       } catch (e) {
@@ -170,7 +170,7 @@ function Thinking({ text, ai }: { text: string; ai: boolean }) {
           <span className="absolute inset-6 grid place-items-center rounded-full bg-pink text-on-primary"><Lightbulb size={22} /></span>
         </div>
         <p className="mt-6 font-display text-2xl font-bold">{text}</p>
-        {ai && <p className="mt-2 text-sm text-muted">{uzOn() ? "Bir daqiqagacha: avval qoralamalar, keyin eng yaxshi uchtasi" : ru ? "До минуты: сначала черновики, потом три лучших" : "Up to a minute: rough drafts first, then the best three"}</p>}
+        {ai && <p className="mt-2 text-sm text-muted">{uzOn() ? "Odatda bir daqiqagacha: avval qoralamalar, keyin eng yaxshi uchtasi" : ru ? "Обычно до минуты: сначала черновики, потом три лучших" : "Usually under a minute: rough drafts first, then the best three"}</p>}
       </div>
     </div>
   );

@@ -86,7 +86,7 @@ export function pickCores(answers: NicheState["answers"], profile: StudentProfil
   const scored = CORES.filter((c) => !o.seen?.includes(coreKey(c))).map((c) => ({ c, s:
     (fields.includes(c.f) ? 6 : 0) + (worlds.includes(c.w) ? 5 : COMMON.includes(c.w) ? 1 : 0)
     + (c.t.some((t) => topics.includes(`${c.f}.${t}`)) ? 2 : 0)
-    - Math.min(o.used?.[coreKey(c)] ?? 0, 5) * 1.5 + rnd() * 1.5 }));
+    - Math.min(o.used?.[coreKey(c)] ?? 0, 5) * 3 + rnd() * 1.5 }));
   const out: Core[] = [];
   while (out.length < n && scored.length) {
     // Three questions about the same place, or from one field when two were chosen, are no real choice.
@@ -129,7 +129,7 @@ export function localIdeas(answers: NicheState["answers"], profile: StudentProfi
     const label = tx(w.label, l), topic = TOPICS[c.f].options.find((t) => c.t.includes(t.id) && topics.includes(`${c.f}.${t.id}`));
     const inTopic = topic ? tx(topic.label, l) : tx(FIELDS.find((f) => f.id === c.f)!.label, l);
     const why = said
-      ? tx([`Твои слова: «${cut(said, 160)}». В этом же месте есть вопрос по теме «${inTopic}».`, `Your words: “${cut(said, 160)}”. The same place holds a question on your topic: ${inTopic}.`, `Sening soʻzlaring: «${cut(said, 160)}». Shu joyning oʻzida «${inTopic}» mavzusiga oid savol ham bor.`], l)
+      ? tx([`Это место тебе знакомо: «${cut(said, 160)}». Там же можно проверить вопрос по теме «${inTopic}».`, `You know this place: “${cut(said, 160)}”. You can test a question on your topic there too: ${inTopic}.`, `Bu joy senga tanish: «${cut(said, 160)}». U yerda «${inTopic}» mavzusiga oid savolni ham tekshirish mumkin.`], l)
       : mine
         ? tx([`У тебя рядом есть: ${label.toLowerCase()}. Здесь это встречается с темой «${inTopic}».`, `You have this close by: ${label.toLowerCase()}. Here it meets your topic: ${inTopic}.`, `Yoningda bor: ${label.toLowerCase()}. Bu yerda u «${inTopic}» mavzusi bilan uchrashadi.`], l)
         : tx([`Подходит к теме «${inTopic}». Этого места (${label.toLowerCase()}) нет в твоих ответах, поэтому бери идею, только если у тебя есть туда доступ.`, `Fits your topic: ${inTopic}. You didn't mention this place (${label.toLowerCase()}), so take the idea only if you can get access.`, `«${inTopic}» mavzusiga mos. Bu joy (${label.toLowerCase()}) javoblaringda yoʻq, shuning uchun u yerga kira olsanggina tanla.`], l);
@@ -195,17 +195,17 @@ ${brief}
 The level of originality expected (do not repeat these, go further using the student's own details):
 ${sparks.map((c) => `- ${c.title[1]}: ${c.hook[1]}`).join("\n")}
 ${avoid.length ? `\nAlready shown to this student, do not repeat:\n${avoid.slice(-12).map((t) => `- ${t}`).join("\n")}\n` : ""}${feedback ? `\n${FEEDBACK[feedback]}\n` : ""}
-Write 6 concepts in English, each about a different object or question. Start from the oddest detail in their words: something that looks inexplicable is worth more than a topic. Use every place the student named at least once; two concepts should join two of their worlds in an unexpected way.
+Write 6 concepts in English, each about a different object or question. Start from the oddest detail in their words: something that looks inexplicable is worth more than a topic. Use every place the student named at least once; two concepts should join two of their worlds in an unexpected way. Put the most original first.
 Reply with ONLY a JSON array of 6 objects: {"title": "max 8 words, names the concrete object", "question": "the one question, max 22 words", "uses": "the student's detail it depends on, max 12 words", "how": "what they record, build or compare, max 25 words"}`;
 
 export interface Concept { title: string; question: string; uses: string; how: string }
 
-/** Step 2 on the server (or the only step in the preview, without concepts). */
-export const developPrompt = (brief: string, l: Locale, concepts: Concept[], sparks: Core[], avoid: string[], feedback?: Feedback) => `STUDENT
+/** Step 2 on the server, one call per concept so that three ideas are written at the same time. Without a concept: the only step in the preview. */
+export const developPrompt = (brief: string, l: Locale, concept: Concept | null, sparks: Core[], avoid: string[], feedback?: Feedback, type?: ProjectType) => `STUDENT
 ${brief}
-${concepts.length ? `\nCONCEPTS\n${concepts.map((c, i) => `${i + 1}. ${c.title}. ${c.question} Uses: ${c.uses}. How: ${c.how}`).join("\n")}\n\nPick the 3 most original concepts that this student can really do, different from each other, and develop them.` : `\nThe level of originality expected (do not repeat these):\n${sparks.map((c) => `- ${c.title[1]}: ${c.hook[1]}`).join("\n")}\n${avoid.length ? `Already shown, do not repeat: ${avoid.slice(-12).join("; ")}\n` : ""}${feedback ? `${FEEDBACK[feedback]}\n` : ""}\nInvent 3 ideas, different from each other.`} At least one should have the format the student wants.
+${concept ? `\nCONCEPT\n${concept.title}. ${concept.question} Uses: ${concept.uses}. How: ${concept.how}\n\nDevelop this concept.${type ? ` The student wants the format "${type}": use it if it fits.` : " Choose the format that suits it best."}` : `\nThe level of originality expected (do not repeat these):\n${sparks.map((c) => `- ${c.title[1]}: ${c.hook[1]}`).join("\n")}\n${avoid.length ? `Already shown, do not repeat: ${avoid.slice(-12).join("; ")}\n` : ""}${feedback ? `${FEEDBACK[feedback]}\n` : ""}\nInvent 3 ideas, different from each other. At least one should have the format the student wants.`}
 
 Write all texts in ${NICHE_LANG[l]}. Short sentences. Do not praise the student or the idea.
-Reply with ONLY a JSON array of 3 objects:
-{"n": number of the concept, "title": "max 60 characters, names the object in words a grandmother would understand; never starts with words like Analysis, Influence, Impact, Study or Model", "type": "research" | "product" | "social" | "creative" | "startup", "hook": "the question or paradox at the heart of it, 1-2 sentences, as if telling a friend", "why": "quote or name the student's own detail it grows from, 1-2 sentences", "edge": "why another applicant could not repeat it, 1 sentence", "uniFit": "what quality it proves to readers in their major, 1 sentence, no promises", "firstSteps": ["3 actions for the first three weeks: who, what, how many"], "outcome": "what exists after the project and can be shown or checked, 1 sentence", "difficulty": 1 | 2 | 3, "weeks": 6-16, "skills": ["2-3 short skills it builds, in the same language"]}`;
+Reply with ONLY ${concept ? "one JSON object" : "a JSON array of 3 objects"}:
+{"title": "max 60 characters, names the object in words a grandmother would understand; never starts with words like Analysis, Influence, Impact, Study or Model", "type": "research" | "product" | "social" | "creative" | "startup", "hook": "the question or paradox at the heart of it, 1-2 sentences, as if telling a friend", "why": "quote or name the student's own detail it grows from, 1-2 sentences", "edge": "why another applicant could not repeat it, 1 sentence", "uniFit": "what quality it proves to readers in their major, 1 sentence, no promises", "firstSteps": ["3 actions for the first three weeks: who, what, how many"], "outcome": "what exists after the project and can be shown or checked, 1 sentence", "difficulty": 1 | 2 | 3, "weeks": 6-16, "skills": ["2-3 short skills it builds, in the same language"]}`;
 
