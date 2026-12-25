@@ -1,0 +1,110 @@
+import type { Extra, Snapshot } from "./store";
+import { normHome } from "./countries";
+import { cleanExtra, normMajor } from "./fields";
+import type { EssayDoc, StudentProfile } from "./types";
+
+/** Reading and merging saved progress. Everything here accepts old, partial or damaged data and never throws. */
+
+const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+const arr = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v.filter((x) => x !== null && x !== undefined) as T[]) : []);
+const strings = (v: unknown) => arr<unknown>(v).filter((x): x is string => typeof x === "string");
+const dayLists = (v: unknown) => Object.fromEntries(Object.entries(obj(v)).map(([k, l]) => [k, strings(l)]));
+
+export const emptyExtra = (): Extra => ({
+  tasksDone: {}, customTasks: [], scoreLog: [], history: [], settings: { reminder: true, weekly: true }, chat: [],
+  city: "tashkent", examDates: {}, niche: null, essays: [], savedEvents: [], offered: {}, dismissed: {},
+});
+
+export function normExtra(v: unknown): Extra {
+  const e = obj(v) as Partial<Extra>;
+  const base = emptyExtra();
+  const n = obj(e.niche) as Partial<NonNullable<Extra["niche"]>>;
+  return {
+    ...base,
+    ...e,
+    tasksDone: dayLists(e.tasksDone),
+    offered: dayLists(e.offered),
+    customTasks: arr(e.customTasks),
+    scoreLog: arr(e.scoreLog),
+    history: arr(e.history),
+    chat: arr(e.chat),
+    essays: arr<EssayDoc>(e.essays).map((d) => ({ ...d, text: d.text ?? "", history: arr(d.history) })),
+    savedEvents: strings(e.savedEvents),
+    ...(e.savedFeed ? { savedFeed: arr(e.savedFeed) } : {}),
+    settings: { ...base.settings, ...obj(e.settings) },
+    examDates: obj(e.examDates),
+    dismissed: obj(e.dismissed) as Extra["dismissed"],
+    city: typeof e.city === "string" ? e.city : base.city,
+    niche: e.niche ? ({ ...n, answers: obj(n.answers), ideas: arr(n.ideas), chosen: n.chosen ?? null, milestones: arr(n.milestones), doneTasks: strings(n.doneTasks), log: arr(n.log), startedAt: n.startedAt ?? null, source: n.source ?? "local" } as Extra["niche"]) : null,
+  };
+}
+
+export const emptyProfile = (): StudentProfile => ({
+  name: "", country: "", grade: 10, graduationYear: new Date().getFullYear() + 2, curriculum: "national", gpa: null, nativeEnglish: false,
+  tests: [], activities: [], awards: [], major: "", needsFinancialAid: false, hoursPerWeek: 8, targets: [],
+});
+
+export function normProfile(v: unknown): StudentProfile | null {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const p = v as Partial<StudentProfile>;
+  const major = normMajor(String(p.major ?? ""));
+  return { ...emptyProfile(), ...p, country: normHome(String(p.country ?? "")), major, extraMajors: cleanExtra(major, p.extraMajors), tests: arr(p.tests), activities: arr(p.activities), awards: arr(p.awards), targets: arr(p.targets), ...(p.focus ? { focus: strings(p.focus) } : {}), ...(p.testMajors ? { testMajors: strings(p.testMajors) } : {}) };
+}
+
+export function normSnapshot(v: unknown): Snapshot {
+  // An early server build could return the state as a JSON string.
+  let raw = v;
+  if (typeof raw === "string") { try { raw = JSON.parse(raw); } catch { raw = null; } }
+  const s = obj(raw) as Partial<Snapshot>;
+  return { profile: normProfile(s.profile), done: strings(s.done), compare: strings(s.compare), extra: normExtra(s.extra), locale: s.locale, demo: !!s.demo };
+}
+
+/** Anything worth keeping besides the defaults. */
+export const hasProgress = (s: Snapshot) =>
+  !!s.profile || s.done.length > 0 || s.extra.essays.length > 0 || !!s.extra.niche || s.extra.customTasks.length > 0 || s.extra.scoreLog.length > 0 || s.extra.savedEvents.length > 0;
+
+const union = (a: string[], b: string[]) => [...new Set([...a, ...b])];
+const byKey = <T,>(a: T[], b: T[], key: (x: T) => string) => [...new Map([...a, ...b].map((x) => [key(x), x])).values()];
+const mergeDays = (a: Record<string, string[]>, b: Record<string, string[]>) => {
+  const out = { ...a };
+  for (const [d, ids] of Object.entries(b)) out[d] = union(out[d] ?? [], ids);
+  return out;
+};
+
+/**
+ * Two devices changed the same account. `mine` holds edits the server has not seen: they win for single values,
+ * and lists are united, so a finished task, a score or an essay is never lost.
+ */
+export function mergeSnapshots(server: Snapshot, mine: Snapshot): Snapshot {
+  const a = server.extra;
+  const b = mine.extra;
+  const essays = new Map(a.essays.map((e) => [e.id, e]));
+  for (const e of b.essays) {
+    const other = essays.get(e.id);
+    if (!other || (e.updatedAt ?? "") >= (other.updatedAt ?? "")) essays.set(e.id, e);
+  }
+  const sameProject = a.niche?.chosen && b.niche?.chosen && a.niche.chosen.id === b.niche.chosen.id;
+  return {
+    profile: mine.profile ?? server.profile,
+    done: union(server.done, mine.done),
+    compare: mine.compare.length ? mine.compare : server.compare,
+    locale: mine.locale ?? server.locale,
+    demo: false,
+    extra: {
+      ...a,
+      ...b,
+      tasksDone: mergeDays(a.tasksDone, b.tasksDone),
+      offered: mergeDays(a.offered, b.offered),
+      customTasks: byKey(a.customTasks, b.customTasks, (x) => x.id),
+      scoreLog: byKey(a.scoreLog, b.scoreLog, (x) => x.id),
+      history: byKey(a.history, b.history, (x) => x.date).sort((x, y) => x.date.localeCompare(y.date)).slice(-120),
+      examDates: { ...a.examDates, ...b.examDates },
+      dismissed: { ...a.dismissed, ...b.dismissed },
+      essays: [...essays.values()],
+      savedEvents: union(a.savedEvents, b.savedEvents),
+      savedFeed: byKey(a.savedFeed ?? [], b.savedFeed ?? [], (x) => x.id),
+      chat: b.chat.length >= a.chat.length ? b.chat : a.chat,
+      niche: sameProject ? { ...b.niche!, doneTasks: union(a.niche!.doneTasks, b.niche!.doneTasks), log: byKey(a.niche!.log, b.niche!.log, (x) => `${x.date}|${x.text}`) } : b.niche?.chosen ? b.niche : a.niche ?? b.niche,
+    },
+  };
+}

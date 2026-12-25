@@ -1,0 +1,19 @@
+# Calls the site every hour so task reminders arrive at the hour each student picked.
+# Set up once in the GitHub repository (Settings → Secrets and variables → Actions):
+#   variable SITE_URL     e.g. https://getin.vercel.app
+#   secret   CRON_SECRET  the same value as CRON_SECRET in Vercel
+name: Task reminders
+on:
+  schedule: [{ cron: "2 * * * *" }]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  remind:
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: curl --fail --silent --show-error --max-time 90 --retry 2 -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/reminders"
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}

@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+:root {
+  /* Getin: ink navy, signature pink #fdbddf, lilac and mint only as signals. Change the whole site here. */
+  color-scheme: dark;
+  --paper: #070b1c;
+  --card: #0e1430;
+  --soft: #151c3c;
+  --line: #222b4f;
+  --ink: #f5f2f8;
+  --muted: #9ba3c2;
+  --pink: #fdbddf;
+  --hot: #ff7dbf;
+  --lilac: #b8b2ff;
+  --mint: #9fe6c3;
+  --plum: #24092a;
+  --wine: #41153f;
+  --primary: #fdbddf;
+  --on-primary: #24092a;
+  --accent: #fdbddf;
+  --accent-soft: #2a1d45;
+  --good: #9fe6c3;
+  --good-soft: #13312e;
+  --warn: #ffd27a;
+  --warn-soft: #33291a;
+  --bad: #ff8f8f;
+  --bad-soft: #3a1828;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-card: var(--card);
+  --color-soft: var(--soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-pink: var(--pink);
+  --color-hot: var(--hot);
+  --color-lilac: var(--lilac);
+  --color-mint: var(--mint);
+  --color-plum: var(--plum);
+  --color-wine: var(--wine);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-unbounded), var(--font-manrope), ui-sans-serif, sans-serif;
+}
+
+html { scroll-padding-top: 80px; background: var(--paper); -webkit-text-size-adjust: 100%; }
+/* Page side padding, height of the phone tab bar, and the notch / home indicator insets. */
+:root { --gut: 1rem; --tabbar: calc(3.75rem + env(safe-area-inset-bottom)); --topbar: calc(3.5rem + env(safe-area-inset-top)); }
+@media (min-width: 40rem) { :root { --gut: 1.25rem; } }
+@media (min-width: 64rem) { :root { --gut: 2.5rem; --tabbar: 0px; --topbar: 0px; } }
+body {
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+  background: var(--paper);
+  color: var(--ink);
+  font-feature-settings: "ss01", "cv11";
+}
+/* Film grain: gives the dark background texture instead of flat digital navy. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+::selection { background: var(--pink); color: var(--on-primary); }
+:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+
+@utility input {
+  @apply w-full rounded-2xl border border-line bg-soft/60 px-4 py-3 text-base outline-none transition placeholder:text-muted/70 focus:border-pink focus:bg-soft;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-semibold text-muted;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-bold transition active:scale-[0.98];
+}
+@utility btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-bold transition bg-primary text-on-primary shadow-[inset_0_-3px_0_rgba(36,9,42,0.25)] hover:bg-[#ffd0e8] active:scale-[0.98];
+}
+@utility btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-bold transition border border-line bg-transparent hover:border-ink/40 hover:bg-white/[0.03] active:scale-[0.98];
+}
+@utility card {
+  @apply rounded-[22px] border border-line bg-card;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-4 py-2 text-sm font-semibold transition hover:border-ink/40;
+}
+@utility eyebrow {
+  @apply text-xs font-bold uppercase tracking-[0.14em] text-muted;
+}
+/* A row that runs edge to edge inside the page padding (filter chips, swipe rows). */
+@utility bleed {
+  margin-inline: calc(var(--gut) * -1);
+  padding-inline: var(--gut);
+  scroll-padding-inline: var(--gut);
+}
+/* On phones a grid becomes a row of cards you swipe through. Pair it with sm:grid. */
+@utility swipe {
+  @media (width < 40rem) {
+    display: flex;
+    margin-inline: calc(var(--gut) * -1);
+    padding-inline: var(--gut);
+    scroll-padding-inline: var(--gut);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+    & > * { flex: 0 0 84%; min-width: 0; scroll-snap-align: start; }
+  }
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@utility animate-marquee {
+  animation: marquee 110s linear infinite;
+  &:hover { animation-play-state: paused; }
+}
+@utility animate-marquee-rev {
+  animation: marquee 140s linear infinite reverse;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee, .animate-marquee-rev { animation: none; }
+}
+/* Our own arrow on every select, so they look the same on iPhone, Android and desktop. */
+select.input, select.chip {
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239ba3c2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.95rem center;
+}
+select option { background: var(--card); color: var(--ink); }
+/* iOS gives date fields a fixed width that breaks out of cards. */
+input[type="date"] { min-width: 0; min-height: 3rem; -webkit-appearance: none; appearance: none; }
+input[type="date"].chip { min-height: 0; }
+button, a, select, label { touch-action: manipulation; }
+@media (pointer: coarse) {
+  /* Below 16px iOS zooms the page when a field gets focus. */
+  input, select, textarea { font-size: 16px !important; }
+  /* The keyboard is open: the tab bar would cover the field. */
+  body:has(input:not([type="checkbox"], [type="range"], [type="radio"]):focus, textarea:focus) { --tabbar: 0px; }
+  body:has(input:not([type="checkbox"], [type="range"], [type="radio"]):focus, textarea:focus) .tabbar { display: none; }
+  body::before { display: none; }
+}
+
+/* Bottom sheet on phones, centred dialog from 640px. */
+dialog.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: min(88dvh, 46rem);
+  margin: 0;
+  padding: 0 1rem calc(1.25rem + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--card);
+  color: var(--ink);
+  transform: translateY(100%);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s, overlay 0.32s allow-discrete, display 0.32s allow-discrete;
+}
+dialog.sheet[open] { transform: translateY(var(--drag, 0px)); }
+dialog.sheet::backdrop { background: rgb(3 5 14 / 0.66); }
+@starting-style { dialog.sheet[open] { transform: translateY(100%); } }
+@media (min-width: 40rem) {
+  dialog.sheet { inset: 0; width: 30rem; height: fit-content; margin: auto; padding: 0 1.5rem 1.5rem; border-bottom: 1px solid var(--line); border-radius: 28px; opacity: 0; transform: translateY(12px); }
+  dialog.sheet[open] { opacity: 1; transform: none; }
+  @starting-style { dialog.sheet[open] { opacity: 0; transform: translateY(12px); } }
+}
+@media (prefers-reduced-motion: reduce) { dialog.sheet { transition: none; } }
+html:has(dialog.sheet[open]) { overflow: hidden; }
+
+/* Grid children may shrink below their content (long task titles, charts). */
+.grid > * { min-width: 0; }

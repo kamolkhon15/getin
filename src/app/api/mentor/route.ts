@@ -1,0 +1,37 @@
+import { bump, checkOrigin, handle, HttpError, readJson, requireUser } from "@/server/auth";
+import { aiConfig } from "@/server/claude";
+import { runMentor } from "@/server/mentor";
+
+export const maxDuration = 300;
+
+/** One mentor turn, streamed as NDJSON lines: {t:"text"|"status"|"memory"|"done"|"error", ...}. */
+export const POST = handle(async (req: Request) => {
+  checkOrigin(req);
+  const user = await requireUser();
+  const cfg = aiConfig();
+  if (!cfg.enabled) throw new HttpError(503, "ai_disabled");
+  const b = await readJson<{ message?: string; context?: string; locale?: string }>(req, 200_000);
+  const question = String(b.message ?? "").trim().slice(0, 4000);
+  if (!question) throw new HttpError(400, "empty_message");
+  await bump(`mentor:${user.id}`, cfg.mentorDaily);
+
+  const enc = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(ctl) {
+      const emit = (e: Record<string, unknown>) => {
+        try { ctl.enqueue(enc.encode(`${JSON.stringify(e)}\n`)); } catch { /* client went away */ }
+      };
+      try {
+        await runMentor({
+          userId: user.id, userName: user.name, question, context: String(b.context ?? ""),
+          locale: b.locale === "en" || b.locale === "uz" ? b.locale : "ru", emit, signal: req.signal,
+        });
+      } catch (e) {
+        console.error(e);
+        emit({ t: "error", d: "server_error" });
+      }
+      try { ctl.close(); } catch { /* already closed */ }
+    },
+  });
+  return new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" } });
+});
