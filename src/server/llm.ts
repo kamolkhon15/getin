@@ -21,7 +21,7 @@ export interface Provider {
 const OPENROUTER_DEFAULTS = ["z-ai/glm-5.3:free", "recursive/flint-v1.1:free"];
 
 /** Cloudflare models included in the free plan that call tools and write Russian, English and Uzbek (checked December 2026). */
-const CLOUDFLARE_DEFAULTS = ["@cf/zai-org/glm-4.7-flash", "@cf/openai/gpt-oss-120b"];
+const CLOUDFLARE_DEFAULTS = ["@cf/zai-org/glm-4.7-flash", "@cf/google/gemma-4-26b-a4b-it", "@cf/openai/gpt-oss-120b"];
 
 const env = (k: string) => process.env[k]?.trim() || "";
 
@@ -96,6 +96,18 @@ const busy = () => (shared.__getinBusy ??= new Map<string, number>());
 /** Drops reasoning some open models print inline. */
 const stripThink = (s: string) => s.replace(/<think>[\s\S]*?<\/think>\s*/g, "").replace(/^<think>[\s\S]*$/, "");
 
+/** Where a text starts to repeat itself (a line of 60+ characters seen before), or -1. */
+export function loopStart(s: string) {
+  const seen = new Set<string>();
+  let at = 0;
+  for (const line of s.split("\n").slice(0, -1)) {
+    const key = line.trim();
+    if (key.length >= 60) { if (seen.has(key)) return at; seen.add(key); }
+    at += line.length + 1;
+  }
+  return -1;
+}
+
 /** What happened on each try, for the logs and the live check: "model: 3s first, 11s, stop". */
 export type Trace = string[];
 
@@ -140,11 +152,11 @@ async function chatOnce(p: Provider, model: string, req: ChatReq) {
   const router = p.id === "openrouter";
   const effort = req.effort ?? "low";
   const body: Record<string, unknown> = {
-    model, messages: req.messages, stream: true, ...(p.id === "cloudflare" ? { stream_options: { include_usage: true } } : {}), max_tokens: (req.maxTokens ?? 2500) + (p.thinks && effort !== "none" ? 6000 : 0), temperature: p.id === "cloudflare" ? 0.3 : 0.6,
+    model, messages: req.messages, stream: true, ...(p.id === "cloudflare" ? { stream_options: { include_usage: true } } : {}), max_tokens: (req.maxTokens ?? 2500) + (p.thinks && effort !== "none" ? 6000 : 0), temperature: p.id === "cloudflare" ? 0.4 : 0.6, ...(p.id === "cloudflare" ? { frequency_penalty: 0.3 } : {}),
     // Students are minors: only hosts that do not collect or train on requests.
     ...(router ? { provider: { data_collection: "deny" }, reasoning: effort === "none" ? { enabled: false } : { effort } } : {}),
-    // GLM thinks for a long time unless told not to; gpt-oss takes the usual effort setting.
-    ...(p.id === "cloudflare" ? (model.includes("/glm-") ? { chat_template_kwargs: { enable_thinking: false } } : { reasoning_effort: "low" }) : {}),
+    // GLM and Gemma think for a long time unless told not to; gpt-oss takes the usual effort setting.
+    ...(p.id === "cloudflare" ? (/\/(?:glm|gemma)-/.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : { reasoning_effort: "low" }) : {}),
     ...(req.tools?.length ? { tools: req.tools, tool_choice: "auto" } : {}),
     ...(req.json ? { response_format: { type: "json_object" } } : {}),
     ...(env("AI_REASONING_EFFORT") ? { reasoning_effort: env("AI_REASONING_EFFORT") } : {}),
@@ -215,6 +227,9 @@ async function chatOnce(p: Provider, model: string, req: ChatReq) {
           raw += ch.delta.content;
           const vis = stripThink(raw);
           if (vis.length > shown.length && vis.startsWith(shown)) { req.onText?.(vis.slice(shown.length)); shown = vis; }
+          // Small models sometimes start writing the same list over and over: stop at the first full repeat.
+          const cut = p.compact ? loopStart(raw) : -1;
+          if (cut > 0) { note("repeats itself"); void reader.cancel().catch(() => null); return { text: raw.slice(0, cut).trim(), toolCalls: [], finish: "loop", model }; }
         }
         for (const tc of ch.delta?.tool_calls ?? []) {
           const c = (calls[tc.index] ??= { id: tc.id ?? `call_${tc.index}`, type: "function", function: { name: "", arguments: "" } });

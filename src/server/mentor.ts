@@ -501,7 +501,9 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
   const openaiLoop = async (p: Provider) => {
     // Groq and Cerebras count tokens per minute; Cloudflare only per day, so it can read more; OpenRouter counts requests, not tokens.
     const size = p.id === "cloudflare" ? { cards: 4, cardText: 6500, context: 13000 } : p.compact ? { cards: 3, cardText: 4500, context: 6500 } : { cards: 8, cardText: 20000, context: 42000 };
-    const cards = findCards(`${question} ${history.slice(-2).map((h) => h.text).join(" ").slice(0, 300)}`, size.cards);
+    // A short follow-up ("and the deadline?") is searched together with what it follows; a full question speaks for itself.
+    const follow = question.split(/\s+/).length <= 4;
+    const cards = findCards(follow ? `${question} ${history.slice(-2).map((h) => h.text).join(" ").slice(0, 300)}` : question, size.cards);
     // In the student's own language: a small model writes better Uzbek when it has just read some.
     const cardsText = cards.map((c) => cardText({ ...c.card, ...localCard(c.card, opts.locale) })).join("\n\n").slice(0, size.cardText);
     // A roomy model gets the whole handbook, so most answers need a single request.
@@ -511,13 +513,14 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
     if (p.compact) msgs.push({ role: "system", content: LAST_WORD[opts.locale] });
     msgs.push({ role: "user", content: scrub(question) });
     // The pages behind the cards on this very topic, so the student can check the answer.
-    for (const c of cards) if (c.score >= 8 && c.score >= cards[0].score * 0.6) for (const x of c.card.links ?? []) if (sources.size < 3) sources.set(x.url, x.title);
+    if (!follow) for (const c of cards) if (c.score >= 9 && c.score >= cards[0].score * 0.6) for (const x of c.card.links ?? []) if (sources.size < 3) sources.set(x.url, x.title);
     let tools: OaTool[] | undefined = OA_TOOLS;
     for (let step = 0; step < 6; step++) {
       let r;
       try {
         // The last round has no tools, so the student always gets an answer in words.
-        r = await openaiChat(p, { messages: msgs, tools: step < 5 ? tools : undefined, signal, maxTokens: 3000, trace, effort: "none", skip: opts.skip, onText: (d) => { answer += d; emit({ t: "text", d }); } });
+        r = await openaiChat(p, { messages: msgs, tools: step < 5 ? tools : undefined, signal, maxTokens: p.id === "cloudflare" ? 1500 : 3000, trace, effort: "none", skip: opts.skip, onText: (d) => { answer += d; emit({ t: "text", d }); } });
+        if (r.finish === "loop") answer = r.text;
       } catch (e) {
         // Some free models don't support tools: retry once without them.
         if (e instanceof LlmError && e.code === "bad_request" && tools && /tool|function/i.test(e.message)) { tools = undefined; step--; continue; }
