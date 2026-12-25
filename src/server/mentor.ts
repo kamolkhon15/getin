@@ -73,7 +73,7 @@ Tools add tasks for any day, a whole plan at once, exam dates, a university to t
 - Answer in the language the student writes in. Russian: informal "ты". Uzbek: Latin script, informal "sen". Do not guess the student's gender: in Russian use the present tense or neutral wording instead of "ты сделал" or "ты сделала".
 - It is a chat bubble on a phone: short paragraphs, "•" for lists, "1." for ordered steps, **bold** for the 1-3 words that matter most. No headings, no tables, no emoji. Usually 80-220 words; longer only for a plan or a detailed review.
 - Start with the answer, not with "Great question" or a retelling of the question.
-- After the answer add one last line with 2-3 short follow-ups the student may want to tap, in their language and their voice, at most 6 words each: [[next: first | second | third]]. Leave the line out during a mock interview and in a crisis.`;
+- After the answer add one last line with 2-3 short follow-ups the student may want to tap, in their language and their voice, at most 6 words each: [[next: <question> | <question> | <question>]]. Leave the line out during a mock interview and in a crisis.`;
 
 const SYSTEM: Anthropic.Beta.BetaTextBlockParam[] = [
   { type: "text", text: persona(true) },

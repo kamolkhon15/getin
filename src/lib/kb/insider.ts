@@ -245,6 +245,7 @@ export const INSIDER: Insider[] = [
     },
     tags: ["виза сша", "соцсети", "ds-160", "f-1", "visa", "viza", "social media"],
     source: { title: "Kun.uz", url: "https://kun.uz/en/news/2025/06/21/us-embassy-tightens-visa-checks-for-students-from-uzbekistan-requires-them-to-make-their-social-media-accounts-public" },
+    wide: true,
     when: ({ unis, uz }) => (uz && unis.some((u) => u.country === "US") ? 1 : 0),
   },
   {
@@ -276,9 +277,9 @@ export const INSIDER: Insider[] = [
     id: "sat-state-grant",
     title: { ru: "SAT от 1200 даёт дополнительный госгрант дома", en: "SAT 1200+ can earn an extra state grant at home", uz: "SAT 1200+ uyda qoʻshimcha davlat granti beradi" },
     text: {
-      ru: "В приёме 2026/27 абитуриент с SAT от 1200 мог попасть в государственный вуз Узбекистана по дополнительному гранту, если математика и иностранный язык входят в экзамены этой специальности. Баллы надо отправить из College Board по коду 35787, скриншоты не принимают. Доставка идёт около 10 рабочих дней, а регистрация была 5–25 июня. Это бесплатный запасной вариант к зарубежному списку. Правила следующего года сверь на gov.uz.",
-      en: "In the 2026/27 admissions an applicant with SAT 1200+ could enter an Uzbek state university on an additional grant if maths and a foreign language are among that programme's exams. Scores must be sent from the College Board to code 35787; screenshots aren't accepted. Delivery takes about 10 working days and registration ran 5–25 June. It is a free safety option beside your list abroad. Check next year's rules on gov.uz.",
-      uz: "2026/27 qabulida SAT 1200+ natijali abituriyent davlat oliygohiga qoʻshimcha grant asosida kirishi mumkin edi, agar matematika va xorijiy til shu yoʻnalish imtihonlariga kirsa. Ball College Board dan 35787 kodi bilan yuboriladi, skrinshot olinmaydi. Yetkazish 10 ish kuniga yaqin, roʻyxat 5–25-iyunda edi. Bu xorijiy roʻyxatingga bepul zaxira. Keyingi yil qoidalarini gov.uz da tekshir.",
+      ru: "В приёме 2026/27 абитуриент с SAT от 1200 мог попасть в государственный вуз Узбекистана по дополнительному гранту, если математика и иностранный язык входят в экзамены этой специальности. Баллы надо отправить из College Board по коду 35787, скриншоты не принимают. Доставка идёт около 10 рабочих дней, а регистрация была 5–25 июня. Это бесплатный запасной вариант к зарубежному списку. Не путай с возвратом платы за экзамен (180 дней, my.gov.uz): это другая программа. Правила следующего года сверь на gov.uz.",
+      en: "In the 2026/27 admissions an applicant with SAT 1200+ could enter an Uzbek state university on an additional grant if maths and a foreign language are among that programme's exams. Scores must be sent from the College Board to code 35787; screenshots aren't accepted. Delivery takes about 10 working days and registration ran 5–25 June. It is a free safety option beside your list abroad. Don't confuse it with the exam fee refund (180 days, my.gov.uz), which is a separate programme. Check next year's rules on gov.uz.",
+      uz: "2026/27 qabulida SAT 1200+ natijali abituriyent davlat oliygohiga qoʻshimcha grant asosida kirishi mumkin edi, agar matematika va xorijiy til shu yoʻnalish imtihonlariga kirsa. Ball College Board dan 35787 kodi bilan yuboriladi, skrinshot olinmaydi. Yetkazish 10 ish kuniga yaqin, roʻyxat 5–25-iyunda edi. Bu xorijiy roʻyxatingga bepul zaxira. Imtihon toʻlovini qaytarish (180 kun, my.gov.uz) bilan adashtirma: u boshqa dastur. Keyingi yil qoidalarini gov.uz da tekshir.",
     },
     tags: ["госгрант", "грант дома", "государственный вуз", "запасной вариант", "sat 1200", "davlat granti", "zaxira", "35787", "safety"],
     source: { title: "Gov.uz: SAT imtiyozi", url: "https://gov.uz/en/uzbmb/news/view/174891" },
