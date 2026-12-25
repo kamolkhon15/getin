@@ -161,6 +161,8 @@ const CUSTOM_TOOLS: Anthropic.Beta.BetaTool[] = [
 /** "Add", "remind me", "plan it" in the three languages, how a model says it did so, and the tools that really do it. */
 const ASKS_TO_ADD = /добав|заплан|напомни|запиши|внеси|поставь|\badd\b|remind|schedule|plan my|put .* in|q[oо]['ʻʼ‘’`]?sh|eslat|rejalashtir|kirit/i;
 const SAYS_ADDED = /добавил|добавлен|добавлю|поставил|запланировал|записал|внёс|внес|напомню|\badded\b|\bscheduled\b|i'?ve (?:put|set)|i will remind|i'll (?:add|remind)|q[oо]['ʻʼ‘’`]?sh(?:dim|ildi|ib)|eslat(?:aman|ib)|rejalashtirdim|kiritdim/i;
+/** "Make a plan and add it": the plan is saved first and described after, or small models ask what to focus on instead. */
+const actFirst = (q: string) => ASKS_TO_ADD.test(q) && /план|plan|reja/i.test(q) && /добав|задач|внеси|запиши|\badd\b|task|q[oо]['ʻʼ‘’`]?sh|vazifa|kirit/i.test(q);
 const ADDING = ["add_task", "add_plan", "add_target", "set_exam_date", "log_project"];
 
 /** Extra tools for free models (Claude has the whole knowledge base and server-side web tools instead). */
@@ -540,9 +542,10 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
     };
     for (let step = 0; step < 6; step++) {
       let r;
+      const act = step === 0 && !!tools && !edits.length && actFirst(question);
       try {
         // The last round has no tools, so the student always gets an answer in words.
-        r = await openaiChat(p, { messages: msgs, tools: step < 5 ? tools : undefined, signal, maxTokens: p.id === "cloudflare" ? 1500 : 3000, trace, effort: "none", skip: opts.skip, onText: (d) => { answer += d; emit({ t: "text", d }); } });
+        r = await openaiChat(p, { messages: msgs, tools: act ? tools?.filter((t) => ADDING.includes(t.function.name)) : step < 5 ? tools : undefined, mustCall: act, signal, maxTokens: p.id === "cloudflare" ? 1500 : 3000, trace, effort: "none", skip: opts.skip, onText: (d) => { answer += d; emit({ t: "text", d }); } });
         if (r.finish === "loop") answer = r.text;
       } catch (e) {
         // Some free models don't support tools: retry once without them.
@@ -583,6 +586,8 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
         }
         msgs.push({ role: "tool", tool_call_id: c.id, content: out });
       }
+      // The plan is in the app: what is left is to describe it, not to add it twice.
+      if (act && edits.length) tools = undefined;
       if (forced) { if (!edits.length) unsaved(); break; }
       if (answer.trim() && !answer.endsWith("\n")) { answer += "\n\n"; emit({ t: "text", d: "\n\n" }); }
     }
