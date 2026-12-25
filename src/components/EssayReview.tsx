@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { Check, CheckCircle2, HelpCircle, Bot, Lightbulb, Loader2, Quote, ArrowRight, ScanSearch, ShieldCheck, Wrench, X } from "lucide-react";
+import { Check, CheckCircle2, HelpCircle, Bot, Lightbulb, Loader2, Quote, ArrowRight, ScanSearch, ShieldCheck, TriangleAlert, Wrench, X } from "lucide-react";
 import { Ring } from "@/components/motion";
 import { askLater } from "@/lib/mentorBus";
 import { place, type Placed } from "@/lib/essayMarks";
@@ -110,6 +110,26 @@ const REASON = (r: AiReason, l: L) => ({
   pattern: T(l, "Модель видит здесь слова и ритм, частые в текстах ИИ. Добавь деталь, которую знаешь только ты.", "Model bu yerda AI matnlariga xos soʻz va ritmni koʻryapti. Faqat sen biladigan tafsilot qoʻsh.", "The model sees words and rhythm common in AI text. Add a detail only you know."),
 }[r]);
 
+/** Shown above every tab when a lot of the essay reads like AI: a warning with the places to look at, never an accusation. */
+function AiAlert({ ai, text, locale: l, onShow }: { ai: AiCheck; text: string; locale: L; onShow?: () => void }) {
+  // Places the student has already rewritten are gone from the list.
+  const places = ai.passages.filter((p) => text.includes(p.quote));
+  return (
+    <section role="alert" className="rounded-3xl border border-bad/50 bg-bad-soft p-4 sm:p-5">
+      <h3 className="flex items-start gap-2.5 font-display text-lg font-bold leading-snug"><TriangleAlert size={20} className="mt-0.5 shrink-0 text-bad" />{T(l, "Текст сильно похож на написанный ИИ", "Matn AI yozganiga juda oʻxshaydi", "This text reads a lot like AI")}</h3>
+      <p className="mt-2 text-sm leading-relaxed">{T(l, "Это предупреждение, а не обвинение: проверка может ошибаться. Но комиссия может подумать то же самое, поэтому перепиши эти места своими словами.", "Bu ogohlantirish, ayblov emas: tekshiruv adashishi mumkin. Lekin qabul komissiyasi ham shunday oʻylashi mumkin, shuning uchun bu joylarni oʻz soʻzlaring bilan qayta yoz.", "This is a warning, not an accusation: the check can be wrong. But an admissions reader may think the same, so rewrite these places in your own words.")}</p>
+      {onShow && places.length > 0 && (
+        <>
+          <ul className="mt-3 space-y-2">
+            {places.slice(0, 2).map((p) => <li key={p.quote} className="line-clamp-3 border-l-2 border-bad pl-3 font-[Georgia,serif] text-[15px] italic leading-relaxed">{p.quote}</li>)}
+          </ul>
+          <button onClick={onShow} className="btn-ghost mt-3 !px-4 !py-2 text-sm"><ScanSearch size={15} /> {T(l, "Все места и что с ними делать", "Barcha joylar va ular bilan nima qilish", "All the places and what to do")}</button>
+        </>
+      )}
+    </section>
+  );
+}
+
 export function AiPanel({ ai, locale: l }: { ai: AiCheck; locale: L }) {
   if (ai.level === "unknown")
     return (
@@ -165,6 +185,7 @@ export function ReviewPanel({ doc, locale: l, waiting, tab, setTab }: { doc: Ess
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`flex-1 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-bold transition sm:text-sm ${tab === k ? "bg-ink text-paper" : "text-muted hover:text-ink"}`}>{name}</button>
         ))}
       </div>
+      {r.ai?.level === "high" && <AiAlert ai={r.ai} text={doc.text} locale={l} onShow={tab === "ai" ? undefined : () => setTab("ai")} />}
       {waiting && <p role="status" className="flex items-center gap-2 px-1 text-sm text-muted"><Loader2 size={15} className="shrink-0 animate-spin text-lilac" /> {r.source === "ai" ? T(l, "ИИ дописывает разбор…", "AI tahlilni yozib tugatmoqda…", "The AI is still writing the review…") : T(l, "Первые замечания готовы. Подробный разбор от ИИ обычно приходит меньше чем за минуту.", "Dastlabki izohlar tayyor. AI batafsil tahlili odatda bir daqiqadan kam vaqtda keladi.", "First remarks are ready. The detailed AI review usually takes less than a minute.")}</p>}
 
       <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
