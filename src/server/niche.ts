@@ -3,7 +3,7 @@ import { BETAS, claude } from "./claude";
 import { one, q } from "./db";
 import { openaiChat, providers } from "./llm";
 import { sanitizeIdeas } from "@/lib/niche";
-import { CORES, NICHE_RULES, conceptsPrompt, developPrompt, localIdeas, nicheBrief, pickCores, type Concept, type Feedback } from "@/lib/nicheIdeas";
+import { CORES, NICHE_RULES, conceptsPrompt, coreKey, developPrompt, localIdeas, nicheBrief, pickCores, type Concept, type Feedback } from "@/lib/nicheIdeas";
 import { TOO_CLOSE, isCliche, similarity, stems } from "@/lib/niche-bank/novelty";
 import type { Locale, NicheIdea, NicheState, ProjectType, StudentProfile, University } from "@/lib/types";
 
@@ -90,34 +90,38 @@ export function varied(all: Concept[]) {
   const left = all.map((c, i) => ({ c, i, s: stems(`${sigOf(c)} ${c.uses} ${c.how}`) }));
   const out: typeof left = left.splice(0, 1);
   while (left.length) {
-    const near = (x: (typeof left)[number]) => Math.max(...out.map((o) => similarity(x.s, o.s))) + x.i * 0.02;
+    const near = (x: (typeof left)[number]) => Math.max(...out.map((o) => similarity(x.s, o.s) + (x.c.place === o.c.place ? 0.5 : 0))) + x.i * 0.02;
     left.sort((a, b) => near(a) - near(b));
     out.push(left.shift()!);
   }
   return out.map((x) => x.c);
 }
-const twins = (a: NicheIdea, b: NicheIdea) => similarity(stems(`${a.title}. ${a.hook}`), stems(`${b.title}. ${b.hook}`)) >= 0.35;
+/** What an idea is about, with its steps: titles alone can hide that two ideas do the same thing. */
+const gist = (x: NicheIdea) => stems([x.title, x.hook, ...x.firstSteps].join(" "));
+export const twins = (a: NicheIdea, b: NicheIdea) => similarity(stems(`${a.title}. ${a.hook}`), stems(`${b.title}. ${b.hook}`)) >= 0.35 || similarity(gist(a), gist(b)) >= 0.3;
 
 const readConcepts = (rows: Record<string, unknown>[]): Concept[] =>
-  rows.map((r) => ({ title: str(r.title, 120), question: str(r.question, 260), uses: str(r.uses, 160), how: str(r.how, 260) })).filter((c) => c.title && c.question && c.how);
+  rows.map((r) => ({ title: str(r.title, 120), question: str(r.question, 260), uses: str(r.uses, 160), place: str(r.place, 20), how: str(r.how, 260) })).filter((c) => c.title && c.question && c.how);
 
 async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdeas>>, userId: string, signal: AbortSignal) {
   const t0 = Date.now();
   const brief = nicheBrief(x.answers, x.profile, x.unis, x.city);
   const sparks = pickCores(x.answers, x.profile, 3, { seen: x.seen, used: given.used });
   const shown = x.seen.filter((s) => /\s/.test(s));
-  const raw = await ask(conceptsPrompt(brief, sparks, shown, x.feedback), { userId, signal, maxTokens: 1100, temperature: 0.9 }, readConcepts, 3);
+  const raw = await ask(conceptsPrompt(brief, [x.answers.world ?? []].flat(), sparks, shown, x.feedback), { userId, signal: AbortSignal.any([signal, AbortSignal.timeout(45_000)]), maxTokens: 1100, temperature: 0.9 }, readConcepts, 3);
   const fresh = varied(freshConcepts(raw.rows, given.sigs));
   if (!fresh.length) throw new Error(`no fresh concepts of ${raw.rows.length}`);
   const t1 = Date.now();
   const develop = async (concept: Concept, type?: ProjectType) => {
+    // A free model can go silent; a card from the bank now is better than an AI card in two minutes.
+    const limit = AbortSignal.any([signal, AbortSignal.timeout(30_000)]);
     const read = (rows: Record<string, unknown>[]) => rows.slice(0, 1).flatMap((r) => {
       const idea = sanitizeIdeas([r])[0];
       if (!idea || !idea.why || !idea.outcome || idea.firstSteps.length < 2) return [];
       const all = [idea.title, idea.hook, idea.why, idea.edge, idea.uniFit, idea.outcome, ...idea.firstSteps].join(" ");
       return isCliche(`${idea.title}. ${idea.hook}`) || invented(all) ? [] : [idea];
     });
-    const r = await ask(developPrompt(brief, x.locale, concept, [], shown, x.feedback, type), { userId, signal, maxTokens: 1300, temperature: 0.5 }, read, 1);
+    const r = await ask(developPrompt(brief, x.locale, concept, [], shown, x.feedback, type), { userId, signal: limit, maxTokens: 1300, temperature: 0.5 }, read, 1);
     return { idea: r.rows[0], concept, provider: r.provider };
   };
   const want = (Array.isArray(x.answers.type) ? x.answers.type[0] : x.answers.type) as ProjectType | undefined;
@@ -126,7 +130,7 @@ async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdea
   const add = (all: typeof done) => { for (const d of all) if (d.status === "fulfilled" && d.value.idea && !rows.some((r) => twins(r.idea, d.value.idea))) rows.push(d.value); };
   add(done);
   // One more try with the next concepts when some did not work out.
-  if (rows.length < 3 && fresh.length > 3) add(await Promise.allSettled(fresh.slice(3, 6 - rows.length).map((c) => develop(c))));
+  if (rows.length < 3 && fresh.length > 3 && Date.now() - t0 < 30_000) add(await Promise.allSettled(fresh.slice(3, 6 - rows.length).map((c) => develop(c))));
   if (!rows.length) throw new Error(`nothing usable from ${fresh.length} concepts`);
   const trace = `drafts ${raw.rows.length}, fresh ${fresh.length}, ideas ${rows.length}, ${((t1 - t0) / 1000).toFixed(0)}+${((Date.now() - t1) / 1000).toFixed(0)}s`;
   return { rows: rows.slice(0, 3).map((r, i) => ({ ...r, idea: { ...r.idea, id: `${r.idea.id}${i}` } })), provider: rows[0].provider, trace };
@@ -144,7 +148,9 @@ export async function makeIdeas(x: NicheInput, userId: string, signal: AbortSign
     }
   }
   const ai = made?.rows ?? [];
-  const local = ai.length < 3 ? localIdeas(x.answers, x.profile, x.unis, x.locale, { seen: x.seen, used: given.used, feedback: x.feedback, n: 3 - ai.length }) : [];
+  // The bank fills the gap from places the AI ideas have not used.
+  const taken = ai.flatMap((r) => (r.concept.place ? CORES.filter((c) => c.w === r.concept.place).map(coreKey) : []));
+  const local = ai.length < 3 ? localIdeas(x.answers, x.profile, x.unis, x.locale, { seen: [...x.seen, ...taken], used: given.used, feedback: x.feedback, n: 3 - ai.length }) : [];
   await q(
     "insert into niche_ideas (user_id, key, sig) select $1::text, r->>'key', r->>'sig' from jsonb_array_elements($2::jsonb) as r",
     [userId, JSON.stringify([...ai.map((r) => ({ key: "ai", sig: sigOf(r.concept) })), ...local.map((i) => ({ key: i.key ?? "", sig: "" }))])],
