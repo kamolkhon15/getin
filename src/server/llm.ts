@@ -20,6 +20,9 @@ export interface Provider {
 /** Free OpenRouter models that call tools and whose hosts do not train on requests (checked December 2026). */
 const OPENROUTER_DEFAULTS = ["z-ai/glm-5.3:free", "recursive/flint-v1.1:free"];
 
+/** Cloudflare models included in the free plan that call tools and write Russian, English and Uzbek (checked December 2026). */
+const CLOUDFLARE_DEFAULTS = ["@cf/zai-org/glm-4.7-flash", "@cf/openai/gpt-oss-120b"];
+
 const env = (k: string) => process.env[k]?.trim() || "";
 
 export function providers(): Provider[] {
@@ -30,11 +33,11 @@ export function providers(): Provider[] {
     all.push({ id: "groq", kind: "openai", label: "Groq", baseURL: "https://api.groq.com/openai/v1", apiKey: env("GROQ_API_KEY"), model: env("GROQ_MODEL") || "openai/gpt-oss-120b", compact: true });
   if (env("CEREBRAS_API_KEY"))
     all.push({ id: "cerebras", kind: "openai", label: "Cerebras", baseURL: "https://api.cerebras.ai/v1", apiKey: env("CEREBRAS_API_KEY"), model: env("CEREBRAS_MODEL") || "gpt-oss-120b", compact: true });
+  // 10,000 free "neurons" a day: some 130 answers on GLM Flash, 40 on gpt-oss. It does not store or train on requests, and it answers in seconds, so it goes before OpenRouter.
+  if (env("CLOUDFLARE_ACCOUNT_ID") && env("CLOUDFLARE_API_TOKEN"))
+    all.push({ id: "cloudflare", kind: "openai", label: "Cloudflare AI", baseURL: `https://api.cloudflare.com/client/v4/accounts/${env("CLOUDFLARE_ACCOUNT_ID")}/ai/v1`, apiKey: env("CLOUDFLARE_API_TOKEN"), model: env("CLOUDFLARE_MODEL") || CLOUDFLARE_DEFAULTS[0], compact: true });
   if (env("OPENROUTER_API_KEY"))
     all.push({ id: "openrouter", kind: "openai", label: env("OPENROUTER_MODEL") ? "OpenRouter" : "GLM", baseURL: "https://openrouter.ai/api/v1", apiKey: env("OPENROUTER_API_KEY"), model: env("OPENROUTER_MODEL") || OPENROUTER_DEFAULTS[0], compact: false, thinks: true });
-  // 10,000 free "neurons" a day: roughly 40 mentor answers on this model. Cloudflare does not train on requests.
-  if (env("CLOUDFLARE_ACCOUNT_ID") && env("CLOUDFLARE_API_TOKEN"))
-    all.push({ id: "cloudflare", kind: "openai", label: "Cloudflare AI", baseURL: `https://api.cloudflare.com/client/v4/accounts/${env("CLOUDFLARE_ACCOUNT_ID")}/ai/v1`, apiKey: env("CLOUDFLARE_API_TOKEN"), model: env("CLOUDFLARE_MODEL") || "@cf/openai/gpt-oss-120b", compact: true });
   if (env("AI_BASE_URL") && env("AI_API_KEY"))
     all.push({ id: "custom", kind: "openai", label: env("AI_LABEL") || "AI", baseURL: env("AI_BASE_URL").replace(/\/$/, ""), apiKey: env("AI_API_KEY"), model: env("AI_MODEL") || "gpt-oss-120b", compact: env("AI_COMPACT") !== "0" });
   const order = env("AI_PROVIDERS").split(",").map((s) => s.trim()).filter(Boolean);
@@ -105,9 +108,9 @@ const slow = () => (shared.__getinSlow ??= new Map<string, number>());
 export async function openaiChat(p: Provider, req: ChatReq) {
   const until = busy().get(p.id) ?? 0;
   if (until > Date.now()) throw new LlmError("rate_limited", "free quota used up for today", Math.ceil((until - Date.now()) / 1000));
-  if (p.id !== "openrouter") return chatOnce(p, p.model, req);
+  if (p.id !== "openrouter" && p.id !== "cloudflare") return chatOnce(p, p.model, req);
   // A free host may accept the request and then stay silent, and OpenRouter's own fallback does not cover that. So the models are tried here one by one.
-  let models = await openrouterModels();
+  let models = p.id === "openrouter" ? await openrouterModels() : [...new Set([p.model, ...CLOUDFLARE_DEFAULTS])];
   if (req.skip) models = [...models.slice(req.skip % models.length), ...models.slice(0, req.skip % models.length)];
   else models = [...models].sort((a, b) => Number((slow().get(a) ?? 0) > Date.now()) - Number((slow().get(b) ?? 0) > Date.now()));
   let last: LlmError | null = null;
@@ -115,7 +118,7 @@ export async function openaiChat(p: Provider, req: ChatReq) {
     let said = false;
     try {
       // The free models on OpenRouter refuse to answer without thinking, so "none" becomes the least they accept.
-      const effort = req.effort === "none" ? "minimal" : req.effort;
+      const effort = req.effort === "none" && p.id === "openrouter" ? "minimal" : req.effort;
       const r = await chatOnce(p, model, { ...req, effort, onText: (d) => { said = true; req.onText?.(d); } });
       if (r.text || r.toolCalls.length) return r;
       last = new LlmError("upstream", `${model} gave an empty answer (${r.finish || "no finish"})`);
@@ -140,6 +143,8 @@ async function chatOnce(p: Provider, model: string, req: ChatReq) {
     model, messages: req.messages, stream: true, max_tokens: (req.maxTokens ?? 2500) + (p.thinks && effort !== "none" ? 6000 : 0), temperature: 0.6,
     // Students are minors: only hosts that do not collect or train on requests.
     ...(router ? { provider: { data_collection: "deny" }, reasoning: effort === "none" ? { enabled: false } : { effort } } : {}),
+    // GLM thinks for a long time unless told not to; gpt-oss takes the usual effort setting.
+    ...(p.id === "cloudflare" ? (model.includes("/glm-") ? { chat_template_kwargs: { enable_thinking: false } } : { reasoning_effort: "low" }) : {}),
     ...(req.tools?.length ? { tools: req.tools, tool_choice: "auto" } : {}),
     ...(req.json ? { response_format: { type: "json_object" } } : {}),
     ...(env("AI_REASONING_EFFORT") ? { reasoning_effort: env("AI_REASONING_EFFORT") } : {}),
