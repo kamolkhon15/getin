@@ -85,6 +85,19 @@ export function freshConcepts(all: Concept[], given: Set<string>[]) {
   return kept.map((k) => k.c);
 }
 
+/** Puts the drafts that differ most from each other first: the model likes to circle around one detail. */
+export function varied(all: Concept[]) {
+  const left = all.map((c, i) => ({ c, i, s: stems(`${sigOf(c)} ${c.uses} ${c.how}`) }));
+  const out: typeof left = left.splice(0, 1);
+  while (left.length) {
+    const near = (x: (typeof left)[number]) => Math.max(...out.map((o) => similarity(x.s, o.s))) + x.i * 0.02;
+    left.sort((a, b) => near(a) - near(b));
+    out.push(left.shift()!);
+  }
+  return out.map((x) => x.c);
+}
+const twins = (a: NicheIdea, b: NicheIdea) => similarity(stems(`${a.title}. ${a.hook}`), stems(`${b.title}. ${b.hook}`)) >= 0.35;
+
 const readConcepts = (rows: Record<string, unknown>[]): Concept[] =>
   rows.map((r) => ({ title: str(r.title, 120), question: str(r.question, 260), uses: str(r.uses, 160), how: str(r.how, 260) })).filter((c) => c.title && c.question && c.how);
 
@@ -94,7 +107,7 @@ async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdea
   const sparks = pickCores(x.answers, x.profile, 3, { seen: x.seen, used: given.used });
   const shown = x.seen.filter((s) => /\s/.test(s));
   const raw = await ask(conceptsPrompt(brief, sparks, shown, x.feedback), { userId, signal, maxTokens: 1100, temperature: 0.9 }, readConcepts, 3);
-  const fresh = freshConcepts(raw.rows, given.sigs);
+  const fresh = varied(freshConcepts(raw.rows, given.sigs));
   if (!fresh.length) throw new Error(`no fresh concepts of ${raw.rows.length}`);
   const t1 = Date.now();
   const develop = async (concept: Concept, type?: ProjectType) => {
@@ -109,9 +122,11 @@ async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdea
   };
   const want = (Array.isArray(x.answers.type) ? x.answers.type[0] : x.answers.type) as ProjectType | undefined;
   const done = await Promise.allSettled(fresh.slice(0, 3).map((c, i) => develop(c, i ? undefined : want)));
-  const rows = done.flatMap((d) => (d.status === "fulfilled" && d.value.idea ? [d.value] : []));
+  const rows: Awaited<ReturnType<typeof develop>>[] = [];
+  const add = (all: typeof done) => { for (const d of all) if (d.status === "fulfilled" && d.value.idea && !rows.some((r) => twins(r.idea, d.value.idea))) rows.push(d.value); };
+  add(done);
   // One more try with the next concepts when some did not work out.
-  if (rows.length < 3 && fresh.length > 3) rows.push(...(await Promise.allSettled(fresh.slice(3, 6 - rows.length).map((c) => develop(c)))).flatMap((d) => (d.status === "fulfilled" && d.value.idea ? [d.value] : [])));
+  if (rows.length < 3 && fresh.length > 3) add(await Promise.allSettled(fresh.slice(3, 6 - rows.length).map((c) => develop(c))));
   if (!rows.length) throw new Error(`nothing usable from ${fresh.length} concepts`);
   const trace = `drafts ${raw.rows.length}, fresh ${fresh.length}, ideas ${rows.length}, ${((t1 - t0) / 1000).toFixed(0)}+${((Date.now() - t1) / 1000).toFixed(0)}s`;
   return { rows: rows.slice(0, 3).map((r, i) => ({ ...r, idea: { ...r.idea, id: `${r.idea.id}${i}` } })), provider: rows[0].provider, trace };
