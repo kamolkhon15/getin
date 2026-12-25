@@ -137,7 +137,7 @@ ${card("essay-topics")}
 
 Give 5 different topic ideas built on the facts above: small in scale, deep in thought, each showing another side of this person. Where a fact is missing, ask for it instead of making it up. No sports injuries, volunteer trips, "my grandparent inspired me". Do not write essay sentences for them.
 Write in ${LANG[x.locale]}.
-JSON: {"ideas": [{"title": "4-8 words", "scene": "which moment to open with", "why": "what it shows about them that the application does not", "start": "one question to answer in a 10-minute free write"}]}`;
+JSON: {"ideas": [{"title": "4-8 words", "scene": "the opening moment itself: where, when, what happens", "why": "what this shows about the student that the application does not", "start": "one question to answer in a 10-minute free write"}]}`;
 }
 
 /**
@@ -177,10 +177,29 @@ export function parseJson(text: string): Record<string, unknown> | null {
       if (!stack.length) break;
     }
   }
-  for (const [at, close] of cuts.reverse().slice(0, 60)) {
+  for (const [at, close] of cuts.reverse()) {
     try { return JSON.parse((s.slice(0, at) + close).replace(/,\s*([}\]])/g, "$1")); } catch { /* try an earlier cut */ }
   }
   return null;
+}
+
+const SECTIONS = ["verdict", "scores", "fixes", "ideas", "marks", "strengths", "questions", "generic"];
+
+/** One slip in the middle must not cost everything after it: sections missing from the parsed answer are read on their own, and lists item by item. */
+export function readAnswer(text: string): Record<string, unknown> | null {
+  const whole = parseJson(text);
+  if (!whole) return null;
+  const at = SECTIONS.map((k) => ({ k, i: text.search(new RegExp(`"${k}"\\s*:\\s*["{[]`)) })).filter((x) => x.i >= 0).sort((a, b) => a.i - b.i);
+  at.forEach(({ k, i }, n) => {
+    const part = text.slice(i, at[n + 1]?.i);
+    const now = whole[k];
+    const objects = part.match(/\{\s*"/g)?.length ?? 0;
+    if (now === undefined) whole[k] = parseJson(`{${part}`)?.[k];
+    if (k === "scores" || objects < 2 || (Array.isArray(whole[k]) && (whole[k] as unknown[]).length >= objects)) return;
+    const items = part.split(/(?=\{\s*")/).slice(1).map(parseJson).filter((o) => o && Object.keys(o).length > 1);
+    if (items.length > (Array.isArray(whole[k]) ? (whole[k] as unknown[]).length : 0)) whole[k] = items;
+  });
+  return whole;
 }
 
 /** Asks the first provider that answers with usable JSON. Throws an Error whose message is a short code. */
@@ -189,7 +208,7 @@ async function ask<T>(prompt: string, shortPrompt: string, maxTokens: number, us
   const trace: string[] = [];
   for (const p of providers()) {
     let text = "", last = Date.now(), best: T | null = null;
-    const usable = () => { const o = parseJson(text); return o && read(o); };
+    const usable = () => { const o = readAnswer(text); return o && read(o); };
     const grow = (d: string) => {
       text += d;
       if (!onPart || Date.now() - last < 2500) return;
