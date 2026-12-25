@@ -108,13 +108,13 @@ async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdea
   const brief = nicheBrief(x.answers, x.profile, x.unis, x.city);
   const sparks = pickCores(x.answers, x.profile, 3, { seen: x.seen, used: given.used });
   const shown = x.seen.filter((s) => /\s/.test(s));
-  const raw = await ask(conceptsPrompt(brief, [x.answers.world ?? []].flat(), sparks, shown, x.feedback), { userId, signal: AbortSignal.any([signal, AbortSignal.timeout(45_000)]), maxTokens: 1100, temperature: 0.9 }, readConcepts, 3);
+  const raw = await ask(conceptsPrompt(brief, [x.answers.world ?? []].flat(), sparks, shown, x.feedback), { userId, signal: AbortSignal.any([signal, AbortSignal.timeout(45_000)]), maxTokens: 1700, temperature: 0.9 }, readConcepts, 3);
   const fresh = varied(freshConcepts(raw.rows, given.sigs));
   if (!fresh.length) throw new Error(`no fresh concepts of ${raw.rows.length}`);
   const t1 = Date.now();
   const develop = async (concept: Concept, type?: ProjectType) => {
     // A free model can go silent; a card from the bank now is better than an AI card in two minutes.
-    const limit = AbortSignal.any([signal, AbortSignal.timeout(30_000)]);
+    const limit = AbortSignal.any([signal, AbortSignal.timeout(40_000)]);
     const read = (rows: Record<string, unknown>[]) => rows.slice(0, 1).flatMap((r) => {
       const idea = sanitizeIdeas([r])[0];
       if (!idea || !idea.why || !idea.outcome || idea.firstSteps.length < 2) return [];
