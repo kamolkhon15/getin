@@ -2,7 +2,7 @@
 
 import { useCalm } from "@/lib/useCalm";
 import { useEffect, useId, useRef, useState } from "react";
-import { motion } from "motion/react";
+import { motion, type MotionStyle } from "motion/react";
 
 /**
  * Getbot: the Getin mascot and the face of the AI mentor.
@@ -52,7 +52,7 @@ function useEyes(track: boolean) {
 export function GetbotHead({ size = 36, className = "" }: { size?: number; className?: string }) {
   const { ref, look, blink } = useEyes(false);
   return (
-    <svg ref={ref} width={size} height={size} viewBox="0 0 40 40" className={className} aria-hidden>
+    <svg ref={ref} width={size} height={size} viewBox="0 0 40 40" className={`on-photo ${className}`} aria-hidden>
       <line x1="20" y1="3" x2="20" y2="9" stroke="var(--pink)" strokeWidth="2.4" strokeLinecap="round" />
       <circle cx="20" cy="3.6" r="3" fill="var(--mint)" />
       <rect x="3" y="8" width="34" height="29" rx="10" fill="var(--pink)" />
@@ -75,13 +75,13 @@ export function Getbot({ size = 220, talking = false }: { size?: number; talking
   return (
     <motion.div
       className="relative"
-      style={{ width: size, height: size * 1.18 }}
+      style={{ width: size, height: size * 1.18, "--robot-shade": "var(--shade)" } as MotionStyle}
       animate={reduce ? undefined : { y: [0, -12, 0] }}
       transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
     >
       {/* glow */}
       <div className="absolute inset-[8%] rounded-full bg-pink/30 blur-[60px]" />
-      <svg ref={ref} viewBox="0 0 200 236" className="relative h-full w-full overflow-visible drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)]" role="img" aria-label="Getbot">
+      <svg ref={ref} viewBox="0 0 200 236" className="on-photo relative h-full w-full overflow-visible drop-shadow-[0_30px_40px_var(--robot-shade)]" role="img" aria-label="Getbot">
         <defs>
           <linearGradient id={`${id}-head`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#ffd6ec" />

@@ -18,11 +18,11 @@ import { Head } from "@/components/phone/parts";
 import { PhoneBadges, PhoneScores, PhoneStrength } from "@/components/phone/PhoneProgress";
 
 const TESTS: { type: TestType; min: number; max: number; step: number; color: string }[] = [
-  { type: "SAT", min: 400, max: 1600, step: 10, color: "var(--pink)" },
-  { type: "IELTS", min: 0, max: 9, step: 0.5, color: "var(--lilac)" },
-  { type: "TOEFL", min: 0, max: 120, step: 1, color: "var(--mint)" },
-  { type: "ACT", min: 1, max: 36, step: 1, color: "var(--warn)" },
-  { type: "DUOLINGO", min: 10, max: 160, step: 5, color: "var(--hot)" },
+  { type: "SAT", min: 400, max: 1600, step: 10, color: "var(--pink-text)" },
+  { type: "IELTS", min: 0, max: 9, step: 0.5, color: "var(--lilac-text)" },
+  { type: "TOEFL", min: 0, max: 120, step: 1, color: "var(--mint-text)" },
+  { type: "ACT", min: 1, max: 36, step: 1, color: "var(--warn-text)" },
+  { type: "DUOLINGO", min: 10, max: 160, step: 5, color: "var(--hot-text)" },
 ];
 const ICONS = { user: User, heart: Heart, check: Check, languages: Languages, target: Target, flame: Flame, map: Map, trophy: Trophy } as const;
 
@@ -202,7 +202,7 @@ function ExamDates({ plans, set }: { plans: ReturnType<typeof examPlans>; set: (
                   {SAT_DATES.map((d) => <option key={d.date} value={d.date}>{fmtDateL(new Date(`${d.date}T12:00:00`), locale, { day: "numeric", month: "long", year: "numeric" })}{d.approx ? " ≈" : ""}</option>)}
                 </select>
               ) : (
-                <input type="date" value={p.date ?? ""} onChange={(e) => e.target.value && set(p.test, e.target.value)} className="chip bg-paper !py-1.5 text-sm outline-none [color-scheme:dark]" />
+                <input type="date" value={p.date ?? ""} onChange={(e) => e.target.value && set(p.test, e.target.value)} className="chip bg-paper !py-1.5 text-sm outline-none" />
               )}
             </div>
             <div className="mt-3 grid grid-cols-3 gap-2 text-center">

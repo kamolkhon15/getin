@@ -23,7 +23,7 @@ export function RoadmapHero({ R }: { R: RoadCopy }) {
   return (
     <div className="relative mx-auto max-w-6xl">
       <div className="absolute -inset-4 -z-10 rounded-[40px] bg-gradient-to-b from-pink/15 via-lilac/5 to-transparent blur-2xl" />
-      <div className="card overflow-hidden !rounded-[30px] text-left shadow-[0_50px_100px_-40px_rgba(0,0,0,0.9)]">
+      <div className="card overflow-hidden !rounded-[30px] text-left shadow-[0_50px_100px_-40px_var(--shade)]">
         {/* top bar */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-soft/50 px-4 py-4 sm:gap-x-4 sm:px-7">
           <p className="font-display text-base font-bold sm:text-lg">{R.head}</p>

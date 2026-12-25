@@ -149,7 +149,7 @@ export default function Universities() {
                 transition={{ duration: 0.25 }}
                 className="card group overflow-hidden transition hover:-translate-y-1 hover:border-ink/30"
               >
-                <Link href={`/universities/${u.id}`} className="relative block">
+                <Link href={`/universities/${u.id}`} className="on-photo relative block">
                   <UniPhoto id={u.id} alt={u.name} className="aspect-[16/10]" />
                   <span className="absolute left-3 top-3 rounded-full bg-paper/80 px-3 py-1 text-sm font-bold backdrop-blur">QS #{u.qsRank}</span>
                   <span className="absolute right-3 top-3 rounded-full bg-paper/80 px-3 py-1 text-xs font-semibold backdrop-blur">{countryName(u.country, locale)}</span>
@@ -227,7 +227,7 @@ export default function Universities() {
               ))}
             </div>
             <button onClick={clearCompare} className="ml-auto text-sm font-semibold opacity-70 hover:opacity-100 sm:ml-0">{C.clear}</button>
-            <Link href="/compare" className="rounded-full bg-plum px-5 py-2 text-sm font-bold text-lilac hover:bg-wine">{C.openCompare} →</Link>
+            <Link href="/compare" className="rounded-full bg-plum px-5 py-2 text-sm font-bold text-[var(--lilac)] hover:bg-wine">{C.openCompare} →</Link>
           </motion.div>
         )}
       </AnimatePresence>

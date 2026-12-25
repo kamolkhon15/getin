@@ -8,6 +8,7 @@ import { errorText } from "@/lib/authErrors";
 import { PREVIEW } from "@/lib/site";
 import { useApp, emptyProfile } from "@/lib/store";
 import { Page, PageHead } from "@/components/kit";
+import { ThemeCard } from "@/components/Theme";
 import { ReminderCard } from "@/components/Reminders";
 
 function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
@@ -54,6 +55,7 @@ export default function SettingsPage() {
             ))}
           </div>
         </section>
+        <ThemeCard locale={locale} />
         <section className="card p-4 sm:p-6">
           <h2 className="eyebrow">{S.notif}</h2>
           <div className="mt-2 divide-y divide-line">
@@ -64,7 +66,7 @@ export default function SettingsPage() {
         <section className="card p-4 sm:p-6">
           <h2 className="eyebrow">{S.study}</h2>
           <div className="mt-4 flex items-center gap-4">
-            <input type="range" min={2} max={30} value={p.hoursPerWeek} onChange={(e) => saveProfile({ ...p, hoursPerWeek: Number(e.target.value) })} className="flex-1 accent-[var(--pink)]" aria-label={S.study} />
+            <input type="range" min={2} max={30} value={p.hoursPerWeek} onChange={(e) => saveProfile({ ...p, hoursPerWeek: Number(e.target.value) })} className="flex-1 accent-[var(--pink-line)]" aria-label={S.study} />
             <span className="min-w-20 shrink-0 whitespace-nowrap text-right font-display text-2xl font-bold">{p.hoursPerWeek}<span className="ml-1 font-sans text-sm text-muted">{S.hours}</span></span>
           </div>
           <p className="mt-2 text-sm text-muted">{locale === "ru" ? `≈ ${Math.round((p.hoursPerWeek * 60) / 7)} мин в день на задачи` : locale === "uz" ? `≈ kuniga ${Math.round((p.hoursPerWeek * 60) / 7)} daqiqa` : `≈ ${Math.round((p.hoursPerWeek * 60) / 7)} min a day of tasks`}</p>

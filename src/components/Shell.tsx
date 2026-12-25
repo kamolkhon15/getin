@@ -14,6 +14,7 @@ import { LandingHeader, LangButton, Logo } from "./Header";
 import { FeedbackDialog, openFeedback } from "./Feedback";
 import { LocaleScope } from "./LocaleScope";
 import { Sheet } from "./Sheet";
+import { ThemeSwitch } from "./Theme";
 import { feedbackCopy } from "@/lib/i18n-feedback";
 import { LOCALES, LOCALE_NAMES } from "@/lib/lang";
 import { landingLocale } from "@/lib/locale-path";
@@ -125,6 +126,7 @@ function AppFrame({ children }: { children: ReactNode }) {
           </div>
         </div>
         {(hasServer || PREVIEW) && <button onClick={openFeedback} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-1.5 text-sm font-semibold text-muted transition hover:text-ink"><MessageCircle size={16} /> {feedbackCopy(locale).open}</button>}
+        <ThemeSwitch locale={locale} />
         <div className="flex rounded-full border border-line p-1 text-xs font-bold">
           {LOCALES.map((l) => (
             <button key={l} onClick={() => setLocale(l)} className={`flex-1 rounded-full py-1.5 uppercase transition ${locale === l ? "bg-ink text-paper" : "text-muted hover:text-ink"}`}>{l}</button>
@@ -195,6 +197,7 @@ function AppFrame({ children }: { children: ReactNode }) {
             <button key={l} onClick={() => setLocale(l)} aria-pressed={locale === l} className={`h-9 flex-1 rounded-full transition ${locale === l ? "bg-ink text-paper" : "text-muted"}`}>{LOCALE_NAMES[l]}</button>
           ))}
         </div>
+        <ThemeSwitch locale={locale} className="mt-3 text-sm [&>button]:h-9" />
         <div className="mt-3 divide-y divide-line rounded-2xl border border-line text-[15px] font-semibold">
           {(hasServer || PREVIEW) && <button onClick={() => { close(); openFeedback(); }} className="flex w-full items-center gap-3 px-4 py-3.5 text-left"><MessageCircle size={18} className="text-pink" /> {feedbackCopy(locale).open}</button>}
           {authReady && (hasServer || PREVIEW) && (user

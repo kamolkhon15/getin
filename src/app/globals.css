@@ -1,7 +1,13 @@
 @import "tailwindcss";
 
-:root {
-  /* Getin: ink navy, signature pink #fdbddf, lilac and mint only as signals. Change the whole site here. */
+/*
+ * Getin: ink navy, signature pink #fdbddf, lilac and mint only as signals. Change the whole site here.
+ * Two themes. Dark is the default; the light one is switched on by <html data-mode="light"> (src/lib/theme.ts).
+ * Every signal color has two roles: the plain variable fills shapes (bg-pink), and *-text is for words,
+ * icons and chart lines (text-pink), because pastel text cannot be read on white.
+ * .on-photo keeps the dark palette for whatever sits on a photo, in both themes.
+ */
+:root, .on-photo {
   color-scheme: dark;
   --paper: #070b1c;
   --card: #0e1430;
@@ -25,6 +31,45 @@
   --warn-soft: #33291a;
   --bad: #ff8f8f;
   --bad-soft: #3a1828;
+  --pink-text: var(--pink);
+  --pink-line: var(--pink);
+  --hot-text: var(--hot);
+  --lilac-text: var(--lilac);
+  --mint-text: var(--mint);
+  --warn-text: var(--warn);
+  --primary-hover: #ffd0e8;
+  --shade: rgb(0 0 0 / 0.85);
+}
+.on-photo { color: var(--ink); }
+:root[data-mode="light"] {
+  color-scheme: light;
+  --paper: #faf7fb;
+  --card: #ffffff;
+  --soft: #f1ebf5;
+  --line: #ded6e6;
+  --ink: #14172e;
+  --muted: #595f7d;
+  --pink: #fba6d2;
+  --hot: #ff7dbf;
+  --lilac: #aba3ff;
+  --mint: #72d6a6;
+  --primary: #fba6d2;
+  --accent: #fba6d2;
+  --accent-soft: #fde8f3;
+  --good: #11784d;
+  --good-soft: #def5e9;
+  --warn: #f3b63f;
+  --warn-soft: #fdf0d2;
+  --bad: #be2740;
+  --bad-soft: #fde6e9;
+  --pink-text: #ad1c6b;
+  --pink-line: #e268a7;
+  --hot-text: #b81f78;
+  --lilac-text: #5a4dcc;
+  --mint-text: #11734a;
+  --warn-text: #855400;
+  --primary-hover: #f98fc5;
+  --shade: rgb(52 24 74 / 0.28);
 }
 
 @theme inline {
@@ -50,6 +95,15 @@
   --color-warn-soft: var(--warn-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
+  /* Words and icons use the readable shade, fills keep the bright one. */
+  --text-color-pink: var(--pink-text);
+  --text-color-accent: var(--pink-text);
+  --text-color-hot: var(--hot-text);
+  --text-color-lilac: var(--lilac-text);
+  --text-color-mint: var(--mint-text);
+  --text-color-warn: var(--warn-text);
+  --border-color-pink: var(--pink-line);
+  --border-color-accent: var(--pink-line);
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-unbounded), var(--font-manrope), ui-sans-serif, sans-serif;
 }
@@ -66,7 +120,7 @@ body {
   color: var(--ink);
   font-feature-settings: "ss01", "cv11";
 }
-/* Film grain: gives the dark background texture instead of flat digital navy. */
+/* Film grain: gives the background texture instead of flat digital navy. */
 body::before {
   content: "";
   position: fixed;
@@ -76,8 +130,11 @@ body::before {
   opacity: 0.06;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+:root[data-mode="light"] body::before { opacity: 0.035; }
+/* On an iPhone home screen app the clock is always white: keep a dark strip behind it. */
+:root[data-mode="light"] body::after { content: ""; position: fixed; inset: 0 0 auto; z-index: 70; height: env(safe-area-inset-top); background: #070b1c; pointer-events: none; }
 ::selection { background: var(--pink); color: var(--on-primary); }
-:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--pink-text); outline-offset: 2px; }
 
 @utility input {
   @apply w-full rounded-2xl border border-line bg-soft/60 px-4 py-3 text-base outline-none transition placeholder:text-muted/70 focus:border-pink focus:bg-soft;
@@ -89,10 +146,10 @@ body::before {
   @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-bold transition active:scale-[0.98];
 }
 @utility btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-bold transition bg-primary text-on-primary shadow-[inset_0_-3px_0_rgba(36,9,42,0.25)] hover:bg-[#ffd0e8] active:scale-[0.98];
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-bold transition bg-primary text-on-primary shadow-[inset_0_-3px_0_rgba(36,9,42,0.25)] hover:bg-(--primary-hover) active:scale-[0.98];
 }
 @utility btn-ghost {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-bold transition border border-line bg-transparent hover:border-ink/40 hover:bg-white/[0.03] active:scale-[0.98];
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-bold transition border border-line bg-transparent hover:border-ink/40 hover:bg-ink/[0.04] active:scale-[0.98];
 }
 @utility card {
   @apply rounded-[22px] border border-line bg-card;
@@ -150,6 +207,9 @@ select.input, select.chip {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239ba3c2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.95rem center;
+}
+:root[data-mode="light"] :is(select.input, select.chip) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23595f7d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
 }
 select option { background: var(--card); color: var(--ink); }
 /* iOS gives date fields a fixed width that breaks out of cards. */

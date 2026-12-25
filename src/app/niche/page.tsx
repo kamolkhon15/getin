@@ -280,7 +280,7 @@ function Workspace({ niche, save, reset }: { niche: NicheState; save: (fn: (n: N
       <div className="grid gap-4 lg:grid-cols-12">
         <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-[28px] bg-pink p-7 text-on-primary lg:col-span-8">
           <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/25 blur-2xl" />
-          <p className="eyebrow relative !text-on-primary/60">{ru ? "Моя ниша" : uzOn() ? "Mening nisham" : "My niche"} · {(() => { const tp = TYPES.find((x) => x.id === idea.type); return tp ? nt(tp.label, locale) : ""; })()}</p>
+          <p className="eyebrow relative !text-on-primary/75">{ru ? "Моя ниша" : uzOn() ? "Mening nisham" : "My niche"} · {(() => { const tp = TYPES.find((x) => x.id === idea.type); return tp ? nt(tp.label, locale) : ""; })()}</p>
           <h1 className="relative mt-3 font-display text-[28px] font-extrabold leading-[1.08] tracking-tight sm:text-[40px]">{idea.title}</h1>
           <p className="relative mt-4 max-w-2xl text-[17px] font-semibold opacity-80">“{idea.hook}”</p>
           <div className="relative mt-6 flex flex-wrap gap-2 text-sm font-bold">

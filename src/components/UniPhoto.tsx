@@ -33,7 +33,7 @@ export function UniCover({ id, className = "" }: { id: string; className?: strin
 /** University photo with a gradient for text on top. */
 export function UniPhoto({ id, className = "", alt = "" }: { id: string; className?: string; alt?: string }) {
   return (
-    <div className={`relative overflow-hidden bg-soft ${className}`}>
+    <div className={`on-photo relative overflow-hidden bg-soft ${className}`}>
       {HAS_PHOTO.has(id) ? (
         /* eslint-disable-next-line @next/next/no-img-element */
         <img src={photo(id)} alt={alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
