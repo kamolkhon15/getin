@@ -161,7 +161,7 @@ const CUSTOM_TOOLS: Anthropic.Beta.BetaTool[] = [
 /** "Add", "remind me", "plan it" in the three languages, how a model says it did so, and the tools that really do it. */
 const ASKS_TO_ADD = /добав|заплан|напомни|запиши|внеси|поставь|\badd\b|remind|schedule|plan my|put .* in|q[oо]['ʻʼ‘’`]?sh|eslat|rejalashtir|kirit/i;
 const SAYS_ADDED = /добавил|добавлен|добавлю|поставил|запланировал|записал|внёс|внес|напомню|\badded\b|\bscheduled\b|i'?ve (?:put|set)|i will remind|i'll (?:add|remind)|q[oо]['ʻʼ‘’`]?sh(?:dim|ildi|ib)|eslat(?:aman|ib)|rejalashtirdim|kiritdim/i;
-const ADDING = ["add_task", "add_plan", "add_target", "record_score", "set_exam_date", "save_event", "log_project"];
+const ADDING = ["add_task", "add_plan", "add_target", "set_exam_date", "save_event", "log_project"];
 
 /** Extra tools for free models (Claude has the whole knowledge base and server-side web tools instead). */
 const OA_EXTRA: OaTool[] = [
