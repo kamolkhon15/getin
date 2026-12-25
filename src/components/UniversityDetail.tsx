@@ -37,7 +37,7 @@ export function UniversityDetail({ id }: { id: string }) {
 
   return (
     <div className="pb-16">
-      <section className="relative overflow-hidden">
+      <section className="on-photo relative overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {HAS_PHOTO.has(u.id) ? <img src={photo(u.id)} alt={u.name} className="absolute inset-0 h-full w-full object-cover" /> : <UniCover id={u.id} />}
         <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/55 to-paper/10" />

@@ -81,7 +81,7 @@ export function MentorOrbit({ items, core, coreHint }: { items: OrbitItem[]; cor
     <div ref={stage} className="relative mx-auto hidden h-[600px] w-full max-w-5xl sm:block">
       {/* orbit rings */}
       <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
-        <ellipse cx="50%" cy="50%" rx={rx} ry={ry} fill="none" stroke="var(--pink)" strokeOpacity="0.28" strokeDasharray="2 10" strokeWidth="2" strokeLinecap="round" />
+        <ellipse cx="50%" cy="50%" rx={rx} ry={ry} fill="none" stroke="var(--pink-line)" strokeOpacity="0.45" strokeDasharray="2 10" strokeWidth="2" strokeLinecap="round" />
         <ellipse cx="50%" cy="50%" rx={rx * 0.72} ry={ry * 0.72} fill="none" stroke="var(--lilac)" strokeOpacity="0.14" strokeWidth="1" />
         <ellipse cx="50%" cy="50%" rx={rx * 1.18} ry={ry * 1.18} fill="none" stroke="var(--ink)" strokeOpacity="0.06" strokeWidth="1" />
       </svg>
@@ -111,7 +111,7 @@ export function MentorOrbit({ items, core, coreHint }: { items: OrbitItem[]; cor
           onMouseLeave={() => (paused.current = false)}
           onFocus={() => (paused.current = true)}
           onBlur={() => (paused.current = false)}
-          className="group absolute left-1/2 top-1/2 flex items-center gap-2.5 rounded-2xl border border-line bg-card/90 py-2 pl-2 pr-4 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.8)] backdrop-blur-md transition-colors will-change-transform hover:border-pink hover:!opacity-100 hover:!blur-none"
+          className="group absolute left-1/2 top-1/2 flex items-center gap-2.5 rounded-2xl border border-line bg-card/90 py-2 pl-2 pr-4 shadow-[0_20px_40px_-15px_var(--shade)] backdrop-blur-md transition-colors will-change-transform hover:border-pink hover:!opacity-100 hover:!blur-none"
         >
           <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-on-primary sm:h-10 sm:w-10 ${it.tone}`}><it.Icon size={18} /></span>
           <span className="leading-tight">

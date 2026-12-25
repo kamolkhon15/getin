@@ -45,7 +45,7 @@ export function Bar({ value, color = "bg-pink" }: { value: number; color?: strin
 }
 
 /** Small line chart drawn at its own width. Points are {x label, y value}. */
-export function LineChart({ points, min, max, color = "var(--pink)", height = 180, format = (v: number) => String(v) }: {
+export function LineChart({ points, min, max, color = "var(--pink-text)", height = 180, format = (v: number) => String(v) }: {
   points: { label: string; value: number }[]; min?: number; max?: number; color?: string; height?: number; format?: (v: number) => string;
 }) {
   const ref = useRef<HTMLDivElement>(null);

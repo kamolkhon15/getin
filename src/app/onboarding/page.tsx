@@ -285,7 +285,7 @@ function OnboardingForm({ initial }: { initial: StudentProfile | null }) {
                         type="button"
                         aria-pressed={!!target}
                         onClick={() => set("targets", target ? p.targets.filter((x) => x.universityId !== u.id) : [...p.targets, { universityId: u.id, tier: "dream" }])}
-                        className="group relative block w-full text-left"
+                        className="on-photo group relative block w-full text-left"
                       >
                         <UniPhoto id={u.id} className="aspect-[4/3]" />
                         <span className={`absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full text-sm font-bold ${target ? "bg-pink text-on-primary" : "bg-paper/70 text-ink"}`}>{target ? "✓" : "+"}</span>

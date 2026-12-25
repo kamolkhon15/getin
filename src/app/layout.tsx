@@ -4,6 +4,8 @@ import "./globals.css";
 import { AppProvider } from "@/lib/store";
 import { Shell } from "@/components/Shell";
 import { LANDING_META } from "@/lib/seo";
+import { ThemeBar } from "@/components/Theme";
+import { BAR_COLOR, THEME_SCRIPT } from "@/lib/theme";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin", "cyrillic"] });
@@ -25,16 +27,20 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#070b1c",
-  colorScheme: "dark",
+  themeColor: BAR_COLOR.dark,
+  colorScheme: "dark light",
   // Android: the page shrinks when the keyboard opens, so the chat field stays visible.
   interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ru" className={`${manrope.variable} ${unbounded.variable} h-full antialiased`}>
+    <html lang="ru" className={`${manrope.variable} ${unbounded.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col font-sans">
+        <ThemeBar />
         <AppProvider>
           <Shell>{children}</Shell>
         </AppProvider>

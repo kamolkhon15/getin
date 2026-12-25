@@ -65,7 +65,7 @@ export function Landing() {
 
       {/* FINAL CTA */}
       <section className="px-4 pb-12 sm:px-5 sm:pb-20">
-        <Reveal className="relative mx-auto max-w-6xl overflow-hidden rounded-[26px] border border-pink/20 sm:rounded-[32px]">
+        <Reveal className="on-photo relative mx-auto max-w-6xl overflow-hidden rounded-[26px] border border-pink/20 sm:rounded-[32px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={photo("teens-4")} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-plum via-plum/90 to-plum/30" />
@@ -152,7 +152,7 @@ function How({ C }: { C: Copy }) {
       <div className="mt-7 grid gap-px overflow-hidden rounded-[22px] sm:mt-10 border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
         {H.steps.map(([title, text], i) => (
           <Reveal key={title} delay={i * 0.08} className="group relative grid grid-cols-[4.25rem_1fr] items-start gap-x-2 bg-paper p-5 transition-colors hover:bg-card sm:block sm:p-7">
-            <p className="row-span-2 font-display text-[40px] font-extrabold leading-none text-transparent sm:text-7xl transition-colors [-webkit-text-stroke:1.5px_var(--pink)] group-hover:text-pink">0{i + 1}</p>
+            <p className="row-span-2 font-display text-[40px] font-extrabold leading-none text-transparent sm:text-7xl transition-colors [-webkit-text-stroke:1.5px_var(--pink-text)] group-hover:text-pink">0{i + 1}</p>
             <h3 className="text-lg font-bold sm:mt-6 sm:text-xl">{title}</h3>
             <p className="mt-1 text-[15px] text-muted sm:text-base">{text}</p>
           </Reveal>
@@ -226,7 +226,7 @@ function MentorShowcase({ C }: { C: Copy }) {
 
         <div ref={box} className="relative">
           <div className="absolute -inset-6 -z-10 rounded-[40px] bg-gradient-to-br from-pink/20 via-lilac/10 to-transparent blur-2xl" />
-          <div className="card overflow-hidden !rounded-[28px] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]">
+          <div className="card overflow-hidden !rounded-[28px] shadow-[0_40px_80px_-30px_var(--shade)]">
             <div className="flex items-center gap-3 border-b border-line bg-soft/60 px-5 py-4">
               <GetbotHead size={34} />
               <div>
@@ -324,7 +324,7 @@ function Versus({ C }: { C: Copy }) {
           <tbody>
             {V.rows.map(([label, ...cells]) => (
               <tr key={label as string} className="border-t border-line">
-                <td className="sticky left-0 z-10 bg-paper p-3 text-sm font-semibold shadow-[6px_0_12px_-8px_rgba(0,0,0,0.8)] sm:p-5 sm:text-base sm:shadow-none">{label}</td>
+                <td className="sticky left-0 z-10 bg-paper p-3 text-sm font-semibold shadow-[6px_0_12px_-8px_var(--shade)] sm:p-5 sm:text-base sm:shadow-none">{label}</td>
                 {cells.map((v, i) => (
                   <td key={i} className={`p-4 text-center ${i === 0 ? "bg-pink/10" : ""}`}>{mark(v as string)}</td>
                 ))}
@@ -349,7 +349,7 @@ function VersusCards({ V, mark }: { V: Copy["vs"]; mark: (v: string) => ReactNod
         <ul className="mt-4 space-y-3">
           {V.rows.map(([label]) => (
             <li key={label as string} className="flex items-start gap-3 text-[15px] font-semibold leading-snug">
-              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-on-primary text-pink"><Check size={14} strokeWidth={3.5} /></span>{label}
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-on-primary text-[var(--pink)]"><Check size={14} strokeWidth={3.5} /></span>{label}
             </li>
           ))}
         </ul>
@@ -439,7 +439,7 @@ function UniCarousel() {
         className="no-scrollbar mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 sm:mt-8 sm:gap-4 outline-none sm:scroll-px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] sm:px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))]"
       >
         {universities.filter((u) => FEATURED_PHOTOS.has(u.id)).map((u) => (
-          <Link key={u.id} href={`/universities/${u.id}`} className="group relative block w-[210px] shrink-0 snap-start overflow-hidden rounded-[22px] sm:w-[280px]">
+          <Link key={u.id} href={`/universities/${u.id}`} className="on-photo group relative block w-[210px] shrink-0 snap-start overflow-hidden rounded-[22px] sm:w-[280px]">
             <UniPhoto id={u.id} alt={u.name} className="aspect-[3/4]" />
             <span className="absolute left-4 top-4 font-display text-sm font-bold">#{u.qsRank}</span>
             <div className="absolute inset-x-4 bottom-4">

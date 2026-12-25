@@ -71,7 +71,7 @@ export default function Roadmap() {
       <div className="mt-3 swipe gap-3 sm:grid sm:grid-cols-3">
         {currentFocus(steps.filter((x) => !done.includes(x.id))).slice(0, 3).map((x, i) => (
           <button key={x.id} onClick={() => toggleDone(x.id)} className={`group flex flex-col items-start rounded-[22px] p-5 text-left text-on-primary transition hover:-translate-y-0.5 ${["bg-pink", "bg-lilac", "bg-mint"][i]}`}>
-            <p className="eyebrow !text-on-primary/60">{[locale === "ru" ? "Пн–Вт" : locale === "uz" ? "Du–Se" : "Mon–Tue", locale === "ru" ? "Ср–Чт" : locale === "uz" ? "Chor–Pay" : "Wed–Thu", locale === "ru" ? "Пт–Вс" : locale === "uz" ? "Ju–Ya" : "Fri–Sun"][i]}</p>
+            <p className="eyebrow !text-on-primary/75">{[locale === "ru" ? "Пн–Вт" : locale === "uz" ? "Du–Se" : "Mon–Tue", locale === "ru" ? "Ср–Чт" : locale === "uz" ? "Chor–Pay" : "Wed–Thu", locale === "ru" ? "Пт–Вс" : locale === "uz" ? "Ju–Ya" : "Fri–Sun"][i]}</p>
             <p className="mt-2 font-bold leading-snug">{x.title[locale]}</p>
             <p className="mt-auto pt-3 text-xs font-bold opacity-60 group-hover:opacity-100">✓ {X.markDone}</p>
           </button>

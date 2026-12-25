@@ -76,7 +76,7 @@ export default function Tasks() {
 
       <div className="mt-5 grid grid-cols-3 gap-2.5 sm:mt-6 sm:gap-4">
         <div className="rounded-[22px] bg-mint p-3 text-on-primary sm:p-5">
-          <p className="eyebrow !text-on-primary/60 max-sm:!tracking-normal max-sm:!normal-case">{T.progress}</p>
+          <p className="eyebrow !text-on-primary/75 max-sm:!tracking-normal max-sm:!normal-case">{T.progress}</p>
           <p className="mt-2 font-display sm:mt-3 text-[26px] font-extrabold sm:text-5xl">{pct}%</p>
           <p className="mt-1 text-xs font-semibold opacity-70 sm:text-sm">{doneCount} / {plan.tasks.length}</p>
         </div>

@@ -91,7 +91,7 @@ export default function Dashboard() {
       {/* headline row */}
       <div className="mt-4 grid gap-3 max-lg:order-3 sm:gap-4 lg:mt-6 lg:grid-cols-12">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-[22px] bg-pink p-5 text-on-primary sm:p-6 lg:col-span-5">
-          <p className="eyebrow !text-on-primary/60">{H.readiness}</p>
+          <p className="eyebrow !text-on-primary/75">{H.readiness}</p>
           <p className="mt-2 font-display text-[64px] font-extrabold leading-none tracking-tighter sm:text-[88px]"><CountUp value={plan.avg} /><span className="text-4xl sm:text-5xl">%</span></p>
           <p className="mt-2 text-sm font-semibold opacity-70">{plan.unis.length} {locale === "ru" ? "вуза в списке · среднее по требованиям" : locale === "uz" ? "universitet · talablar boʻyicha oʻrtacha" : "universities · average across requirements"}</p>
           <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4">
@@ -241,7 +241,7 @@ export default function Dashboard() {
           const tier = profile.targets.find((x) => x.universityId === u.id)?.tier ?? "dream";
           return (
             <div key={u.id} className="card group overflow-hidden">
-              <div className="relative">
+              <div className="on-photo relative">
                 <UniPhoto id={u.id} alt={u.name} className="h-36" />
                 <span className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-bold text-on-primary ${tier === "dream" ? "bg-pink" : tier === "target" ? "bg-mint" : "bg-lilac"}`}>{t.dash.tier[tier]}</span>
                 <button onClick={() => toggleTarget(u.id)} aria-label={t.onboarding.remove} className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-paper/70 backdrop-blur hover:text-bad"><X size={15} /></button>

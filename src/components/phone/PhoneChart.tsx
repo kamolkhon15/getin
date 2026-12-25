@@ -26,7 +26,7 @@ function curve(p: { x: number; y: number }[]) {
  * Line chart for phones: uses the full width, scales to the values it shows, so a small gain is
  * still visible, and prints the numbers on the line instead of an axis. Touch a point to read it.
  */
-export function PhoneChart({ points, color = "var(--pink)", height = 200, unit = "" }: { points: Point[]; color?: string; height?: number; unit?: string }) {
+export function PhoneChart({ points, color = "var(--pink-text)", height = 200, unit = "" }: { points: Point[]; color?: string; height?: number; unit?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
   const [w, setW] = useState(0);

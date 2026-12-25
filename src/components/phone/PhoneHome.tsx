@@ -93,7 +93,7 @@ export function PhoneHome({ plan, deadlines, strengths, weaknesses, recommendati
           {plan.unis.map((u, i) => (
             <li key={u.id} className="w-36 shrink-0 snap-start">
               <Link href={`/universities/${u.id}`} className="block active:opacity-80">
-                <span className="relative block">
+                <span className="on-photo relative block">
                   <UniPhoto id={u.id} alt={u.name} className="h-28 rounded-[20px] [&_.font-display]:!text-4xl" />
                   <span className="absolute bottom-1.5 right-1.5 rounded-full bg-paper/85 p-0.5"><Ring value={plan.scores[i]} size={44} stroke={4} /></span>
                 </span>
