@@ -1,248 +1,6 @@
 {
- "updatedAt": "2026-12-20T17:54:17.276Z",
+ "updatedAt": "2026-12-25T11:25:17.509Z",
  "events": [
-  {
-   "id": "tg-t-me-thinkstepp-544",
-   "via": "tg",
-   "source": "thinkstepp",
-   "postUrl": "https://t.me/thinkstepp/544",
-   "published": "2026-11-08T07:53:49+00:00",
-   "image": "https://cdn4.telesco.pe/file/e231xDDXnTr1rol1Qt1MY_LJ26mzfBJfT6tuEXoU8DomJmb3EKU_a4M4pOAB7H-jiUzGURGLPWErxTfB4uLJswKr9SlsXFbV9LqgN9_R4QyYJDJJcSb80W473Gtj16un-1ALeZwkcYdnIGjaKOksGssMnJ4T8aWe-GtkWnqb2LQJVsxm0JxBaFt9ih3xiKCUp1l6QwIybX4jTDdd7n5MErKWyqxztgwSD0XoN2K_xqVtRsqMpFW34F4kxChkoTNz9fOnG5GndZS0v7P6IFU_0jtnfmJy5--1BcwN1CSECnGcnIx7JJKqJYerSq26jXSXk3y5oDDWLFeeEU46PCyiHw.jpg",
-   "city": "world",
-   "kind": "competition",
-   "title": "ENGYRO: International Research Proposal Competition",
-   "org": {
-    "ru": "Telegram · @thinkstepp",
-    "en": "Telegram · @thinkstepp"
-   },
-   "desc": {
-    "ru": "Want to try research but don’t know where to start? ENGYRO invites students to write a research proposal of 1–2 pages: what you want to investigate, why it matters, and how you would approach it. No finished research is needed, just an idea and a clear…",
-    "en": "Want to try research but don’t know where to start? ENGYRO invites students to write a research proposal of 1–2 pages: what you want to investigate, why it matters, and how you would approach it. No finished research is needed, just an idea and a clear…"
-   },
-   "date": "2026-12-20",
-   "ages": {
-    "ru": "Школьники и студенты",
-    "en": "Students"
-   },
-   "cost": "unknown",
-   "fields": [
-    "eng",
-    "bio",
-    "econ"
-   ],
-   "url": "https://engyro.ru/",
-   "gives": {
-    "ru": "Призовое место в Honors",
-    "en": "A placing for Honors"
-   }
-  },
-  {
-   "id": "tg-t-me-thinkstepp-554",
-   "via": "tg",
-   "source": "thinkstepp",
-   "postUrl": "https://t.me/thinkstepp/554",
-   "published": "2026-12-06T04:32:48+00:00",
-   "image": "https://cdn4.telesco.pe/file/r0wZQeZKzjUv5R9Wdfb4pesubB125vfXXdmLGQLysVAGV0cxFhfJLrNembqfi8j4tbuClJ6YVSpYi6bZqocSAhGTl_PpXrgyeG0kz2fBp0QJ0t2fbAxAJVjzc1W1rIr-pW_VRH-ZqfgnQlyy15pt8PzuLoN0Etb50phQf-1EGE2D869C42ni1U1dR1lKWjh0OAILnkmZWktOzU7vM0NWM025udBHBdJSHqpE6qQjbGY2gemMvsm6N7ylisheiHEJKRFf07jl-v1sMkGgSWWtleULnTTHkU6bta94Npja97v64NUYPN7NpJl2slRcT8oXMLithEtXMfBsgVArQhyeNg.jpg",
-   "city": "online",
-   "kind": "talk",
-   "title": "Международная викторина «Познай Индию» — главный приз - путешествие",
-   "org": {
-    "ru": "Telegram · @thinkstepp",
-    "en": "Telegram · @thinkstepp"
-   },
-   "desc": {
-    "ru": "Министерство иностранных дел Индии проводит международную онлайн-викторину Bharat Ko Janiye Quiz 2026, посвящённую истории, культуре, географии, традициям и современным достижениям страны. Участвовать могут граждане любых стран от 13 лет, проживающие за…",
-    "en": "Министерство иностранных дел Индии проводит международную онлайн-викторину Bharat Ko Janiye Quiz 2026, посвящённую истории, культуре, географии, традициям и современным достижениям страны. Участвовать могут граждане любых стран от 13 лет, проживающие за…"
-   },
-   "date": "2026-12-20",
-   "ages": {
-    "ru": "Школьники и студенты",
-    "en": "Students"
-   },
-   "cost": "free",
-   "fields": [
-    "law"
-   ],
-   "url": "https://vsekonkursy.ru/mezhdunarodnaya-viktorina-poznaj-indiyu.html",
-   "gives": {
-    "ru": "Нетворкинг и идеи для своей ниши",
-    "en": "Networking and ideas for your niche"
-   }
-  },
-  {
-   "id": "tg-t-me-jasa-project-1835",
-   "via": "tg",
-   "source": "jasa_project",
-   "postUrl": "https://t.me/jasa_project/1835",
-   "published": "2026-12-15T09:14:09+00:00",
-   "city": "world",
-   "kind": "volunteer",
-   "title": "British Embassy Astana — 3-Month Internship in Diplomacy",
-   "org": {
-    "ru": "Telegram · @jasa_project",
-    "en": "Telegram · @jasa_project"
-   },
-   "desc": {
-    "ru": "|ENG|  British Embassy Astana — 3-Month Internship in Diplomacy The British Embassy in Astana is looking for an intern to support its political, economic, public diplomacy and administrative work. Astana, Kazakhstan Start date: February 1, 2027 Duration: 3…",
-    "en": "|ENG|  British Embassy Astana — 3-Month Internship in Diplomacy The British Embassy in Astana is looking for an intern to support its political, economic, public diplomacy and administrative work. Astana, Kazakhstan Start date: February 1, 2027 Duration: 3…"
-   },
-   "date": "2027-02-01",
-   "deadline": "2026-12-20",
-   "ages": {
-    "ru": "Школьники и студенты",
-    "en": "Students"
-   },
-   "cost": "unknown",
-   "fields": [
-    "econ",
-    "law"
-   ],
-   "url": "https://www.jasa.dev/opportunities/intern-british-embassy-astana-kaz26-024951",
-   "gives": {
-    "ru": "Часы волонтёрства и строка в Activities",
-    "en": "Volunteer hours and an Activities entry"
-   }
-  },
-  {
-   "id": "tg-t-me-startupchoyxona-4051",
-   "via": "tg",
-   "source": "startupchoyxona",
-   "postUrl": "https://t.me/startupchoyxona/4051",
-   "published": "2026-12-16T10:22:02+00:00",
-   "image": "https://cdn4.telesco.pe/file/iBfSukdu5IDudU4Zqzi-z1RQ25shIAAFesRKz7j9jFbL1u6j_JAmPkc5AhZFOOwXrhsSIy8SQ5ORISfXvg_HrwOy7Ogi0vH7lMa8dLOlLZx3LoOh_V01vQsDHeqJrc3Y1d7ofp_wntMGCDr9fctOuNAsbfqhiOkKTzmD-I7O7b4W6s664ypEpR0JLAVf-vJ9kiqo-HSQucotTybEB3oYmIhAxdO4bLbpfQr9wx6EPBreUdvRzYKJyLPO9BeAAwq1i9DgLnCg84eRYRKa0GfqGakWeZhI7MlXaOwZqidW0JcKpDB9G8ujWfPaT_lTbT4l0fqGEAq0cawnF-C4DM7eaQ.jpg",
-   "city": "almaty",
-   "kind": "competition",
-   "title": "В Алматы пройдёт конкурс стартапов Pizza Pitch с призовым фондом 3 млн тенге",
-   "org": {
-    "ru": "Telegram · @startupchoyxona",
-    "en": "Telegram · @startupchoyxona"
-   },
-   "desc": {
-    "ru": "24 декабря Almaty Hub проведёт финальный в 2026 году питч-конкурс Pizza Pitch, в рамках которого стартапы смогут представить свои проекты перед экспертным жюри, получить обратную связь и побороться за денежные призы. Призовой фонд: 1-е место — 1 500 000…",
-    "en": "24 декабря Almaty Hub проведёт финальный в 2026 году питч-конкурс Pizza Pitch, в рамках которого стартапы смогут представить свои проекты перед экспертным жюри, получить обратную связь и побороться за денежные призы. Призовой фонд: 1-е место — 1 500 000…"
-   },
-   "date": "2026-12-24",
-   "deadline": "2026-12-20",
-   "ages": {
-    "ru": "Школьники и студенты",
-    "en": "Students"
-   },
-   "cost": "unknown",
-   "fields": [
-    "econ"
-   ],
-   "url": "https://astanahub.com/ru/event/almaty-hub-finalnyi-pizza-pitch-2026",
-   "gives": {
-    "ru": "Призовое место в Honors",
-    "en": "A placing for Honors"
-   }
-  },
-  {
-   "id": "tg-t-me-startupchoyxona-4061",
-   "via": "tg",
-   "source": "startupchoyxona",
-   "postUrl": "https://t.me/startupchoyxona/4061",
-   "published": "2026-12-19T06:46:12+00:00",
-   "image": "https://cdn4.telesco.pe/file/fQWulwvH-fbxpgWRniIgVIi_XXaLJOeZN_loc84mY7bFkb3Ts7G33EzubSMOixW3RHACoj1MRFZjWNJ2yJMVwxDy8GuFSItJA9_hXBUjKu__OqYSLG7lPIPqQbsGUi95uCL2Atj1-lXV8nuUhQehDxk7YoJBG1FsYnQngFBMrqoEd06d4pJ7fdrjolLiwAxarg5pRSzL3evNzDlL11qHSVTLMy4qre8jsryDB0c2-JccVCqJ2spoS3pfkJvfxSGMcupOdUeg8M-LvErHwGrXp__70TVQDPZFo-2yD9X2yaUEO0cDzRF9-Tq8zBIyAUuQM7sw6zkA9nwZSTAiPcw_kw.jpg",
-   "city": "almaty",
-   "kind": "talk",
-   "title": "Higgsfield Dev Conf конференция для backend- и ML-инженеров в Алматы",
-   "org": {
-    "ru": "Telegram · @startupchoyxona",
-    "en": "Telegram · @startupchoyxona"
-   },
-   "desc": {
-    "ru": "20 декабря команда Higgsfield проведёт закрытую инженерную конференцию, посвящённую данным и инфраструктуре для AI-моделей и продуктов. Участников ждут технические доклады, живое общение с командой Higgsfield и инженерное соревнование с денежным призом.…",
-    "en": "20 декабря команда Higgsfield проведёт закрытую инженерную конференцию, посвящённую данным и инфраструктуре для AI-моделей и продуктов. Участников ждут технические доклады, живое общение с командой Higgsfield и инженерное соревнование с денежным призом.…"
-   },
-   "date": "2026-12-20",
-   "ages": {
-    "ru": "Школьники и студенты",
-    "en": "Students"
-   },
-   "cost": "free",
-   "fields": [
-    "cs",
-    "eng",
-    "econ"
-   ],
-   "url": "https://event.crmhiggs.com/#apply",
-   "gives": {
-    "ru": "Нетворкинг и идеи для своей ниши",
-    "en": "Networking and ideas for your niche"
-   }
-  },
-  {
-   "id": "tg-t-me-thinkstepp-555",
-   "via": "tg",
-   "source": "thinkstepp",
-   "postUrl": "https://t.me/thinkstepp/555",
-   "published": "2026-12-12T18:13:55+00:00",
-   "image": "https://cdn4.telesco.pe/file/BHdOQ1HZMAJDt8rMA6u_A2_yfpPm2FG0YQC4_aMRo8ts-eBlciWK7MBdDjaBPUmRVJSuojebSOC3FWrO0eNFHJNWm1xNJK-vTMO_GXacLMYMUyWCAFW0YJpfmsL9wB5JgiXAYe-TuMK0INBqo9ukbwvH3vbZaXQYNrvs6PMlSJQTbrwjth7e70_eZ3jfn4LuTDH1I1RXA-fedBVPPUsNNmrCt3n7rliDWGIqinQ7Nj7gN8Q0dHNOdrslIRK-p5UJl_VbdxRChytFBawN4onSs8lWrmKmIxHSAos5U2tSxfP_uRYK20F6KTWopEajqefSVmtMtkqZ0VhFDqXApw3cMA.jpg",
-   "city": "world",
-   "kind": "competition",
-   "title": "WHAT IS NATIONAL FOUNDER CUP ATYRAU?",
-   "org": {
-    "ru": "Telegram · @thinkstepp",
-    "en": "Telegram · @thinkstepp"
-   },
-   "desc": {
-    "ru": "National Founder Cup is a nationwide startup competition designed to empower young entrepreneurs, ambitious founders, and the next generation of innovators across Kazakhstan. This December, we are bringing the entrepreneurial ecosystem to Atyrau! Estimated…",
-    "en": "National Founder Cup is a nationwide startup competition designed to empower young entrepreneurs, ambitious founders, and the next generation of innovators across Kazakhstan. This December, we are bringing the entrepreneurial ecosystem to Atyrau! Estimated…"
-   },
-   "date": "2026-12-25",
-   "deadline": "2026-12-21",
-   "ages": {
-    "ru": "Школьники и студенты",
-    "en": "Students"
-   },
-   "cost": "unknown",
-   "fields": [
-    "cs",
-    "eng",
-    "econ"
-   ],
-   "url": "https://aistartify.com/",
-   "gives": {
-    "ru": "Призовое место в Honors",
-    "en": "A placing for Honors"
-   }
-  },
-  {
-   "id": "tg-t-me-startupchoyxona-4064",
-   "via": "tg",
-   "source": "startupchoyxona",
-   "postUrl": "https://t.me/startupchoyxona/4064",
-   "published": "2026-12-20T06:18:24+00:00",
-   "image": "https://cdn4.telesco.pe/file/HgdEufga4ErwkRWGfmcrdcrDZ_iOkbSp-5KYg3R8oVhY4BPtnTNrmKyO_N6nH1LeBazlPHcSr8BhNJNDK22FPKrPhUkdsY1z91RqJM4JdN0QsQRKO1Ye3BnPPcPGlKQUOAE1GSOqNHOR5SHt0xU2JY1xqEJv_zJsam8nrfrUCmUCyQb053jT0Xgh29Ub6nRT7fLnIKG3wN6EUUwJwv5o9Scnc07zV8MaKewaAPLAu9GjmqXWXdGdbdzc3i0C65Rap_1uWRGMEi_NXynPj_gARxJ0NLvTdkeXhr8mm3w3t-OrNHTOlR5e3HVFfX2WmjCi0om-Ubqnobq-wG2zZJVkPw.jpg",
-   "city": "world",
-   "kind": "hackathon",
-   "title": "21 декабря дедлайн подачи заявок на хакатон «Общественная безопасность 2026» с призовым фондом 45 млн сумов",
-   "org": {
-    "ru": "Telegram · @startupchoyxona",
-    "en": "Telegram · @startupchoyxona"
-   },
-   "desc": {
-    "ru": "Университет общественной безопасности Республики Узбекистан приглашает принять участие в хакатоне по разработке технологических решений в сфере общественной безопасности. Направления хакатона: - Искусственный интеллект (AI) - Предиктивная аналитика -…",
-    "en": "Университет общественной безопасности Республики Узбекистан приглашает принять участие в хакатоне по разработке технологических решений в сфере общественной безопасности. Направления хакатона: - Искусственный интеллект (AI) - Предиктивная аналитика -…"
-   },
-   "date": "2026-12-21",
-   "ages": {
-    "ru": "Школьники и студенты",
-    "en": "Students"
-   },
-   "cost": "free",
-   "fields": [
-    "cs",
-    "bio",
-    "econ"
-   ],
-   "url": "https://xakaton.universa.uz/ru",
-   "gives": {
-    "ru": "Проект в портфолио, команда, иногда приз",
-    "en": "A portfolio project, a team, maybe a prize"
-   }
-  },
   {
    "id": "tg-t-me-thinkstepp-557",
    "via": "tg",
@@ -278,38 +36,71 @@
    }
   },
   {
-   "id": "tg-t-me-startupchoyxona-4017",
+   "id": "tg-t-me-thinkstepp-560",
    "via": "tg",
-   "source": "startupchoyxona",
-   "postUrl": "https://t.me/startupchoyxona/4017",
-   "published": "2026-12-07T04:01:26+00:00",
-   "image": "https://cdn4.telesco.pe/file/XX0cbLeoFdAtf37FdMFd7xK68iiEe8BqJn8jnhGqxGKMwsLy5OayVnMJYjuV-IOL7TroDeVQZGHG5NIUDib2WyZIE2YIL_RAlA3laz9dgc703LjTowsyZjMI3lv2qHS3_uJcB5C1xgI89Su46ofvtxJTuf9t_lc4pCCQJnyZEnNqoMme31UNLo7UOpXISSOnqRVFgJLV_6HRaqRV3HDfSYj9-RuRoq01LeWpG6rw3FRy8KMSo0UQjQZiE7MubZiOzqul6fy7qub86e1-1b77YVO-TL_sCo40QhWZxkEmYGUHRFErgPm2qi30Y66ytHEAXPDPTGTCJlKqHgrLLP0wtw.jpg",
-   "city": "tashkent",
-   "kind": "talk",
-   "title": "Fuckup Talks: December Edition в Ташкенте",
+   "source": "thinkstepp",
+   "postUrl": "https://t.me/thinkstepp/560",
+   "published": "2026-12-21T15:09:36+00:00",
+   "city": "world",
+   "kind": "program",
+   "title": "Elnadir из Казахстана поступил в Stanford с полным покрытием финансовой потребности: более $373,000.",
    "org": {
-    "ru": "Telegram · @startupchoyxona",
-    "en": "Telegram · @startupchoyxona"
+    "ru": "Telegram · @thinkstepp",
+    "en": "Telegram · @thinkstepp"
    },
    "desc": {
-    "ru": "26 декабря Stanbase проведёт очередную встречу Fuckup Talks, посвящённую ошибкам и неудачным решениям в сфере EdTech. Основатели образовательных компаний поделятся своим опытом, расскажут, чего им стоили допущенные ошибки и какие выводы они сделали.…",
-    "en": "26 декабря Stanbase проведёт очередную встречу Fuckup Talks, посвящённую ошибкам и неудачным решениям в сфере EdTech. Основатели образовательных компаний поделятся своим опытом, расскажут, чего им стоили допущенные ошибки и какие выводы они сделали.…"
+    "ru": "Elnadir готовился в Agora AID, нашей бесплатной программе для сильных учеников, которым нужна полная финансовая помощь. До дедлайнов Regular Decision берём ещё 20 учеников. Что вы получаете: • Личного ментора 1 на 1 до самой подачи • Работу над эссе и всей…",
+    "en": "Elnadir готовился в Agora AID, нашей бесплатной программе для сильных учеников, которым нужна полная финансовая помощь. До дедлайнов Regular Decision берём ещё 20 учеников. Что вы получаете: • Личного ментора 1 на 1 до самой подачи • Работу над эссе и всей…"
    },
    "date": "2026-12-26",
+   "ages": {
+    "ru": "Школьники",
+    "en": "School students"
+   },
+   "cost": "free",
+   "fields": [
+    "econ",
+    "art"
+   ],
+   "url": "http://agorawriting.com/agora-aid",
+   "gives": {
+    "ru": "Программа или грант, который выделит заявку",
+    "en": "A program or grant that makes the application stand out"
+   }
+  },
+  {
+   "id": "tg-t-me-thinkstepp-561",
+   "via": "tg",
+   "source": "thinkstepp",
+   "postUrl": "https://t.me/thinkstepp/561",
+   "published": "2026-12-22T15:55:19+00:00",
+   "image": "https://cdn4.telesco.pe/file/OQ7q9DmRY3ZtFs9yj1dFSzxDrerbifxYj_A7Zvm3OOSI0wyHlxP13tskmE73QWn3JOxas_WSugX7zk93u1VQz-6nTMwOCuYY4NFRUmkKNIglLoEn2qqAB5JmbO3rVuU4ZXJPGnPaJafPpI0tyurlYejJGIe6Uwhux5ANvx3M0pFDaK-XekQbtrl9EkdyOU7wh7V0kdivWqi-CctRkMu-udImX2f8rIU9aClt-qhg1hpj4DlCBA8zK5D5CDc-q4uNvdf9B_RdSLcgjT2TMkoUJF7k_cvMBA8KvdWuNTcW2V-63zwrSuevxflU_FLTKFof8hq_7dewxiFCdR1EpRE-jg.jpg",
+   "city": "online",
+   "kind": "competition",
+   "title": "Essay Prize от Yale Review of International Studies x Lumiere Education: конкурс эссе по международным…",
+   "org": {
+    "ru": "Telegram · @thinkstepp",
+    "en": "Telegram · @thinkstepp"
+   },
+   "desc": {
+    "ru": "Yale Review of International Studies (YRIS), студенческий журнал о международных отношениях, теперь вместе с Lumiere Education проводит бесплатный конкурс эссе. Лучшие работы публикуют в специальном выпуске YRIS. Четыре темы на выбор по: • Human Rights •…",
+    "en": "Yale Review of International Studies (YRIS), студенческий журнал о международных отношениях, теперь вместе с Lumiere Education проводит бесплатный конкурс эссе. Лучшие работы публикуют в специальном выпуске YRIS. Четыре темы на выбор по: • Human Rights •…"
+   },
+   "date": "2026-12-27",
    "ages": {
     "ru": "Школьники и студенты",
     "en": "Students"
    },
    "cost": "free",
    "fields": [
-    "cs",
     "econ",
+    "law",
     "psy"
    ],
-   "url": "https://alpha.uz/",
+   "url": "https://yale.highschoolessaycomp.org/register?utm_source=yris.yira.org&amp;utm_medium=referral&amp;utm_campaign=&amp;landing_page=%2F&amp;utm_source_last=yris.yira.org&amp;utm_medium_last=referral&amp;utm_campaign_last=&amp;referrer=https%3A%2F%2Fyris.yira.org%2F",
    "gives": {
-    "ru": "Нетворкинг и идеи для своей ниши",
-    "en": "Networking and ideas for your niche"
+    "ru": "Призовое место в Honors",
+    "en": "A placing for Honors"
    }
   },
   {
@@ -318,7 +109,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4057",
    "published": "2026-12-18T04:20:36+00:00",
-   "image": "https://cdn4.telesco.pe/file/BkmWDYS25qd9rM0Xa_UzLLRHjY7iwrE5hja9XJUPoez6xjAnDc7oGvtWcb0umz2Ys922Q5kgY9Xu1MUXdnzdFeu0JqhotEWEejW4ujQVxTjghP5hquxP_bbCFkRR-CMX-TcfEQgw4N64EAP3I0bV2ZS7yS1P0PxEykkBFbliCoJRzzjyVwkzswet-XoVHzyUD67KmQ1r0mqQEqhpqF4XzIULq3mKJ4FP1N4jFE_xyoJIFpuNcf0OrhNy51eN4qTDYuQIP1coFDwpBy24d193sQ1z-d-7ff_itm8jpjt1bcoCukhOm216Rx4ojTOqRObCLg8Z7Q99lBdbNbakK2LXSw.jpg",
+   "image": "https://cdn4.telesco.pe/file/Yxg7wA4i_UUsFbfmaGdUpGnbX1gbWHc8W2qqU9eiAPPtETWy87obcUR4hsJlKsLpa6FxfNC7da8oXaFeCTbzJ4rUQ8iK-OSoVZLkubfcDxhww3Wnv9sIkjVPPWV9ZOJygccA4_1w2AG1JQ6kZuEdAvg6LBKWNw-UjWwWlojGNeC7i_YQ49SmAh_h9gaC2sg5siWhv87-E8UQlhYxGMGKMnQSc5mSVfyZRl-4ZTbl3PX9CL5EzTbLPNHZ6PoFtmqP4AjkOvyRaPQbzg0o9VVPjn_wFbD_kEALT7f1xl-1RJ9DF6n5z5BW185d2Q_qR4v5hploSydSd7qvoyk9aLP7Fw.jpg",
    "city": "world",
    "kind": "program",
    "title": "Гранты на обучение менеджменту и HR от Alpha в честь Нового года",
@@ -381,38 +172,74 @@
    }
   },
   {
-   "id": "tg-t-me-startupchoyxona-4014",
+   "id": "tg-t-me-joinyouthuz-2535",
    "via": "tg",
-   "source": "startupchoyxona",
-   "postUrl": "https://t.me/startupchoyxona/4014",
-   "published": "2026-12-06T08:21:14+00:00",
-   "image": "https://cdn4.telesco.pe/file/MGMqW7VCXURMpanUoZM0LFtuWdS_v3ILi-nrlM3pYa2_s_abl8L7lLduWbZy0M9Fkuxoud593KrkzZb55wyk5nIsSg3bB5OwvTxScahzeITbGVTSHz-KU4R68FQorZMMD1ra_qE0YxlhKe6NFsrMjlJkkq6Ztd-tznFH5N4fJ352A0-DSYzjWt2IsL9byhebTeO1PJ6tBVhOWmeFAPePeEepFlDj2xmeai3Ek_NkyWdKUXBDnLD0Xz7nA6b5r1DoGhsCorWEcWZHHp3rvAM4CCOL0V5YPCI2x1OQ5xZFdBEP3FVeR9Zj-clyP0YdGy7VjekwPT3JbxbYRLZ6ybdiYA.jpg",
-   "city": "almaty",
-   "kind": "competition",
-   "title": "Международный чемпионат кейсов для девушек ada4her Case Championship 2027 в Алматы",
+   "source": "joinyouthuz",
+   "postUrl": "https://t.me/joinyouthuz/2535",
+   "published": "2026-12-22T06:54:59+00:00",
+   "image": "https://cdn4.telesco.pe/file/K7k-Dw3dXoKfc2JmlrOS_J6b-3Il2qHXd6fyt4Q7zKGllQ7ZETZf_l1rObwZcAy1fSgIjII5qRxm5GnXN8i4u5YYn-Hx3wxx3yiUM_RAur6eoU9nsgSmDbQ4VeDRrWMQt1FnfgIyed8Sd2w2UMdg07BOBcWuYiyT9QWBMftg_UHWnlMdOUSboqM7Tu2wsX7wIDAt8ChKqm-LRo-kTFMnlzUEy_KboRc50pWa8CrJrQVSGHoHxLl8IEvzMdikF-fL3uXLCHqybifEkV4bl8dD7dYSa6jEPPivon2EAuBLgP5ZJVsyhmC2hJmPFYKrpqDKDNAppNDroXceNBWNEpN3dg.jpg",
+   "city": "world",
+   "kind": "program",
+   "title": "OECD Paid Internship Program",
    "org": {
-    "ru": "Telegram · @startupchoyxona",
-    "en": "Telegram · @startupchoyxona"
+    "ru": "Telegram · @joinyouthuz",
+    "en": "Telegram · @joinyouthuz"
    },
    "desc": {
-    "ru": "Открыта регистрация на ada4her Case Championship 2027 — бесплатный международный чемпионат кейсов для девушек от 10 до 20 лет. Участницы смогут объединиться в команды от 1 до 4 человек или участвовать индивидуально. Чемпионат включает два направления: STEM…",
-    "en": "Открыта регистрация на ada4her Case Championship 2027 — бесплатный международный чемпионат кейсов для девушек от 10 до 20 лет. Участницы смогут объединиться в команды от 1 до 4 человек или участвовать индивидуально. Чемпионат включает два направления: STEM…"
+    "ru": "The Program is designed to bring highly qualified and motivated students with diverse backgrounds into the Organisation. Its main goal is to give successful candidates the opportunity to improve their analytical and technical skills in an international…",
+    "en": "The Program is designed to bring highly qualified and motivated students with diverse backgrounds into the Organisation. Its main goal is to give successful candidates the opportunity to improve their analytical and technical skills in an international…"
+   },
+   "date": "2026-12-31",
+   "ages": {
+    "ru": "Школьники и студенты",
+    "en": "Students"
+   },
+   "cost": "unknown",
+   "fields": [
+    "econ",
+    "eco",
+    "art"
+   ],
+   "url": "https://jobs.smartrecruiters.com/OECD/744000159414159-internship-programme",
+   "gives": {
+    "ru": "Программа или грант, который выделит заявку",
+    "en": "A program or grant that makes the application stand out"
+   }
+  },
+  {
+   "id": "tg-t-me-jasa-project-1836",
+   "via": "tg",
+   "source": "jasa_project",
+   "postUrl": "https://t.me/jasa_project/1836",
+   "published": "2026-12-22T16:03:57+00:00",
+   "image": "https://cdn4.telesco.pe/file/MAdRjhH287gEeiGzZzucwHJRY0t5wdUeP-B0sT1P0b82MTG9itXwb4TuDLRxH6IrXm_xxYAITIQIyG5498PiEiwyoPmVXGw0734Pk80fUY4O-yjlZOQsySqRDv-eAg56BJb3Z-R7INKuYx5VhwCEQyZCjSqf1ONayEfherjrxWfr0qMH_YNXaq1JORAEf4yrlW-hQMYSp72kBSRrJPy4jfX98pIHKXt91lu9PTIg9KV82fkIpdKe9OtTNXbTN-z1L5KiVhmZgcZ-mqPpk2RkWbUT2yX9PtvThENFVMX_ZyLyi9C8R1f66OkxDJxaf38i_JSbS0CFWTmsjFtekJDAgg.jpg",
+   "city": "online",
+   "kind": "program",
+   "title": "Хочешь на YYGS, LaunchX, Summer Science Program или другую международную программу этим летом?",
+   "org": {
+    "ru": "Telegram · @jasa_project",
+    "en": "Telegram · @jasa_project"
+   },
+   "desc": {
+    "ru": "За 3 недели пройдём весь путь вместе: от поиска fully funded программ до готовой заявки, которую выберут. Открываем набор на Jasa International Programs Bootcamp — зимний поток Старт 5 января · 7 живых вебинаров онлайн Где искать программы, financial aid и…",
+    "en": "За 3 недели пройдём весь путь вместе: от поиска fully funded программ до готовой заявки, которую выберут. Открываем набор на Jasa International Programs Bootcamp — зимний поток Старт 5 января · 7 живых вебинаров онлайн Где искать программы, financial aid и…"
    },
    "date": "2027-01-05",
+   "deadline": "2026-12-31",
    "ages": {
     "ru": "Школьники и студенты",
     "en": "Students"
    },
    "cost": "free",
    "fields": [
-    "eng",
     "econ",
-    "law"
+    "law",
+    "art"
    ],
-   "url": "https://ada4her.vercel.app/#register",
+   "url": "https://t.me/jasa_project/1836",
    "gives": {
-    "ru": "Призовое место в Honors",
-    "en": "A placing for Honors"
+    "ru": "Программа или грант, который выделит заявку",
+    "en": "A program or grant that makes the application stand out"
    }
   },
   {
@@ -421,7 +248,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4047",
    "published": "2026-12-15T08:30:57+00:00",
-   "image": "https://cdn4.telesco.pe/file/Tu0YiknIOdjPVeC-E8_lypn0asJ_FjtHyLYiQAyrbze_oPibJV90tVL8C7F37H2G-901AwMZs15Pa5ttdAtjjItBmwcHdVTxQ5KviBeIQtn8I6NyFomFTtw92gHFxZXCE5ejGJ_vuWFBuufJgW6clQUTVycSqzdwVTYx1xxTRr8LuZoLZ0OOQ2PfdfgHVMdR2YRfw-qrUFAPHe2UR41i5Qmb63X7y878EX3GI_u-7JGwZffjbCNMXW1JSYIOH21D7S_o94sc1iKuEAFL9iSTjOsNuSSUOxqyrBbkfjn4pfrk1NmESPp83aIZtD54DnCGsjGssSHfdpszowSRmEKddQ.jpg",
+   "image": "https://cdn4.telesco.pe/file/makKsdJpySFnH_22_QayGORwPMu1Jsd1oM2ST9F_wBV9OTZXg0M-Uiuhz-VDbdj40y0eL-t3pF-CrJ1SmnEtUYlDLjbQ8C6cFIzt6_pJAs9YPSCG7FJ8XLMpKLjRckp_5jsbcUPqEoGiKWuPKDc8BF7aWuuhXKe-BNcVVu6JvHhnGICMhfaEHYW2CfD8qHvgPsJmGgId26p3NOOPV7jz8ReVBERMA3LOuSYT_sguTgxM9pDP5cQXzuiGwNNVvo7uAxD9yumyVfEYv2ddMu8AiHeLEqz1BNcLvKwJC6nr7GiBSrPieQDbjJYoHCwX9_J_Q_ZHhXzYolMhow2QqvsMyA.jpg",
    "city": "tashkent",
    "kind": "program",
    "title": "Центробанк Узбекистана и Plug and Play запускают инкубатор для финтех-стартапов",
@@ -456,7 +283,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4054",
    "published": "2026-12-17T07:30:55+00:00",
-   "image": "https://cdn4.telesco.pe/file/ae76GJtdeAmAYjlf-EY_G3WvmZ6j0H6miemIfzc62IQC8gS41nc4X_QNBm3UmcA-NMOLdfsOlZj0r8FmcSVwvQmf2CyNLziYOHNZBSL1iHbiDLGEPsCgnztnb2ZHS09qjXhpaIbUQKHl14ZNlWs64liGg4UU-iwkZ27sLXOCFI_I8n9rq7krCtM0KymbzyrYKCa6zLYbt_niQ58lgky-DGnUWUW8NEmJpBN7Yyg1DVFQdC0Q8fkxRo05YGdkQuDDcD4SeKI-RqupUQa4xwnlQ3scLlI95wwgPdfoSNt1sXN0IyUEaex-SadhmFFZ_Dj3Iygg_kKxOAegirjxc4wBTA.jpg",
+   "image": "https://cdn4.telesco.pe/file/hAgFUDQz64enwoE6jl--z-xkz-Kh8y0HxdDbcdXQIx1tuMDRIznTHBWWdA6TLRn4-UtbxkjQjOUiOBJj1p7uMW0EpEJEC3ZKdqp2BMWr6BDWGd3agg1YYyscvuogXaxh6gMP3-vFd_Q0JOFRcAD9TrvKE-89534-sW4r6etAmLdG-0z352jAVg-69_mlY0-VAe8RtvieNRmacvqc3UXhDPyOFb915jNinr2PSuoxTSdXDXMcHl1xuIGKR9gRZP7dAas_goAFqxgsL9fkFiA-4V08u70HTFekMXkdMJfng0HaPMFfgdFlyqQdi3orBT6y1d1KF85XM0ryaHbQ23Twdw.jpg",
    "city": "tashkent",
    "kind": "program",
    "title": "100 студентов из Узбекистана получат возможность пройти обучение в Сингапуре при поддержке Центрального банка",
@@ -486,12 +313,82 @@
    }
   },
   {
+   "id": "tg-t-me-startupchoyxona-4075",
+   "via": "tg",
+   "source": "startupchoyxona",
+   "postUrl": "https://t.me/startupchoyxona/4075",
+   "published": "2026-12-23T08:50:14+00:00",
+   "city": "world",
+   "kind": "competition",
+   "title": "Центральный банк Узбекистана объявил студенческий конкурс CBU Macro Challenge 2027 с призовым фондом 300…",
+   "org": {
+    "ru": "Telegram · @startupchoyxona",
+    "en": "Telegram · @startupchoyxona"
+   },
+   "desc": {
+    "ru": "Центральный банк Республики Узбекистан открыл приём заявок на второй сезон конкурса CBU Macro Challenge, направленного на развитие навыков студентов в области макроэкономического анализа, прогнозирования и денежно-кредитной политики. Участникам предстоит…",
+    "en": "Центральный банк Республики Узбекистан открыл приём заявок на второй сезон конкурса CBU Macro Challenge, направленного на развитие навыков студентов в области макроэкономического анализа, прогнозирования и денежно-кредитной политики. Участникам предстоит…"
+   },
+   "date": "2027-01-23",
+   "deadline": "2027-01-15",
+   "ages": {
+    "ru": "Школьники",
+    "en": "School students"
+   },
+   "cost": "free",
+   "fields": [
+    "econ",
+    "law"
+   ],
+   "url": "https://cbu.uz/en/research/hub/news/5186950/",
+   "gives": {
+    "ru": "Призовое место в Honors",
+    "en": "A placing for Honors"
+   }
+  },
+  {
+   "id": "tg-t-me-startupchoyxona-4071",
+   "via": "tg",
+   "source": "startupchoyxona",
+   "postUrl": "https://t.me/startupchoyxona/4071",
+   "published": "2026-12-22T08:48:51+00:00",
+   "image": "https://cdn4.telesco.pe/file/rp4HAM_L5O5qyEMPf1opmDPMzKzuJedMrpIErGy-g8r5IbuXL5lrbCgOG7gjQfNpNRUwPtBoSY5jcoFTKjsF7dE0AV5o7tjkgVE10Qx3uqG18BTScnZUqy3xwJoHregJ3DjC4QgxDbC0D1Xv-Ft5QApuzBGE3D1XppCLfWeuDIuqFQ6_3H3S5cCYZCGe4CAWa1sKxOLic05Ruo-k0ago7iXrpfb5RD2RJPtiNov1BLGgNzizIQUa8-Bq0aTYjPU7zn8t1F4BIbb19gTXWmq7hdyPOq_kMRBR1z8D2tR-BrZ8KonQ8oYPtb-RS6mVwukdy09UnK1VfOyac3_EQk_atg.jpg",
+   "city": "world",
+   "kind": "competition",
+   "title": "В Казахстане открыт приём заявок на конкурс женских стартапов с призовым фондом 10 млн тенге",
+   "org": {
+    "ru": "Telegram · @startupchoyxona",
+    "en": "Telegram · @startupchoyxona"
+   },
+   "desc": {
+    "ru": "Ассоциация деловых женщин Казахстана проводит республиканский конкурс STARTUP WOMEN 2026–2027, направленный на поддержку молодых предпринимательниц, развитие стартапов и инновационных бизнес-проектов. Направления конкурса: - Digital & AI — искусственный…",
+    "en": "Ассоциация деловых женщин Казахстана проводит республиканский конкурс STARTUP WOMEN 2026–2027, направленный на поддержку молодых предпринимательниц, развитие стартапов и инновационных бизнес-проектов. Направления конкурса: - Digital & AI — искусственный…"
+   },
+   "date": "2027-04-14",
+   "deadline": "2027-01-16",
+   "ages": {
+    "ru": "Школьники и студенты",
+    "en": "Students"
+   },
+   "cost": "unknown",
+   "fields": [
+    "cs",
+    "bio",
+    "econ"
+   ],
+   "url": "https://startupwomen.kz/",
+   "gives": {
+    "ru": "Призовое место в Honors",
+    "en": "A placing for Honors"
+   }
+  },
+  {
    "id": "tg-t-me-muncentralasia-385",
    "via": "tg",
    "source": "muncentralasia",
    "postUrl": "https://t.me/muncentralasia/385",
    "published": "2026-12-04T16:49:16+00:00",
-   "image": "https://cdn4.telesco.pe/file/BUk9FK8goL6fj31u1up0fO2e8m5oOe-ivZjulMhRY60z2isuAyEYzG4m0SJO-Fcpy9z-N4T2eDhmyb9WZ-9Il-wLHIf8VW6wILsY1olyLggCdtA73o28POXYk8V3-3rWMMfXiRVF3JzLaiktOBZk5ij_rnvKpkGfYlw5h4gVB6BB5NtsWVAjOzS7VVgwGiZR134yPLY8RDRnmqF9v8fBEaqFjDUqoD8eriu8NSbwThHtObjPqMr2UyUAbQWZ3uPP6WIr8MbUiFGP3WLuENlJDUvudxLc_tNpLciVi_t1IxE2FSA8Tc7WiqkxBTTe7uSuEtwt5C7bIt_6KSr-3vdtAA.jpg",
+   "image": "https://cdn4.telesco.pe/file/ChtOQVODXUo3GFwFiVML79SGvClp2fOYfoqoO_I_FigfUcTah4N6ZYpd21NoVzjGXooDV2Q2ElXuRiFMhf7v9ndPmSJCr0h0ShCjTokQd9NmEh6gFfyR4IQMq8PhVL8-ejDY5u-BsjlVhhcEtl-sglOxt4qGk41u3_EaCkLdEz9yRfJ_fxXjNbx6PUDvJlAGflz-M2swfDAfMthkXXgPRzE6YY3kokDJ573xHJOHlBrsrqCO9_DQ3a--6J1RH8v1VmUVR1dzoxgEGu2_v67VShA95i6sCX-mWt_-4bDrmXKrlwmJMkDcQLgxq1WlOCPjmHGY3ipKP1pUW5FEcDnxww.jpg",
    "city": "tashkent",
    "kind": "mun",
    "title": "SEHRIYO MUN ’27 — REGISTRATION IS OPEN!",
@@ -516,6 +413,42 @@
    "gives": {
     "ru": "Дебаты, публичные выступления, награды делегатов",
     "en": "Debate, public speaking, delegate awards"
+   }
+  },
+  {
+   "id": "tg-t-me-startupchoyxona-4064",
+   "via": "tg",
+   "source": "startupchoyxona",
+   "postUrl": "https://t.me/startupchoyxona/4064",
+   "published": "2026-12-20T06:18:24+00:00",
+   "image": "https://cdn4.telesco.pe/file/h-B2p5nUWPJJa4SbPjDN1zNZ4OniTtmfBYaFJs24knT8awkoTZdFRJ2dZbw26lJldTX8sjtLaPoz91ZwaGg1l-VXLzeYkfoIdb1ZoTw1aW6W1bOCAbvjBhcSshuoHNNXW9RJr9_O5XXLTuN4khkR7hVHtQerenVzNd5yTo_7VpGdzCovY-R-y5uJzz2JmZgBFmUMObU86tolOqIkpG69YMSiVqh0HPKmH6SUXf28BvxdOgxzMVLdAYz9FufytPLgHsKewluYOC9hsZZ2kxYC3tgWeCdq3sqd4FVTM1FDsNBXq7gVsp7bhYQk-M3EO-062HI0Zl98GASyIGmaA7hTNg.jpg",
+   "city": "world",
+   "kind": "hackathon",
+   "title": "хакатон «Общественная безопасность 2026» с призовым фондом 45 млн сумов",
+   "org": {
+    "ru": "Telegram · @startupchoyxona",
+    "en": "Telegram · @startupchoyxona"
+   },
+   "desc": {
+    "ru": "Университет общественной безопасности Республики Узбекистан приглашает принять участие в хакатоне по разработке технологических решений в сфере общественной безопасности. Направления хакатона: - Искусственный интеллект (AI) - Предиктивная аналитика -…",
+    "en": "Университет общественной безопасности Республики Узбекистан приглашает принять участие в хакатоне по разработке технологических решений в сфере общественной безопасности. Направления хакатона: - Искусственный интеллект (AI) - Предиктивная аналитика -…"
+   },
+   "date": "2027-01-28",
+   "deadline": "2027-01-17",
+   "ages": {
+    "ru": "Школьники и студенты",
+    "en": "Students"
+   },
+   "cost": "free",
+   "fields": [
+    "cs",
+    "bio",
+    "econ"
+   ],
+   "url": "https://xakaton.universa.uz/ru",
+   "gives": {
+    "ru": "Проект в портфолио, команда, иногда приз",
+    "en": "A portfolio project, a team, maybe a prize"
    }
   },
   {
@@ -552,12 +485,111 @@
    }
   },
   {
+   "id": "tg-t-me-thinkstepp-559",
+   "via": "tg",
+   "source": "thinkstepp",
+   "postUrl": "https://t.me/thinkstepp/559",
+   "published": "2026-12-21T14:55:48+00:00",
+   "image": "https://cdn4.telesco.pe/file/ZMvjMmoXkSCSJaazV432IpWlrQEOVam-5_YOM_WlHpF04bEIB8_jqwmXxFFAuyQE6Ye27Z6_x-NPUSDJvsp8QHjGM2ERkKfIr2vQGR6D87QK4_ZmE9ythT8XGY2tFJgkNDRnSRihXXGAdq7E5xhYOCp06lLVnYUw1Mi2iZLPO3CQ7luKvxJ3cB6xigJ6PFLFbpeBQjHie7KeMajiHgjmfWJ6MsK1DtH6EdTG1UWuidTriWR_JmS9tUrJ2gSPJkfvEld2tSGVk50dUi1As7kUiEtCCYAIVllNqx0tLBmYaEgBe5uDzaeHLr5BIUk1umhtuFgk4j_A6GoJzkhZIFvSLg.jpg",
+   "city": "world",
+   "kind": "program",
+   "title": "Leaders of Tomorrow needs someone like YOU",
+   "org": {
+    "ru": "Telegram · @thinkstepp",
+    "en": "Telegram · @thinkstepp"
+   },
+   "desc": {
+    "ru": "LOT 2027 staff applications are officially OPEN! We are looking for motivated, creative, and dependable people to help deliver an exchange experience that brings young people together from around the world. Whether your strengths lie in teaching, design,…",
+    "en": "LOT 2027 staff applications are officially OPEN! We are looking for motivated, creative, and dependable people to help deliver an exchange experience that brings young people together from around the world. Whether your strengths lie in teaching, design,…"
+   },
+   "date": "2027-01-31",
+   "ages": {
+    "ru": "Школьники и студенты",
+    "en": "Students"
+   },
+   "cost": "unknown",
+   "fields": [
+    "art"
+   ],
+   "url": "https://bridges.lotep.org/admissions/staff/positions/",
+   "gives": {
+    "ru": "Программа или грант, который выделит заявку",
+    "en": "A program or grant that makes the application stand out"
+   }
+  },
+  {
+   "id": "tg-t-me-muncentralasia-392",
+   "via": "tg",
+   "source": "muncentralasia",
+   "postUrl": "https://t.me/muncentralasia/392",
+   "published": "2026-12-22T11:34:08+00:00",
+   "image": "https://cdn4.telesco.pe/file/vNEwTghSi6O6046ei_u-c2dR1fSVjEiMzqs2LE4dBRXvTQnO-G670b2ZR5Gu1QYd1vMVY0Np_ezs9uSmiFAHURZy2cvhW7hTZBM8leklMa_scIMQwBriS6YyvyU_N6p1CV9OBvL1y6xKxyP6tQ9F-HBpjjxOgTQX7uX2gKwQDlNf7r0uP5oKuDHpKfV7ibG1G5Hc3UClFCUNqrm9T6biQF8_EyyHi7sC8amnH629lZlw-gNPB0v3TI-x56wYgwi9rVCiud63QdqKlAsvIr-1i0lN-C_p-3OrBN01pNQQPdKD8ny-kDLT1aH2rfl0iQTd_XGpNit1eSeIY8WhZRK8gQ.jpg",
+   "city": "tashkent",
+   "kind": "mun",
+   "title": "TS MUN REGISTRATION IS NOW OPEN!",
+   "org": {
+    "ru": "Telegram · @muncentralasia",
+    "en": "Telegram · @muncentralasia"
+   },
+   "desc": {
+    "ru": "The wait is over! We are excited to officially open delegate registration for TS MUN! Get ready for a day filled with diplomacy, intense debates, new connections, and unforgettable memories. Date: February 7 Venue: Thompson International School, Yunusobod…",
+    "en": "The wait is over! We are excited to officially open delegate registration for TS MUN! Get ready for a day filled with diplomacy, intense debates, new connections, and unforgettable memories. Date: February 7 Venue: Thompson International School, Yunusobod…"
+   },
+   "date": "2027-02-07",
+   "ages": {
+    "ru": "Школьники и студенты",
+    "en": "Students"
+   },
+   "cost": "free",
+   "fields": [
+    "law"
+   ],
+   "url": "https://ts-mun-production.up.railway.app/",
+   "gives": {
+    "ru": "Дебаты, публичные выступления, награды делегатов",
+    "en": "Debate, public speaking, delegate awards"
+   }
+  },
+  {
+   "id": "tg-t-me-muncentralasia-394",
+   "via": "tg",
+   "source": "muncentralasia",
+   "postUrl": "https://t.me/muncentralasia/394",
+   "published": "2026-12-23T17:35:18+00:00",
+   "image": "https://cdn4.telesco.pe/file/IIXKWesdiTj_jc2DIUyU7bgqU4PS_r5o4Exf8Yzxj6mjqlSBwdTT2z0lYIuLcFZldssXoQmvkqbIwjNmvyUi1HbPeB6_tqV9dvZei-jBrWvrC9PoU4tvBuXzd6lhjZ4G6fArcUxaBRhYTW1HrGYEL7njvYynBLbmdMQMl1v9zCW3-DoWRg6BCjvf8Nq675e5aG4n1xjV6-N5ToLLr3sd7RkcB3_Riqo0QktlNnxIg3oICa9NWHCKfpYfrJOMHYuTGpMSuy4WUSoITwLgtQtiv6ZN4z3uLSB-VYbcpQYIVuoWk8mzK6Colk-FCecrXZFCb2l628Gzs6itRbrap6LwxQ.jpg",
+   "city": "world",
+   "kind": "mun",
+   "title": "MUS X AYA MUN | REFERRAL PROGRAM",
+   "org": {
+    "ru": "Telegram · @muncentralasia",
+    "en": "Telegram · @muncentralasia"
+   },
+   "desc": {
+    "ru": "Invite more. Win more Think you can bring the most delegates to MUS X AYA MUN? Here's your chance to turn your networking skills into cash prizes! 1st Place: 1,000,000 UZS 2nd Place: 750,000 UZS 3rd Place: 500,000 UZS How to participate? 1. Invite at least…",
+    "en": "Invite more. Win more Think you can bring the most delegates to MUS X AYA MUN? Here's your chance to turn your networking skills into cash prizes! 1st Place: 1,000,000 UZS 2nd Place: 750,000 UZS 3rd Place: 500,000 UZS How to participate? 1. Invite at least…"
+   },
+   "date": "2027-02-13",
+   "ages": {
+    "ru": "Школьники и студенты",
+    "en": "Students"
+   },
+   "cost": "free",
+   "fields": [
+    "law"
+   ],
+   "url": "https://docs.google.com/forms/d/e/1FAIpQLSdJl_n4_zboJiG5sJvS9wjttK6Jw3Qb4CUyFqIxJWw4s9i_QA/viewform?usp=header",
+   "gives": {
+    "ru": "Дебаты, публичные выступления, награды делегатов",
+    "en": "Debate, public speaking, delegate awards"
+   }
+  },
+  {
    "id": "tg-t-me-thinkstepp-550",
    "via": "tg",
    "source": "thinkstepp",
    "postUrl": "https://t.me/thinkstepp/550",
    "published": "2026-11-21T14:00:18+00:00",
-   "image": "https://cdn4.telesco.pe/file/ZyIUEhe71afbpm8RnNuB9c0TJ8ymgtZx5tA698jOuoDnASmptIvWTA8wKZ6q8fH_Aa9ENl9VVhIzBHaRc-G2LXsWYtBpO0f-Q0JgLgGhKwPn-GlUabQR-9OiUBnSunoiKTznapMCVjwPkNZGO42sYlkZOhe39nTHf2au0w6gCtyK5TOqxXcr6bbUzzbTc8GLEKnWj5fjQv8pPxP6JNk3te3ZL2fjKfV4CX2PDCM4SULV6E96FAgiQPKIS90Mu4RD5erS1QR_46R1w4t8HufZ4-2o_RLN-CgN8uzOa7_c3R0pzByAosT1eiZ53YxiW1tGrpzErkP4_fu7Xf1De8Xu4g.jpg",
+   "image": "https://cdn4.telesco.pe/file/i0CCWqWXAF9KBUlg95H8YN7IEtBe0VUxY9I7hFF0tlaFs95N16swTywewIwHa-Rh8_R8aPHHTSuLNGvpwvbl1NOXVZHkkelOS2utdeKKtd35QerkS7G8e437H3G4MHT2NiF0n3XipoXeMcyuzFQR5uQl7tobamjlKJD-gXysP-ye1dqF0FhLbvKpAOg-UNGlMwM0WSVXhcKxRAntzxdHzJPOODyg74ezcNDlWCWnKKqAKJrduHMx2vfM8kO1NPQKq9rHCwwh0_fFNNMGWJWbVURg2wcZCxhicmdDl81otscQMyd3Dv961WtuT8JO2T5JNp43512nyEO5p7FC2jOZFg.jpg",
    "city": "world",
    "kind": "talk",
    "title": "Youth Policy Board 2027–2028: открыт набор в молодежный совет World Food Forum",
@@ -590,22 +622,22 @@
    "name": "@startupchoyxona",
    "url": "https://t.me/s/startupchoyxona",
    "ok": true,
-   "posts": 23,
-   "found": 11
+   "posts": 22,
+   "found": 9
   },
   {
    "name": "@muncentralasia",
    "url": "https://t.me/s/muncentralasia",
    "ok": true,
-   "posts": 27,
-   "found": 1
+   "posts": 26,
+   "found": 3
   },
   {
    "name": "@joinyouthuz",
    "url": "https://t.me/s/joinyouthuz",
    "ok": true,
-   "posts": 35,
-   "found": 0
+   "posts": 36,
+   "found": 1
   },
   {
    "name": "@thinkstepp",
@@ -618,7 +650,7 @@
    "name": "@jasa_project",
    "url": "https://t.me/s/jasa_project",
    "ok": true,
-   "posts": 37,
+   "posts": 30,
    "found": 1
   },
   {
