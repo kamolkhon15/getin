@@ -196,7 +196,7 @@ The level of originality expected (do not repeat these, go further using the stu
 ${sparks.map((c) => `- ${c.title[1]}: ${c.hook[1]}`).join("\n")}
 ${avoid.length ? `\nAlready shown to this student, do not repeat:\n${avoid.slice(-12).map((t) => `- ${t}`).join("\n")}\n` : ""}${feedback ? `\n${FEEDBACK[feedback]}\n` : ""}
 Write 6 concepts in English, each about a different object or question. Start from the oddest detail in their words: something that looks inexplicable is worth more than a topic. But at most two concepts may rest on the same detail. ${places.length > 1 ? `Give each of these places at least ${places.length > 2 ? "one concept" : "two concepts"}: ${places.join(", ")}. ` : ""}One concept should join two of their places in an unexpected way. Put the most original first.
-Reply with ONLY a JSON array of 6 objects: {"title": "max 8 words, names the concrete object", "question": "the one question, max 22 words", "uses": "the student's detail it depends on, max 12 words", "place": "${places.join("\" | \"") || "other"}", "how": "what they record, build or compare, max 25 words"}`;
+Reply with ONLY a JSON array of 6 objects, each object on one single line: {"title": "max 8 words, names the concrete object", "question": "the one question, max 22 words", "uses": "the student's detail it depends on, max 6 words", "place": "${places.join("\" | \"") || "other"}", "how": "what they record, build or compare, max 25 words"}`;
 
 export interface Concept { title: string; question: string; uses: string; how: string; /** Id of the thing close by that it grows from. */ place?: string }
 
