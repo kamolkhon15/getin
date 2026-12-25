@@ -20,8 +20,8 @@ export interface Provider {
 /** Free OpenRouter models that call tools and whose hosts do not train on requests (checked December 2026). */
 const OPENROUTER_DEFAULTS = ["z-ai/glm-5.3:free", "recursive/flint-v1.1:free"];
 
-/** Cloudflare models included in the free plan that call tools and write Russian, English and Uzbek (checked December 2026). */
-const CLOUDFLARE_DEFAULTS = ["@cf/zai-org/glm-4.7-flash", "@cf/google/gemma-4-26b-a4b-it", "@cf/openai/gpt-oss-120b"];
+/** Cloudflare models included in the free plan (checked December 2026). In live tests Gemma was the most accurate, used the tools and wrote the best Uzbek; GLM is faster but mixes up facts. */
+const CLOUDFLARE_DEFAULTS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/zai-org/glm-4.7-flash", "@cf/openai/gpt-oss-120b"];
 
 const env = (k: string) => process.env[k]?.trim() || "";
 
@@ -33,7 +33,7 @@ export function providers(): Provider[] {
     all.push({ id: "groq", kind: "openai", label: "Groq", baseURL: "https://api.groq.com/openai/v1", apiKey: env("GROQ_API_KEY"), model: env("GROQ_MODEL") || "openai/gpt-oss-120b", compact: true });
   if (env("CEREBRAS_API_KEY"))
     all.push({ id: "cerebras", kind: "openai", label: "Cerebras", baseURL: "https://api.cerebras.ai/v1", apiKey: env("CEREBRAS_API_KEY"), model: env("CEREBRAS_MODEL") || "gpt-oss-120b", compact: true });
-  // 10,000 free "neurons" a day: some 130 answers on GLM Flash, 40 on gpt-oss. It does not store or train on requests, and it answers in seconds, so it goes before OpenRouter.
+  // 10,000 free "neurons" a day: some 130 answers on Gemma 4 or 190 on GLM Flash (measured: about 7,000 tokens in, 350 out). It does not store or train on requests, and it answers in seconds, so it goes before OpenRouter.
   if (env("CLOUDFLARE_ACCOUNT_ID") && env("CLOUDFLARE_API_TOKEN"))
     all.push({ id: "cloudflare", kind: "openai", label: "Cloudflare AI", baseURL: `https://api.cloudflare.com/client/v4/accounts/${env("CLOUDFLARE_ACCOUNT_ID")}/ai/v1`, apiKey: env("CLOUDFLARE_API_TOKEN"), model: env("CLOUDFLARE_MODEL") || CLOUDFLARE_DEFAULTS[0], compact: true });
   if (env("OPENROUTER_API_KEY"))
@@ -94,7 +94,9 @@ async function openrouterModels(): Promise<string[]> {
 const busy = () => (shared.__getinBusy ??= new Map<string, number>());
 
 /** Drops reasoning some open models print inline. */
-const stripThink = (s: string) => s.replace(/<think>[\s\S]*?<\/think>\s*/g, "").replace(/^<think>[\s\S]*$/, "");
+export const stripThink = (s: string) => s.replace(/<think>[\s\S]*?<\/think>\s*/g, "").replace(/^<think>[\s\S]*$/, "")
+  // Gemma leaves an empty "thought <channel|>" block before its text.
+  .replace(/^\s*(?:<\|channel>\s*)?thought\s*(?:\n[\s\S]*?<channel\|>\s*|<channel\|>\s*|\n[\s\S]*$|$)/, "").replace(/^\s*<\|?c?h?a?n?n?e?l?\|?>?$/, "");
 
 /** Where a text starts to repeat itself (a line of 60+ characters seen before), or -1. */
 export function loopStart(s: string) {
