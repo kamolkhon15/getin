@@ -8,11 +8,13 @@ import type { University } from "@/lib/types";
 import { nick } from "@/components/ui";
 import { UniPhoto } from "@/components/UniPhoto";
 import { Page } from "@/components/kit";
+import { compareQ } from "@/lib/mentorBus";
+import { AskMentor } from "@/components/AskMentor";
 import { Head, useL } from "./parts";
 
 /** Phones: two universities face to face. With three chosen, tap the third to swap it in. */
 export function PhoneCompare({ unis, rows }: { unis: University[]; rows: [string, (u: University) => string][] }) {
-  const { t, toggleCompare } = useApp();
+  const { t, locale, toggleCompare } = useApp();
   const L = useL();
   const [hidden, setHidden] = useState<string | null>(null);
   const C = t.catalog;
@@ -53,6 +55,7 @@ export function PhoneCompare({ unis, rows }: { unis: University[]; rows: [string
           </div>
         ))}
       </dl>
+      {pair.length > 1 && <AskMentor className="mt-4 w-full justify-center" q={compareQ(pair, locale)} label={L("Что из этого лучше мне?", "Which is better for me?", "Qaysi biri menga yaxshiroq?")} />}
     </Page>
   );
 }

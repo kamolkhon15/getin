@@ -174,7 +174,7 @@ Competition is at its highest there (3–5%), so these are dreams, not a strateg
 "el-yurt-umidi": { title: "El-Yurt Umidi: Uzbekistan's state scholarship for study abroad", text: `• The El-Yurt Umidi Foundation funds study abroad, including bachelor's degrees (Presidential decree PF-77 of 5 May 2025).
 • In the second 2026 competition (applications 1–15 November 2026 on the foundation's platform): bachelor's applicants up to 30; IELTS Academic 6.0+ or equivalent (not needed with an unconditional offer); proof of admission (conditional is fine); motivation essay; references; school certificate.
 • Stages: document check; priority selection for those with full grants at top-100 and top-300 universities and for graduates of presidential, creative and specialised schools with partial grants in the QS top 20; then a test and an interview (pass mark 61 of 100).
-• Scholars commit to working in Uzbekistan afterwards: read the current terms.
+• A bachelor's scholar must then work in Uzbekistan for 5 years; breaking the contract means paying back double the costs. Any further study has to be agreed with the foundation in writing.
 • There are several competitions a year; follow el-yurt.uz.
 • Strategy: it closes the gap when a university gives a partial grant. That makes Europe, the UK and Asia realistic without full aid from the university.` },
 "europe-cheap": { title: "Affordable Europe: Germany, Italy, Hungary, Czechia", text: `• Germany: most public universities charge no tuition (exceptions: TUM charges non-EU students since 2024/25; Baden-Württemberg charges €1,500 a semester). You need living money (a blocked account for the visa).
@@ -218,8 +218,8 @@ How to save: free prep (Khan Academy, Bluebook), fee waivers, free EducationUSA 
 • Routes that work: A-levels (at an international school or through exam centres), IB, AP (usually 3–5 exams at grade 5, often with SAT/ACT), or a Foundation Year.
 • Oxford, Cambridge, LSE and Imperial don't accept a Foundation Year for most courses; it suits the next tier.
 • See “International qualifications” on each university's site: it says what applies to Uzbekistan or “other countries”.` },
-"germany-entry": { title: "Germany: how to get in with an Uzbek certificate", text: `• It usually gives access only to a Studienkolleg (a preparatory year in Germany ending with the Feststellungsprüfung), not straight to a bachelor's.
-• Other routes: 1–2 successful years at a university at home in the same field, or an IB/AP set the university accepts.
+"germany-entry": { title: "Germany: how to get in with an Uzbek certificate", text: `• It doesn't lead straight to a bachelor's. An academic lyceum certificate opens the Studienkolleg (a preparatory year ending with the Feststellungsprüfung), and one year at a recognised state university then gives direct access. With an ordinary school certificate: Studienkolleg after one year of university, direct access after two.
+• Another route: an IB/AP set the university accepts.
 • Check the university's site and uni-assist; the anabin database shows how your document is rated.
 • Language: most bachelor's degrees are in German (B2–C1, TestDaF or DSH). Fewer are in English.
 • Most public universities are tuition-free; TUM charges non-EU students since 2024/25.` },
@@ -327,7 +327,7 @@ How to save: free prep (Khan Academy, Bluebook), fee waivers, free EducationUSA 
 • LSE: social sciences and economics, almost no interviews, decisions on grades and statement; very competitive for economics and management.
 • All are expensive for internationals; look for partial university scholarships and El-Yurt Umidi.` },
 "uni-nus-ntu": { title: "NUS and NTU (Singapore)", text: `• Among Asia's strongest, taught in English, strong in engineering, CS and business.
-• Applications usually October–February; internationals need SAT/ACT plus AP or national exams; some courses add an interview or test.
+• NUS, for “other” certificates: at least 12 years of school (Uzbekistan has 11, so write to admissions first), AP Calculus BC (except for Law), and either 5 APs or the SAT + 3 APs. The window for 2027 entry: 16 December 2026 – 17 February 2027. Some courses add an interview or test.
 • The MOE Tuition Grant cuts fees a lot in return for 3 years of work at a Singapore company after graduation. Strong candidates can also get university scholarships.` },
 "uni-kaist": { title: "KAIST and Korean universities", text: `• KAIST: taught in English, internationals often get full tuition plus a stipend; strong in STEM.
 • You apply online, with several rounds a year (autumn and spring); you need recommendations, essays and proof of English; SAT/AP help.

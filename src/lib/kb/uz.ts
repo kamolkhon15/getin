@@ -174,7 +174,7 @@ Raqobat u yerda eng yuqori (3–5%), shuning uchun bu universitetlar strategiya 
 "el-yurt-umidi": { title: "El-Yurt Umidi: chet elda oʻqish uchun Oʻzbekiston davlat stipendiyasi", text: `• «El-Yurt Umidi» jamgʻarmasi chet elda oʻqishni, jumladan bakalavriatni moliyalashtiradi (Prezidentning 2025-yil 5-maydagi PF-77-son farmoni).
 • 2026-yilgi ikkinchi tanlovda (arizalar 2026-yil 1–15-noyabrda jamgʻarma platformasida qabul qilindi): bakalavriat uchun 30 yoshgacha; IELTS Academic 6.0 dan (yoki ekvivalenti; shartsiz qabulda kerak emas); qabul tasdigʻi (shartli boʻlsa ham); motivatsion esse; tavsiyanomalar; attestat.
 • Bosqichlar: hujjatlarni tekshirish; reytingning top-100 va top-300 universitetlarida toʻliq grant olganlar hamda QS top-20 da qisman grant olgan prezident, ijod va ixtisoslashgan maktablar bitiruvchilari uchun ustuvor saralash; keyin test va suhbat (oʻtish chegarasi 100 dan 61).
-• Stipendiatlar oʻqishdan keyin Oʻzbekistonda ishlash majburiyatini oladi: amaldagi nizomdagi shartlarni oʻqi.
+• Bakalavriat stipendiati keyin Oʻzbekistonda 5 yil ishlashi kerak; shartnoma buzilsa, xarajat ikki barobar qaytariladi. Oʻqishni davom ettirish jamgʻarma bilan yozma kelishiladi.
 • Tanlovlar yiliga bir necha marta oʻtadi, el-yurt.uz ni kuzat.
 • Strategiya: universitet qisman grant bersa, El-Yurt Umidi farqni yopadi. Bu Yevropa, Britaniya va Osiyoni universitetning toʻliq yordamisiz ham real qiladi.` },
 "europe-cheap": { title: "Arzon Yevropa: Germaniya, Italiya, Vengriya, Chexiya", text: `• Germaniya: davlat universitetlarining koʻpida oʻqish toʻlovi yoʻq (istisnolar: TUM 2024/25 dan Yevropa Ittifoqidan tashqari fuqarolardan toʻlov oladi; Baden-Württemberg yeri semestriga 1 500 € oladi). Yashash uchun pul kerak (viza uchun bloklangan hisob).
@@ -218,8 +218,8 @@ Qanday tejash mumkin: bepul tayyorgarlik (Khan Academy, Bluebook), fee waiver, E
 • Ishlaydigan yoʻllar: A-levels (xalqaro maktabda yoki imtihon markazlari orqali mustaqil), IB, AP (odatda 5 bahoga 3–5 ta imtihon, koʻpincha + SAT/ACT) yoki Foundation Year.
 • Foundation Yearni Oxford, Cambridge, LSE va Imperial koʻp dasturlarga qabul qilmaydi; keyingi darajadagi universitetlar uchun yaxshi.
 • Har bir universitet saytida «International qualifications» sahifasini koʻr: u yerda Uzbekistan yoki «other countries» haqida aniq yozilgan.` },
-"germany-entry": { title: "Germaniya: oʻzbek attestati bilan qanday kirish mumkin", text: `• Oʻzbek attestati odatda toʻgʻridan-toʻgʻri bakalavriatga emas, faqat Studienkollegga (Germaniyada Feststellungsprüfung imtihoni bilan tugaydigan tayyorlov yili) huquq beradi.
-• Boshqa yoʻllar: uyda shu mutaxassislikda 1–2 yil muvaffaqiyatli oʻqish yoki aniq universitet qabul qiladigan IB/AP toʻplami.
+"germany-entry": { title: "Germaniya: oʻzbek attestati bilan qanday kirish mumkin", text: `• Oʻzbek attestati toʻgʻridan-toʻgʻri bakalavriatga huquq bermaydi. Akademik litsey attestati Studienkollegga (Feststellungsprüfung bilan tugaydigan tayyorlov yili) yoʻl ochadi, tan olingan davlat universitetida bir yildan keyin esa toʻgʻridan-toʻgʻri kirsa boʻladi. Oddiy maktab attestati bilan: universitetda bir yildan keyin Studienkolleg, ikki yildan keyin toʻgʻridan-toʻgʻri.
+• Yana bir yoʻl: aniq universitet qabul qiladigan IB/AP toʻplami.
 • Talablarni universitet saytida va uni-assist orqali tekshir; anabin bazasi hujjating qanday baholanishini koʻrsatadi.
 • Til: bakalavriatlarning koʻpi nemis tilida (B2–C1, TestDaF yoki DSH). Inglizchasi kamroq.
 • Koʻp davlat universitetlarida oʻqish bepul, TUM 2024/25 dan Yevropa Ittifoqidan tashqari talabalardan toʻlov oladi.` },
@@ -327,7 +327,7 @@ Qanday tejash mumkin: bepul tayyorgarlik (Khan Academy, Bluebook), fee waiver, E
 • LSE: ijtimoiy fanlar va iqtisodiyot, suhbat deyarli yoʻq, qaror baho va bayonot boʻyicha; iqtisodiyot va menejmentga raqobat juda katta.
 • Hammasi xorijliklarga qimmat; universitetlarning qisman stipendiyalari va El-Yurt Umidini qidir.` },
 "uni-nus-ntu": { title: "NUS va NTU (Singapur)", text: `• Osiyoning eng kuchli universitetlaridan, taʼlim ingliz tilida, muhandislik, CS va biznes kuchli.
-• Topshirish odatda oktabrdan fevralgacha; xorijliklarga SAT/ACT + AP yoki milliy imtihonlar; baʼzi dasturlarda suhbat yoki test.
+• NUS «boshqa» attestatlar uchun: kamida 12 yillik maktab (Oʻzbekistonda 11, shuning uchun avval qabul boʻlimiga yoz), AP Calculus BC (Lawdan tashqari) va 5 ta AP yoki SAT + 3 ta AP. 2027-yil qabuli uchun muddat: 2026-yil 16-dekabr – 2027-yil 17-fevral. Baʼzi dasturlarda suhbat yoki test.
 • MOE Tuition Grant: bitirgandan keyin Singapur kompaniyasida 3 yil ishlash evaziga toʻlovni ancha kamaytiradi. Kuchli nomzodlarga universitet stipendiyalari ham bor.` },
 "uni-kaist": { title: "KAIST va Koreya universitetlari", text: `• KAIST: taʼlim ingliz tilida, xorijlik talabalarga koʻpincha oʻqish uchun toʻliq grant va stipendiya; STEM kuchli.
 • Onlayn topshiriladi, yiliga bir necha raund (kuz va bahor); tavsiyanoma, esse va ingliz tili tasdigʻi kerak; SAT/AP kuchaytiradi.

@@ -7,6 +7,7 @@ import { universityById } from "@/data/universities";
 import { sortBySubjects, subjectsOf } from "@/lib/subjects";
 import { buildRoadmap } from "@/lib/engine";
 import { fmtMonth } from "@/components/ui";
+import { Traps } from "@/components/Traps";
 import { FieldCard } from "@/components/FieldCard";
 import { PlanEmpty } from "@/components/PlanEmpty";
 import { CountUp, Reveal } from "@/components/motion";
@@ -172,6 +173,7 @@ export default function Roadmap() {
         })}
       </ol>
       </>}
+      <Traps className="mt-8" />
     </Page>
   );
 }

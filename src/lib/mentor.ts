@@ -69,6 +69,7 @@ export function mentorContext(profile: StudentProfile, unis: University[], extra
     examDates: extra.examDates,
     scoreHistory: extra.scoreLog.slice(-12),
     niche: n?.chosen ? { project: n.chosen.title, hook: n.chosen.hook, outcome: n.chosen.outcome, progressPercent: nicheProgress(n), currentStage: activeMilestone(n)?.title, recentLog: n.log.slice(-5) } : null,
+    ...(!n?.chosen && n?.ideas.length ? { nicheIdeasNotChosenYet: n.ideas.map((x) => ({ title: x.title, hook: x.hook, why: x.why, uniFit: x.uniFit, weeks: x.weeks, outcome: x.outcome })) } : {}),
     essays: (extra.essays ?? []).slice(0, 5).map((e) => ({ kind: e.kind, prompt: e.prompt.slice(0, 200), words: e.text.split(/\s+/).filter(Boolean).length, lastScore: e.review?.score ?? null })),
     savedEvents: extra.savedEvents,
     todayCustomTasks: extra.customTasks.filter((t) => t.date === date).map((t) => t.title),
