@@ -84,7 +84,7 @@ export function pickCores(answers: NicheState["answers"], profile: StudentProfil
   const worlds = asArr(answers.world);
   const topics = asArr(answers.topic);
   const scored = CORES.filter((c) => !o.seen?.includes(coreKey(c))).map((c) => ({ c, s:
-    (fields.includes(c.f) ? 6 : 0) + (worlds.includes(c.w) ? 5 : COMMON.includes(c.w) ? 1 : 0)
+    (fields.includes(c.f) ? 6 : 0) + (worlds.includes(c.w) ? 5 : COMMON.includes(c.w) ? 3 : 0)
     + (c.t.some((t) => topics.includes(`${c.f}.${t}`)) ? 2 : 0)
     - Math.min(o.used?.[coreKey(c)] ?? 0, 5) * 3 + rnd() * 1.5 }));
   const out: Core[] = [];
