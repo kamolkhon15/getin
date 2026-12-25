@@ -161,7 +161,7 @@ const CUSTOM_TOOLS: Anthropic.Beta.BetaTool[] = [
 /** "Add", "remind me", "plan it" in the three languages, how a model says it did so, and the tools that really do it. */
 const ASKS_TO_ADD = /добав|заплан|напомни|запиши|внеси|поставь|\badd\b|remind|schedule|plan my|put .* in|q[oо]['ʻʼ‘’`]?sh|eslat|rejalashtir|kirit/i;
 const SAYS_ADDED = /добавил|добавлен|добавлю|поставил|запланировал|записал|внёс|внес|напомню|\badded\b|\bscheduled\b|i'?ve (?:put|set)|i will remind|i'll (?:add|remind)|q[oо]['ʻʼ‘’`]?sh(?:dim|ildi|ib)|eslat(?:aman|ib)|rejalashtirdim|kiritdim/i;
-const ADDING = ["add_task", "add_plan", "add_target", "set_exam_date", "save_event", "log_project"];
+const ADDING = ["add_task", "add_plan", "add_target", "set_exam_date", "log_project"];
 
 /** Extra tools for free models (Claude has the whole knowledge base and server-side web tools instead). */
 const OA_EXTRA: OaTool[] = [
@@ -287,7 +287,7 @@ export async function runMentor(opts: { userId: string; question: string; contex
   const traps = profile ? trapsFor(profile, [...new Set([...listed, ...named])], today, opts.locale).slice(0, 5).map((t) => `- ${t.title}. ${t.text} (${t.source.url})`).join("\n") : "";
   const general = new Set(profile ? trapsFor(profile, [], today, opts.locale).map((t) => t.id) : []);
   const contextBlock = `<student_context>
-Today: ${today} (${new Date(`${today}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })}). App language: ${opts.locale}. ${LANG_RULE[opts.locale]}
+Today: ${today} (${new Date(`${today}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })}). The days ahead: ${[1, 2, 3, 4, 5, 6, 7].map((n) => new Date(Date.parse(`${today}T12:00:00Z`) + n * 864e5)).map((d) => `${d.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })} ${d.toISOString().slice(0, 10)}`).join(", ")}. App language: ${opts.locale}. ${LANG_RULE[opts.locale]}
 What you remember about this student (id, category, fact):
 ${memText}
 ${traps ? `KNOWN TRAPS for this student (checked in December 2026 at the links, the costly ones first):\n${traps}\n` : ""}App data (profile, plan, progress) as JSON:
