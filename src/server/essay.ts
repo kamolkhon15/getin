@@ -150,6 +150,7 @@ export function parseJson(text: string): Record<string, unknown> | null {
 /** Asks the first provider that answers with usable JSON. Throws an Error whose message is a short code. */
 async function ask<T>(prompt: string, maxTokens: number, userId: string, signal: AbortSignal, read: (o: Record<string, unknown>) => T | null, onPart?: (d: T) => void): Promise<{ data: T; provider: string }> {
   let code = "upstream_error", why = "";
+  const trace: string[] = [];
   for (const p of providers()) {
     let text = "", last = Date.now();
     const usable = () => { const o = parseJson(text); return o && read(o); };
@@ -168,14 +169,15 @@ async function ask<T>(prompt: string, maxTokens: number, userId: string, signal:
         ).finalMessage();
         text = (msg.content as Anthropic.Beta.BetaContentBlock[]).map((b) => (b.type === "text" ? b.text : "")).join("");
       } else {
+        // No hidden thinking: with it the free model stays silent for a minute and gets cut off.
         const messages = [{ role: "system" as const, content: SYSTEM }, { role: "user" as const, content: prompt }];
         try {
-          text = (await openaiChat(p, { messages, maxTokens, json: true, effort: "low", signal, onText: grow })).text;
+          text = (await openaiChat(p, { messages, maxTokens, json: true, effort: "none", trace, signal, onText: grow })).text;
         } catch (e) {
           // Not every free model supports JSON mode.
           if (!(e instanceof LlmError) || e.code !== "bad_request") throw e;
           text = "";
-          text = (await openaiChat(p, { messages, maxTokens, effort: "low", signal, onText: grow })).text;
+          text = (await openaiChat(p, { messages, maxTokens, effort: "none", trace, signal, onText: grow })).text;
         }
       }
       const data = usable();
@@ -193,7 +195,7 @@ async function ask<T>(prompt: string, maxTokens: number, userId: string, signal:
       console.error(`essay ${p.id} error`, e instanceof Error ? e.message.slice(0, 300) : e);
     }
   }
-  throw new Error(code, { cause: why });
+  throw new Error(code, { cause: [why, ...trace].join(" | ").slice(0, 600) });
 }
 
 const arr = (v: unknown) => (Array.isArray(v) ? v : []);
