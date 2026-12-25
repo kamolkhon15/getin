@@ -43,7 +43,14 @@ const BRIDGE: Record<string, string[]> = {
   волон: ["volunteer", "community"], выгор: ["burnout", "stress"], стресс: ["stress", "burnout"], родит: ["parents", "family"], семь: ["family", "parents"],
 };
 
-interface Indexed { card: KbCard; tf: Map<string, number>; len: number }
+/** A question that names a country is about that country, whatever other words it shares with other cards. */
+const COUNTRY: [RegExp, RegExp][] = [
+  [/герман|немецк|german(?!e)/, /герман|germany/], [/коре[йяию]|korea|koreya/, /корея|korea/], [/кита[йяеию]|china|chinese|xitoy/, /китай|china/], [/япони|japan|yaponiya/, /япония|japan/],
+  [/турци|turk(?:ey|iy)|türkiye/, /турция|turkey|türkiye/], [/итали|ital(?:y|iya)/, /италия|italy/], [/польш|poland|polsha/, /польша|poland/], [/канад|canad|kanada/, /канада|canada/],
+  [/венгр|hungar|vengriya/, /венгрия|hungary/], [/австрали|australia|avstraliya/, /австралия|australia/], [/сингапур|singap/, /сингапур|singapore/], [/голланд|нидерл|netherl|niderland/, /нидерланды|netherlands/],
+];
+
+interface Indexed { card: KbCard; tf: Map<string, number>; len: number; name: string }
 const cache = new WeakMap<KbCard[], { docs: Indexed[]; df: Map<string, number>; avg: number }>();
 
 /** `extra`: a card's translations as [title, text, title, text], so questions in other languages match too. */
@@ -62,7 +69,7 @@ function index(cards: KbCard[], extra?: Extra) {
     // Counted into the match, not into the length: a translated card must not lose to an untranslated one.
     const len = [...tf.values()].reduce((a, b) => a + b, 0);
     extra?.(card).forEach((s, i) => add(s, i % 2 ? 1 : 4));
-    return { card, tf, len };
+    return { card, tf, len, name: [card.title, ...card.tags].join(" ").toLowerCase() };
   });
   const df = new Map<string, number>();
   for (const d of docs) for (const t of d.tf.keys()) df.set(t, (df.get(t) ?? 0) + 1);
@@ -81,6 +88,7 @@ export function searchKb(cards: KbCard[], query: string, k = 4, extra?: Extra): 
     for (const [root, extra] of Object.entries(BRIDGE)) if (t.startsWith(root) || root.startsWith(t)) for (const e of extra) for (const x of tokens(e)) q.set(x, (q.get(x) ?? 0) + 0.5);
   }
   const N = docs.length;
+  const places = COUNTRY.filter(([asked]) => asked.test(query.toLowerCase())).map(([, card]) => card);
   const scored = docs.map((d) => {
     let s = 0;
     for (const [t, w] of q) {
@@ -90,6 +98,7 @@ export function searchKb(cards: KbCard[], query: string, k = 4, extra?: Extra): 
       const idf = Math.log(1 + (N - (df.get(t) ?? 1) + 0.5) / ((df.get(t) ?? 1) + 0.5));
       s += w * idf * ((f * 2.2) / (f + 1.2 * (0.25 + 0.75 * (d.len / avg))));
     }
+    if (s && places.some((re) => re.test(d.name))) s += 7;
     // Whole-phrase bonus: "о чём написать эссе", "need blind", "el-yurt umidi".
     const norm = query.toLowerCase().replace(/ё/g, "е");
     for (const tag of d.card.tags) if (tag.length > 3 && tag.includes(" ") && norm.includes(tag.replace(/ё/g, "е"))) s += 6;
