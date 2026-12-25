@@ -192,15 +192,17 @@ async function ask<T>(prompt: string, shortPrompt: string, maxTokens: number, us
         ).finalMessage();
         text = (msg.content as Anthropic.Beta.BetaContentBlock[]).map((b) => (b.type === "text" ? b.text : "")).join("");
       } else {
-        // As little hidden thinking as the model allows. The first model of the list (GLM) is often overloaded, so start from the second.
+        // Models that can't switch off thinking either start writing soon or not at all (checked live: silent for 220 s), so don't keep the student waiting.
+        const opts = { maxTokens, effort: "none" as const, trace, signal, onText: grow, ...(p.thinks ? { visibleMs: 45_000 } : {}) };
+        // Those models and Cloudflare's get the format from the prompt alone: not all of them take JSON mode.
+        const json = !p.thinks && p.id !== "cloudflare";
         const messages = [{ role: "system" as const, content: SYSTEM }, { role: "user" as const, content: p.thinks ? shortPrompt : prompt }];
         try {
-          text = (await openaiChat(p, { messages, maxTokens, json: !p.thinks, effort: "none", skip: 1, visibleMs: 220_000, trace, signal, onText: grow })).text;
+          text = (await openaiChat(p, { ...opts, messages, json })).text;
         } catch (e) {
-          // Not every free model supports JSON mode. Those that think get the format from the prompt alone.
-          if (!(e instanceof LlmError) || e.code !== "bad_request") throw e;
+          if (!json || !(e instanceof LlmError) || e.code !== "bad_request") throw e;
           text = "";
-          text = (await openaiChat(p, { messages, maxTokens, effort: "none", skip: 1, visibleMs: 220_000, trace, signal, onText: grow })).text;
+          text = (await openaiChat(p, { ...opts, messages })).text;
         }
       }
       const data = usable();
