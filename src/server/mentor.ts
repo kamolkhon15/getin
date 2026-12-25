@@ -158,6 +158,11 @@ const CUSTOM_TOOLS: Anthropic.Beta.BetaTool[] = [
   },
 ];
 
+/** "Add", "remind me", "plan it" in the three languages, how a model says it did so, and the tools that really do it. */
+const ASKS_TO_ADD = /добав|заплан|напомни|запиши|внеси|поставь|\badd\b|remind|schedule|plan my|put .* in|q[oо]['ʻʼ‘’`]?sh|eslat|rejalashtir|kirit/i;
+const SAYS_ADDED = /добавил|добавлен|добавлю|поставил|запланировал|записал|внёс|внес|напомню|\badded\b|\bscheduled\b|i'?ve (?:put|set)|i will remind|i'll (?:add|remind)|q[oо]['ʻʼ‘’`]?sh(?:dim|ildi|ib)|eslat(?:aman|ib)|rejalashtirdim|kiritdim/i;
+const ADDING = ["add_task", "add_plan", "add_target", "record_score", "set_exam_date", "save_event", "log_project"];
+
 /** Extra tools for free models (Claude has the whole knowledge base and server-side web tools instead). */
 const OA_EXTRA: OaTool[] = [
   { type: "function", function: { name: "search_knowledge", description: "Search Getin's admissions knowledge base (tests, US/UK/Europe/Asia admissions, financial aid, scholarships, essays, niche projects, timelines). Returns the best advice cards with official links.", parameters: { type: "object", properties: { query: { type: "string" } }, required: ["query"] } } },
@@ -524,6 +529,12 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
     // The pages behind the cards on this very topic, so the student can check the answer.
     if (!follow) for (const c of cards) if (c.score >= 9 && c.score >= cards[0].score * 0.6) for (const x of c.card.links ?? []) if (sources.size < 3) sources.set(x.url, x.title);
     let tools: OaTool[] | undefined = OA_TOOLS;
+    let forced = false;
+    const unsaved = () => {
+      const d = opts.locale === "ru" ? "\n\nВ приложение это пока не записалось. Попроси ещё раз или добавь в «Задачах»." : opts.locale === "uz" ? "\n\nBu hali ilovaga yozilmadi. Yana soʻra yoki «Vazifalar»da qoʻsh." : "\n\nThis isn't saved in the app yet. Ask again or add it in Tasks.";
+      answer += d;
+      emit({ t: "text", d });
+    };
     for (let step = 0; step < 6; step++) {
       let r;
       try {
@@ -541,7 +552,19 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
         }
         throw e;
       }
-      if (!r.toolCalls.length) break;
+      if (!r.toolCalls.length) {
+        if (edits.length || !tools || !ASKS_TO_ADD.test(question) || !SAYS_ADDED.test(r.text)) break;
+        // Small models like to say "added" without calling the tool. The student asked for it, so the call is made now.
+        forced = true;
+        msgs.push({ role: "assistant", content: r.text }, { role: "system", content: "Nothing has been saved in the app yet. Call the tool now, with the same details you just told the student." });
+        try {
+          r = await openaiChat(p, { messages: msgs, tools: OA_TOOLS.filter((t) => ADDING.includes(t.function.name)), mustCall: true, signal, maxTokens: 1200, trace, effort: "none", skip: opts.skip });
+        } catch (e) {
+          if (signal.aborted) throw e;
+          console.error("mentor forced action", e);
+        }
+        if (!r.toolCalls.length) { unsaved(); break; }
+      }
       msgs.push({ role: "assistant", content: r.text || null, tool_calls: r.toolCalls });
       for (const c of r.toolCalls) {
         const st = STATUS[c.function.name];
@@ -557,6 +580,7 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
         }
         msgs.push({ role: "tool", tool_call_id: c.id, content: out });
       }
+      if (forced) { if (!edits.length) unsaved(); break; }
       if (answer.trim() && !answer.endsWith("\n")) { answer += "\n\n"; emit({ t: "text", d: "\n\n" }); }
     }
   };
