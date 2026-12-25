@@ -1,6 +1,6 @@
 import { bump, checkOrigin, handle, HttpError, readJson, requireUser } from "@/server/auth";
 import { aiConfig } from "@/server/claude";
-import { runMentor } from "@/server/mentor";
+import { runMentor, saveTurn } from "@/server/mentor";
 
 export const maxDuration = 300;
 
@@ -10,9 +10,16 @@ export const POST = handle(async (req: Request) => {
   const user = await requireUser();
   const cfg = aiConfig();
   if (!cfg.enabled) throw new HttpError(503, "ai_disabled");
-  const b = await readJson<{ message?: string; context?: string; locale?: string; date?: string; skip?: number }>(req, 200_000);
+  const b = await readJson<{ message?: string; context?: string; locale?: string; date?: string; skip?: number; ready?: string }>(req, 200_000);
   const question = String(b.message ?? "").trim().slice(0, 4000);
   if (!question) throw new HttpError(400, "empty_message");
+  // The app had a ready answer from its own knowledge base: only keep it in the history. No AI, so a separate and larger limit.
+  const ready = typeof b.ready === "string" ? b.ready.trim().slice(0, 6000) : "";
+  if (ready) {
+    await bump(`mentor-ready:${user.id}`, 100);
+    await saveTurn(user.id, question, ready);
+    return Response.json({ ok: true });
+  }
   await bump(`mentor:${user.id}`, cfg.mentorDaily);
 
   const enc = new TextEncoder();

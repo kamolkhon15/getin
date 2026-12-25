@@ -10,7 +10,7 @@ import { unisIn } from "@/lib/uniFind";
 import type { University } from "@/lib/types";
 import { universityById } from "@/data/universities";
 import { trapsFor } from "@/lib/kb/insider";
-import { cardText, findCards, kbFullText, KB_REVIEWED } from "@/lib/kb";
+import { cardText, findCards, kbFullText, localCard, KB_REVIEWED } from "@/lib/kb";
 import { one, q } from "./db";
 import { universities } from "@/data/universities";
 import { EVENTS, eventCity, eventOpen, type Opportunity } from "@/data/events";
@@ -175,6 +175,25 @@ const ACTION_LABEL = {
 };
 
 /** Reply-language rule per app language (the student can still switch by writing in another language). */
+/** Said last, right before the question: small models follow what they read last. */
+const LAST_WORD = {
+  ru: `Перед ответом проверь себя:
+- Требования, баллы, суммы, сроки и адреса почты бери только из текста выше или из lookup_university. Нет там числа, значит, пиши «проверь на сайте вуза», а не придумывай. Не называй вузы, программы и стипендии с условиями, которых нет выше.
+- Если тема задевает ловушку из KNOWN TRAPS, скажи о ней первой и дай ссылку.
+- Обращайся на «ты». До 170 слов, без таблиц и заголовков. Не повторяй одну мысль дважды.
+- Строка [[next: ...]] в конце: короткие вопросы от лица ученика.`,
+  en: `Before you answer, check yourself:
+- Take requirements, scores, sums, deadlines and email addresses only from the text above or lookup_university. If a number isn't there, say “check the university's site” instead of inventing one. Don't name universities, programmes or scholarships with terms that aren't above.
+- If the topic touches one of the KNOWN TRAPS, say it first and give the link.
+- Under 170 words, no tables, no headings. Don't say the same thing twice.
+- The [[next: ...]] line at the end: short questions in the student's own voice.`,
+  uz: `Javobdan oldin oʻzingni tekshir:
+- Talab, ball, summa, muddat va pochta manzillarini faqat yuqoridagi matndan yoki lookup_university dan ol. Raqam boʻlmasa, oʻylab topma, «universitet saytida tekshir» deb yoz. Sharti yuqorida yoʻq universitet, dastur yoki stipendiyani aytma.
+- Mavzu KNOWN TRAPS dagi qoidaga tegsa, avval shuni ayt va havolasini ber.
+- Faqat «sen» deb murojaat qil («siz» emas). 170 soʻzgacha, jadval va sarlavhasiz. Bir fikrni ikki marta aytma.
+- Oxirida [[next: ...]] qatori: oʻquvchi nomidan qisqa savollar.`,
+} as const;
+
 const LANG_RULE = {
   ru: "Reply in Russian, informal \"ты\", unless the student writes in another language.",
   en: "Reply in English unless the student writes in another language.",
@@ -483,12 +502,16 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
     // Groq and Cerebras count tokens per minute; Cloudflare only per day, so it can read more; OpenRouter counts requests, not tokens.
     const size = p.id === "cloudflare" ? { cards: 4, cardText: 6500, context: 13000 } : p.compact ? { cards: 3, cardText: 4500, context: 6500 } : { cards: 8, cardText: 20000, context: 42000 };
     const cards = findCards(`${question} ${history.slice(-2).map((h) => h.text).join(" ").slice(0, 300)}`, size.cards);
-    const cardsText = cards.map((c) => cardText(c.card)).join("\n\n").slice(0, size.cardText);
+    // In the student's own language: a small model writes better Uzbek when it has just read some.
+    const cardsText = cards.map((c) => cardText({ ...c.card, ...localCard(c.card, opts.locale) })).join("\n\n").slice(0, size.cardText);
     // A roomy model gets the whole handbook, so most answers need a single request.
-    const sys = `${persona(false)}\n\n${p.compact ? "" : `${KNOWLEDGE}\n\n`}# GETIN ADVICE CARDS ON THIS TOPIC (Russian, reviewed ${KB_REVIEWED})\n${cardsText || "(nothing close, use search_knowledge)"}\n\n${contextBlock.slice(0, size.context)}`;
+    const sys = `${persona(false)}\n\n${p.compact ? "" : `${KNOWLEDGE}\n\n`}# GETIN ADVICE CARDS ON THIS TOPIC (reviewed December 2026)\n${cardsText || "(nothing close, use search_knowledge)"}\n\n${contextBlock.slice(0, size.context)}`;
     const msgs: OaMessage[] = [{ role: "system", content: p.thinks ? `${sys}\n\nThink very briefly before answering: at most 60 words of private reasoning, no drafts. The student is waiting.` : sys }];
     for (const h of history.slice(p.compact ? -6 : -16)) msgs.push({ role: h.role === "assistant" ? "assistant" : "user", content: scrub(h.text).slice(0, p.compact ? 900 : 3000) });
+    if (p.compact) msgs.push({ role: "system", content: LAST_WORD[opts.locale] });
     msgs.push({ role: "user", content: scrub(question) });
+    // The pages behind the cards on this very topic, so the student can check the answer.
+    for (const c of cards) if (c.score >= 8 && c.score >= cards[0].score * 0.6) for (const x of c.card.links ?? []) if (sources.size < 3) sources.set(x.url, x.title);
     let tools: OaTool[] | undefined = OA_TOOLS;
     for (let step = 0; step < 6; step++) {
       let r;
@@ -554,9 +577,13 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
     return;
   }
   const src = [...sources].map(([url, title]) => ({ url, title })).slice(0, 6);
-  await q("insert into mentor_messages (user_id, role, text) values ($1, 'user', $2)", [userId, question]);
-  await q("insert into mentor_messages (user_id, role, text, meta) values ($1, 'assistant', $2, $3::jsonb)", [userId, answer, JSON.stringify({ actions, sources: src, next })]);
+  await saveTurn(userId, question, answer, { actions, sources: src, next });
   emit({ t: "done", text: answer, actions, sources: src, next, trace, ...(stored ? { state: stored.data, rev: stored.rev } : {}) });
+}
+
+export async function saveTurn(userId: string, question: string, answer: string, meta: object = {}) {
+  await q("insert into mentor_messages (user_id, role, text) values ($1, 'user', $2)", [userId, question]);
+  await q("insert into mentor_messages (user_id, role, text, meta) values ($1, 'assistant', $2, $3::jsonb)", [userId, answer, JSON.stringify(meta)]);
 }
 
 /** Applies the mentor's changes to the latest saved state. If a device saves at the same moment, reads again and retries. */

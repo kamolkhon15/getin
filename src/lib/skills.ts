@@ -40,6 +40,20 @@ const RE = {
   essayish: /эссе|письм|мотивацион|essay|statement|why us|esse|интервью|собеседован|interview|suhbat|intervyu/,
 };
 
+/**
+ * Questions where the ready answer is as good as the AI's or safer (pitfalls with sources, a niche idea, "thanks", a crisis).
+ * They are answered at once and do not spend the free AI quota. Null: ask the AI.
+ */
+export function readyAnswer(question: string, c: Ctx, history: Turn[] = []): string | null {
+  if (interviewStep(history)) return null;
+  const s = plain(question.trim());
+  const words = s.split(/\s+/).length;
+  const idea = c.extra.niche?.ideas.some((x) => question.includes(x.title));
+  // Not "ok": after "shall I add it?" that is a yes, and the AI has to act on it.
+  const chat = (words <= 3 && RE.hello.test(s)) || (words <= 4 && (RE.who.test(s) || /^(?:спасибо|благодарю|спс|thanks|thank you|thx|(?:katta )?rahmat)/.test(s)));
+  return RE.crisis.test(s) || idea || chat || (words <= 14 && RE.traps.test(s)) ? skillAnswer(question, c, history) : null;
+}
+
 /** An answer from the student's own data, or null when the question is about something else. */
 export function skillAnswer(question: string, c: Ctx, history: Turn[] = []): string | null {
   const s = plain(question.trim());
