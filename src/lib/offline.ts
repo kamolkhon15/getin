@@ -30,16 +30,16 @@ function opener(card: KbCard, profile: StudentProfile, unis: University[], l: Lo
  * The mentor without any AI: answers from the knowledge base and the student's own plan.
  * Used for guests, when no AI key is configured, or when the free AI limit is used up.
  */
-export function offlineAnswer(q: string, profile: StudentProfile, unis: University[], extra: Extra, date: string, open: RoadmapStep[], nudges: Nudge[], l: Locale) {
+export function offlineAnswer(q: string, profile: StudentProfile, unis: University[], extra: Extra, date: string, open: RoadmapStep[], nudges: Nudge[], l: Locale, done: string[] = []) {
   const own = trackOf(profile);
   if (own && Object.values(own.ask).includes(q.trim())) {
     // The cards are in Russian only, so other languages get the field summary alone.
     const card = l === "ru" && FIELD_CARD[own.id] ? KB.find((c) => c.id === FIELD_CARD[own.id]) : undefined;
-    return [agentReply(q, profile, unis, extra, date, open, l), card ? `${card.title}\n${card.text}` : ""].filter(Boolean).join("\n\n");
+    return [agentReply(q, profile, unis, extra, date, open, l, done), card ? `${card.title}\n${card.text}` : ""].filter(Boolean).join("\n\n");
   }
-  if (PERSONAL.test(q)) return agentReply(q, profile, unis, extra, date, open, l);
+  if (PERSONAL.test(q)) return agentReply(q, profile, unis, extra, date, open, l, done);
   const hits = findCards(q, 3);
-  if (!hits.length || hits[0].score < 5) return agentReply(q, profile, unis, extra, date, open, l);
+  if (!hits.length || hits[0].score < 5) return agentReply(q, profile, unis, extra, date, open, l, done);
   const [best, ...rest] = hits;
   const more = rest.filter((h) => h.score >= best.score * 0.6).slice(0, 2);
   const first = opener(best.card, profile, unis, l);

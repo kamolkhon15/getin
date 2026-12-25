@@ -27,6 +27,13 @@ export const getCurrentLocale = () => current;
 export const uzOn = () => current === "uz";
 export const enOn = () => current === "en";
 
+/** Russian noun after a number: 1 вуз, 2 вуза, 6 вузов. */
+export const pluralRu = (n: number, one: string, few: string, many: string) =>
+  n % 100 > 10 && n % 100 < 20 ? many : n % 10 === 1 ? one : n % 10 >= 2 && n % 10 <= 4 ? few : many;
+/** "6 вузов", "6 universities", "6 universitet". */
+export const uniCount = (n: number, l: Locale) =>
+  `${n} ${l === "ru" ? pluralRu(n, "вуз", "вуза", "вузов") : l === "uz" ? "universitet" : n === 1 ? "university" : "universities"}`;
+
 const UZ_MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
 const UZ_MON = ["yan", "fev", "mar", "apr", "may", "iyun", "iyul", "avg", "sen", "okt", "noy", "dek"];
 const UZ_DAYS = ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"];

@@ -40,7 +40,7 @@ export function fieldBrief(profile: StudentProfile, unis: University[]) {
   };
 }
 
-export function agentPrompt(profile: StudentProfile, unis: University[], extra: Extra, date: string, open: RoadmapStep[], l: Locale, tools: boolean) {
+export function agentPrompt(profile: StudentProfile, unis: University[], extra: Extra, date: string, open: RoadmapStep[], l: Locale, tools: boolean, done: string[] = []) {
   return [
     `You are Getin's mentor: an admissions strategist, consultant and coach in one, for a school student applying to top universities. Answer in ${l === "ru" ? "Russian, informal (ты), like a smart older friend who got into a top university" : l === "uz" ? "Uzbek (Latin script), informal (sen), like a smart older friend who got into a top university" : "English, like a smart older friend who got into a top university"}.`,
     "Your edge over generic advice: everyone knows about SAT, IELTS and essays. You think about THIS student: their niche project, their real pace, what they skip, their city and their universities. Give your own concrete opinion and the next action, not a list of generic options.",
@@ -48,13 +48,13 @@ export function agentPrompt(profile: StudentProfile, unis: University[], extra: 
     tools ? "You can act in the app with tools: add a task for today, save an event, set an exam date, add a note to the project log. Use them when the student agrees or clearly asks (\"add it\", \"remind me\", \"plan it\"), then say what you did in one line." : "",
     `Student profile: name ${profile.name || "—"}, grade ${profile.grade}, graduates ${profile.graduationYear}, country ${profile.country ? homeName(profile.country, "en") : "—"}, city ${eventCity(extra.city, profile.country)}, GPA ${profile.gpa ?? "unknown"}/100, tests ${profile.tests.map((t) => `${t.type} ${t.score}`).join(", ") || "none"}, major ${majorNames(profile, "en") || "undecided"}, activities ${profile.activities.map((a) => `${a.title} (${a.level})`).join("; ") || "none"}, needs financial aid: ${profile.needsFinancialAid}, study time ${profile.hoursPerWeek} h/week.`,
     `The student's field and home country shape every answer: use examples, projects, contests, reading, tests and universities from that field, not generic ones. ${JSON.stringify(fieldBrief(profile, unis))}`,
-    `What Getin knows today (JSON): ${JSON.stringify(brainSummary(profile, unis, extra, date, open))}`,
+    `What Getin knows today (JSON): ${JSON.stringify(brainSummary(profile, unis, extra, date, open, done))}`,
     `Events near them: ${EVENTS.filter((e) => eventOpen(e, eventCity(extra.city, profile.country), profile.country) && (!e.date || daysUntil(e.date, date) >= 0)).slice(0, 12).map((e) => `${e.id}: ${e.title} (${e.date ?? "all year"}${e.approx ? ", approx" : ""})`).join("; ")}`,
   ].filter(Boolean).join("\n");
 }
 
 /** Facts the server-side mentor gets about the student each turn (it adds memory, persona and knowledge itself). */
-export function mentorContext(profile: StudentProfile, unis: University[], extra: Extra, date: string, open: RoadmapStep[]) {
+export function mentorContext(profile: StudentProfile, unis: University[], extra: Extra, date: string, open: RoadmapStep[], done: string[] = []) {
   const n = extra.niche;
   return JSON.stringify({
     profile: {
@@ -72,7 +72,7 @@ export function mentorContext(profile: StudentProfile, unis: University[], extra
     essays: (extra.essays ?? []).slice(0, 5).map((e) => ({ kind: e.kind, prompt: e.prompt.slice(0, 200), words: e.text.split(/\s+/).filter(Boolean).length, lastScore: e.review?.score ?? null })),
     savedEvents: extra.savedEvents,
     todayCustomTasks: extra.customTasks.filter((t) => t.date === date).map((t) => t.title),
-    appAnalysis: brainSummary(profile, unis, extra, date, open),
+    appAnalysis: brainSummary(profile, unis, extra, date, open, done),
   });
 }
 
@@ -88,7 +88,7 @@ export const agentQuick = (unis: University[], extra: Extra, l: Locale, profile?
 };
 
 /** Offline answers for the new topics; everything else goes to the original coach. */
-export function agentReply(q: string, profile: StudentProfile, unis: University[], extra: Extra, date: string, open: RoadmapStep[], l: Locale) {
+export function agentReply(q: string, profile: StudentProfile, unis: University[], extra: Extra, date: string, open: RoadmapStep[], l: Locale, done: string[] = []) {
   const s = q.toLowerCase();
   const ru = l === "ru";
   const n = extra.niche;
@@ -128,5 +128,5 @@ export function agentReply(q: string, profile: StudentProfile, unis: University[
     return ru
       ? `Главное эссе лучше строить вокруг проекта «${n.chosen.title}», но не как отчёт. Возьми один момент из дневника${n.log[0] ? ` (например: «${n.log[0].text.slice(0, 80)}»)` : ""} и начни с этой сцены. Дальше: почему тебя это задело, что ты сделал, что понял о себе. Напиши черновик в разделе «Эссе», я его разберу.`
       : uzOn() ? `Asosiy esseni "${n.chosen.title}" atrofida qur, lekin hisobot sifatida emas. Kundaligingdan bitta lahzani ol${n.log[0] ? ` (masalan, "${n.log[0].text.slice(0, 80)}")` : ""} va oʻsha sahnadan boshla. Keyin: nega u seni taʼsirlantirdi, nima qilding, oʻzing haqingda nimani bilib olding. Esselar boʻlimida qoralama yoz, men tekshirib beraman.` : `Build your main essay around "${n.chosen.title}", but not as a report. Take one moment from your log${n.log[0] ? ` (e.g. "${n.log[0].text.slice(0, 80)}")` : ""} and open with that scene. Then: why it hit you, what you did, what you learned about yourself. Draft it in Essays and I'll review it.`;
-  return mentorReply(q, profile, unis, l, open);
+  return mentorReply(q, profile, unis, l, open, { done, extra });
 }

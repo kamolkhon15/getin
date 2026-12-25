@@ -3,7 +3,8 @@ import { tx, uzOn } from "@/lib/lang";
  * Getin coach: daily tasks, insights, area strength, achievements, stages and mentor answers.
  * Everything here is derived from the student's own profile and progress. No invented numbers.
  */
-import { analyse, buildRoadmap, readiness } from "./engine";
+import { analyse } from "./engine";
+import { assess, summarize, type Assessment, type PartKey, type Progress } from "./readiness";
 import { majorName, majorNames, shortUni, testMajorsOf, trackOf, tracksOf, ukTests, UNDECIDED } from "./fields";
 import { bestFor, subjectName, subjectsOf } from "./subjects";
 import { homeName, isHomeCode } from "./countries";
@@ -197,28 +198,22 @@ export function insights(profile: StudentProfile, unis: University[], open: Road
 
 // ---------- strength by area (0..100) ----------
 
-export function areaStrength(profile: StudentProfile, unis: University[], done: string[]) {
-  const gaps = allGaps(profile, unis);
-  const score = (kinds: RequirementKind[]) => {
-    const m = gaps.filter((g) => kinds.includes(g.requirement.kind) && g.status !== "not_applicable" && g.status !== "todo");
-    if (!m.length) return null;
-    return Math.round((m.reduce((s, g) => s + (g.status === "met" ? 1 : g.status === "partial" ? 0.5 : 0), 0) / m.length) * 100);
+export function areaStrength(profile: StudentProfile, unis: University[], ready: Assessment[]) {
+  const rows = summarize(ready);
+  const value = (...keys: PartKey[]) => {
+    const own = rows.filter((x) => keys.includes(x.key));
+    return own.length ? Math.round((own.reduce((s, x) => s + x.value, 0) / own.length) * 100) : 0;
   };
   const levels = ["school", "city", "national", "international"];
   const top = Math.max(-1, ...profile.activities.map((a) => levels.indexOf(a.level)), ...profile.awards.map((a) => levels.indexOf(a.level)));
   const leaders = profile.activities.filter((a) => a.category === "leadership" || a.category === "volunteering").length;
-  const roadmap = buildRoadmap(profile, unis);
-  const ratio = (ids: string[]) => {
-    const own = roadmap.filter((s) => ids.some((p) => s.id.startsWith(p)));
-    return own.length ? Math.round((own.filter((s) => done.includes(s.id)).length / own.length) * 100) : 0;
-  };
   return [
-    { key: "academics", value: score(["grades", "standardized_test"]) ?? 0 },
-    { key: "english", value: profile.nativeEnglish ? 100 : score(["english_test"]) ?? 0 },
+    { key: "academics", value: value("grades", "rigor", "tests") },
+    { key: "english", value: profile.nativeEnglish ? 100 : value("english") },
     { key: "activities", value: top < 0 ? 0 : (top + 1) * 25 },
     { key: "leadership", value: Math.min(100, leaders * 35 + (leaders ? 30 : 0)) },
-    { key: "essays", value: ratio(["essays"]) },
-    { key: "recs", value: ratio(["recs", "interview"]) },
+    { key: "essays", value: value("essays") },
+    { key: "recs", value: value("recs", "interview") },
   ] as const;
 }
 
@@ -305,17 +300,18 @@ export function fieldReply(profile: StudentProfile, unis: University[], l: Local
   ].filter(Boolean).join("\n\n");
 }
 
-export function mentorReply(q: string, profile: StudentProfile, unis: University[], l: Locale, open: RoadmapStep[]): string {
+export function mentorReply(q: string, profile: StudentProfile, unis: University[], l: Locale, open: RoadmapStep[], progress: Progress = {}): string {
   const s = q.toLowerCase();
   const ru = l === "ru";
   if (ABOUT_FIELD.test(s)) return fieldReply(profile, unis, l);
   const uni = unis.find((u) => s.includes(u.name.toLowerCase().split(" ")[0]) || s.includes(u.id)) ?? unis[0];
   if (/тормоз|не хватает|holding|missing|gap|шанс|chance/.test(s) && uni) {
-    const items = analyse(profile, uni).filter((i) => i.status !== "met" && i.status !== "not_applicable");
-    const r = readiness(analyse(profile, uni));
-    if (!items.length) return ru ? `По ${uni.name} все проверяемые требования закрыты (${r}%). Дальше решают эссе, рекомендации и активности.` : uzOn() ? `${uni.name} uchun tekshirsa boʻladigan barcha talablar bajarilgan (${r}%). Qolganini esselar, tavsiyanomalar va faoliyat hal qiladi.` : `For ${uni.name} every checkable requirement is met (${r}%). Essays, recommendations and activities decide the rest.`;
-    return (ru ? `${uni.name}: закрыто ${r}%. Что тормозит:\n` : uzOn() ? `${uni.name}: talablarning ${r}% i bajarilgan. Nima toʻxtatib turibdi:\n` : `${uni.name}: ${r}% covered. What's holding you back:\n`) +
-      items.map((i) => `• ${kindLabel(i.requirement.kind, l)}${i.current ? `: ${i.current}` : ""}${i.target ? ` → ${i.target}` : ""}`).join("\n") +
+    const a = assess(profile, uni, progress);
+    const gaps = summarize([a]).filter((x) => x.gain >= 1).slice(0, 6);
+    const r = a.value;
+    if (!gaps.length) return ru ? `${uni.name}: заявка готова на ${r}%. Осталось перечитать всё и подать вовремя.` : uzOn() ? `${uni.name}: ariza ${r}% tayyor. Hammasini qayta oʻqib, vaqtida topshirish qoldi.` : `${uni.name}: your application is ${r}% ready. Reread everything and submit on time.`;
+    return (ru ? `${uni.name}: готовность ${r}%. Что поднимет её сильнее всего:\n` : uzOn() ? `${uni.name}: tayyorlik ${r}%. Uni eng koʻp nima oshiradi:\n` : `${uni.name}: ${r}% ready. What raises it most:\n`) +
+      gaps.map((x) => `• ${x.label[l]}${x.detail ? ` (${x.detail})` : ""}: +${Math.round(x.gain)}%`).join("\n") +
       (open[0] ? (ru ? `\n\nНачни с: ${open[0].title.ru}` : uzOn() ? `\n\nShundan boshla: ${tx(open[0].title, "uz")}` : `\n\nStart with: ${open[0].title.en}`) : "");
   }
   if (/sat|сат/.test(s)) {
@@ -360,7 +356,7 @@ export function mentorReply(q: string, profile: StudentProfile, unis: University
 export function mentorPrompt(profile: StudentProfile, unis: University[], open: RoadmapStep[], l: Locale) {
   const gaps = unis.map((u) => ({
     university: u.name,
-    readiness: readiness(analyse(profile, u)),
+    readiness: assess(profile, u).value,
     gaps: analyse(profile, u).filter((g) => g.status !== "met" && g.status !== "not_applicable").map((g) => `${g.requirement.kind}: ${g.current ?? "-"} -> ${g.target ?? g.requirement.note.en}`),
   }));
   return [

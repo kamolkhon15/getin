@@ -9,6 +9,7 @@ import { quickPrompts } from "@/lib/coach";
 import type { usePlan } from "@/lib/usePlan";
 import type { seasonDeadlines } from "@/lib/engine";
 import type { University } from "@/lib/types";
+import { comparable } from "@/lib/readiness";
 import { nicheProgress, studentFields } from "@/lib/niche";
 import { EVENTS, daysUntil, eventCity, eventOpen, evTitle } from "@/data/events";
 import { majorName } from "@/lib/fields";
@@ -39,7 +40,7 @@ export function PhoneHome({ plan, deadlines, strengths, weaknesses, recommendati
   const H = t.hub;
   const count = plan.tasks.filter((x) => plan.doneToday.includes(x.id)).length;
   const date = fmtDateL(new Date(`${plan.date}T12:00:00`), locale, { weekday: "long", day: "numeric", month: "long" });
-  const history = extra.history.map((h) => ({ label: fmtDateL(new Date(`${h.date}T12:00:00`), locale, { day: "numeric", month: "short" }).replace(".", ""), value: h.value }));
+  const history = comparable(extra.history).map((h) => ({ label: fmtDateL(new Date(`${h.date}T12:00:00`), locale, { day: "numeric", month: "short" }).replace(".", ""), value: h.value }));
   const gain = history.length > 1 ? history[history.length - 1].value - history[0].value : 0;
   const sides: Record<Side, string[]> = { good: strengths, gap: weaknesses, next: recommendations };
   const niche = extra.niche?.chosen ? extra.niche : null;
@@ -56,7 +57,7 @@ export function PhoneHome({ plan, deadlines, strengths, weaknesses, recommendati
       </Head>
 
       {/* the whole day in one card */}
-      <Link href="/progress" className="mt-4 flex items-center gap-4 rounded-[26px] bg-pink p-4 text-on-primary active:opacity-90">
+      <Link href="/progress#readiness" className="mt-4 flex items-center gap-4 rounded-[26px] bg-pink p-4 text-on-primary active:opacity-90">
         <Dial value={plan.avg} />
         <span className="min-w-0 flex-1">
           <span className="block font-display text-lg font-bold leading-tight">{H.readiness}</span>

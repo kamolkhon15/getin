@@ -71,8 +71,8 @@ export function analyse(profile: StudentProfile, uni: University): GapItem[] {
   return uni.requirements.map((r) => checkRequirement(profile, uni, r));
 }
 
-/** Weighted share of measurable requirements that are met (partial = half). 0..100 */
-export function readiness(items: GapItem[]): number {
+/** How well the given scores fit (partial = half), 0..100. Only for picking universities: readiness to apply is in readiness.ts. */
+export function scoreFit(items: GapItem[]): number {
   const measurable = items.filter((i) => i.status !== "not_applicable" && i.status !== "todo" && i.weight > 0);
   if (!measurable.length) return 0;
   const total = measurable.reduce((s, i) => s + i.weight, 0);

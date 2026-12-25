@@ -1,13 +1,14 @@
 "use client";
 
-import { tx, uzOn } from "@/lib/lang";
+import { tx, uniCount, uzOn } from "@/lib/lang";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Bell, Bot, CalendarDays, Flame, ListChecks, MapPin, Pencil, Send, Sparkles, X } from "lucide-react";
 import { useApp } from "@/lib/store";
-import { analyse, readiness, seasonDeadlines } from "@/lib/engine";
+import { analyse, seasonDeadlines } from "@/lib/engine";
+import { comparable, summarize } from "@/lib/readiness";
 import { insights, quickPrompts } from "@/lib/coach";
 import { usePlan } from "@/lib/usePlan";
 import { askLater } from "@/lib/mentorBus";
@@ -51,7 +52,8 @@ export default function Dashboard() {
     .sort((a, b) => a.days - b.days)
     .slice(0, 5);
   const tasksDone = plan.tasks.filter((x) => plan.doneToday.includes(x.id)).length;
-  const history = extra.history.length ? extra.history : [];
+  const history = comparable(extra.history);
+  const boosts = summarize(plan.ready).filter((x) => x.gain >= 1).slice(0, 3);
   const ask = (text: string) => {
     if (!text.trim()) return;
     askLater(text.trim());
@@ -93,7 +95,7 @@ export default function Dashboard() {
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-[22px] bg-pink p-5 text-on-primary sm:p-6 lg:col-span-5">
           <p className="eyebrow !text-on-primary/60">{H.readiness}</p>
           <p className="mt-2 font-display text-[64px] font-extrabold leading-none tracking-tighter sm:text-[88px]"><CountUp value={plan.avg} /><span className="text-4xl sm:text-5xl">%</span></p>
-          <p className="mt-2 text-sm font-semibold opacity-70">{plan.unis.length} {locale === "ru" ? "вуза в списке · среднее по требованиям" : locale === "uz" ? "universitet · talablar boʻyicha oʻrtacha" : "universities · average across requirements"}</p>
+          <p className="mt-2 text-sm font-semibold opacity-70">{uniCount(plan.unis.length, locale)} {locale === "ru" ? "в списке · средняя готовность заявок" : locale === "uz" ? "· arizalarning oʻrtacha tayyorligi" : "· average application readiness"}</p>
           <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4">
             {plan.unis.map((u, i) => (
               <Link key={u.id} href={`/universities/${u.id}`} title={u.name}>
@@ -102,6 +104,12 @@ export default function Dashboard() {
               </Link>
             ))}
           </div>
+          {boosts.length > 0 && (
+            <Link href="/progress#readiness" className="mt-5 block rounded-2xl bg-on-primary/10 p-3.5 transition hover:bg-on-primary/15">
+              <span className="flex items-center justify-between gap-2 text-sm font-bold">{locale === "ru" ? "Что поднимет сильнее всего" : locale === "uz" ? "Eng koʻp nima oshiradi" : "What raises it most"} <ArrowRight size={16} className="shrink-0" /></span>
+              <span className="mt-2 flex flex-wrap gap-1.5 text-[13px] font-bold">{boosts.map((x) => <span key={x.key} className="rounded-full bg-on-primary/12 px-2.5 py-1">{x.label[locale]} +{Math.round(x.gain)}%</span>)}</span>
+            </Link>
+          )}
         </motion.div>
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-7 lg:grid-cols-3">
           <Link href="/tasks" className="card group p-4 transition sm:p-5 hover:border-ink/30">
@@ -126,7 +134,7 @@ export default function Dashboard() {
           <div className="card col-span-2 p-4 sm:p-5 lg:col-span-3">
             <div className="flex items-center justify-between">
               <p className="eyebrow">{H.history}</p>
-              <span className="text-xs font-semibold text-muted">{locale === "ru" ? "в % требований" : locale === "uz" ? "talablar, %" : "% of requirements"}</span>
+              <span className="text-xs font-semibold text-muted">%</span>
             </div>
             {history.length >= 2 ? (
               <div className="mt-2"><LineChart points={history.map((h) => ({ label: dm(h.date), value: h.value }))} min={0} max={100} height={150} format={(v) => `${v}`} /></div>
@@ -254,7 +262,7 @@ export default function Dashboard() {
                     <span key={x.requirement.id} title={tx(x.requirement.note, locale)} className={`h-2 w-6 rounded-full ${x.status === "met" ? "bg-mint" : x.status === "partial" ? "bg-warn" : x.status === "todo" ? "bg-lilac/60" : "bg-bad"}`} />
                   ))}
                 </div>
-                <p className="mt-2 text-xs text-muted">{readiness(items)}% · {items.filter((x) => x.status === "met").length}/{items.length} {locale === "ru" ? "требований закрыто" : locale === "uz" ? "talab bajarilgan" : "requirements met"}</p>
+                <p className="mt-2 text-xs text-muted">{plan.scores[i]}% · {items.filter((x) => x.status === "met").length}/{items.length} {locale === "ru" ? "требований закрыто" : locale === "uz" ? "talab bajarilgan" : "requirements met"}</p>
               </Link>
             </div>
           );

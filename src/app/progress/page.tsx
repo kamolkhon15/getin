@@ -1,6 +1,6 @@
 "use client";
 
-import { fmtDateL, uzOn } from "@/lib/lang";
+import { fmtDateL, uniCount, uzOn } from "@/lib/lang";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Award, Check, Flame, Heart, Languages, Lock, Map, Plus, Target, Trash2, Trophy, User } from "lucide-react";
@@ -10,6 +10,7 @@ import { CalendarClock } from "lucide-react";
 import { usePlan } from "@/lib/usePlan";
 import { achievements, areaStrength } from "@/lib/coach";
 import { Bar, LineChart, Page, PageHead } from "@/components/kit";
+import { ReadinessPanel } from "@/components/ReadinessPanel";
 import { PlanEmpty } from "@/components/PlanEmpty";
 import type { TestType } from "@/lib/types";
 import { usePhone } from "@/lib/usePhone";
@@ -43,7 +44,7 @@ export default function Progress() {
     const points = log.length ? log : cur ? [{ id: "p", test: x.type, score: cur.score as number, date: today() }] : [];
     return { ...x, points };
   }).filter((s) => s.points.length);
-  const areas = areaStrength(profile, plan.unis, done);
+  const areas = areaStrength(profile, plan.unis, plan.ready);
   const ach = achievements(profile, extra, done, plan.streakDays);
   const tasksTotal = Object.values(extra.tasksDone).reduce((s, l) => s + l.length, 0);
   const spec = TESTS.find((x) => x.type === test)!;
@@ -82,6 +83,7 @@ export default function Progress() {
           <Link href="/dashboard" className="rounded-[22px] bg-pink p-4 text-on-primary"><p className="text-[13px] font-bold opacity-70">{t.hub.readiness}</p><p className="mt-1 font-display text-3xl font-extrabold">{plan.avg}%</p></Link>
           <Link href="/tasks" className="card p-4"><p className="text-[13px] font-bold text-muted">{P.tasksDone}</p><p className="mt-1 font-display text-3xl font-bold">{tasksTotal}</p></Link>
         </div>
+        <ReadinessPanel list={plan.ready} className="mt-4" />
         <PhoneScores series={series} form={(close) => <form onSubmit={(e) => { if (save(e)) close(); }} className="grid gap-3">{fields}</form>} />
         <ExamDates plans={examPlans(profile, plan.unis, extra, today())} set={(tt, d) => updateExtra((e) => ({ ...e, examDates: { ...e.examDates, [tt]: d } }))} />
         <PhoneStrength rows={areas.map((a) => ({ key: a.key, label: P.area[a.key], value: a.value }))} />
@@ -109,7 +111,7 @@ export default function Progress() {
         <div className="card p-4 sm:p-5">
           <p className="eyebrow">{t.hub.readiness}</p>
           <p className="mt-3 font-display text-3xl font-bold sm:text-4xl">{plan.avg}%</p>
-          <p className="mt-1 text-sm text-muted">{plan.unis.length} {locale === "ru" ? "вуза" : locale === "uz" ? "universitet" : "universities"}</p>
+          <p className="mt-1 text-sm text-muted">{uniCount(plan.unis.length, locale)}</p>
         </div>
         <div className="card p-4 sm:p-5">
           <p className="eyebrow">{P.tasksDone}</p>
@@ -117,6 +119,8 @@ export default function Progress() {
           <p className="mt-1 text-sm text-muted">{plan.streakDays} {t.shell.streak}</p>
         </div>
       </div>
+
+      <ReadinessPanel list={plan.ready} className="mt-4" />
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         {series.length ? series.map((s) => (

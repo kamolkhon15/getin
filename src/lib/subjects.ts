@@ -1,7 +1,7 @@
 import { universities } from "@/data/universities";
 import { QS_SUBJECT_RANKS, QS_SUBJECTS } from "@/data/qsSubjects";
 import { sameCountry } from "./countries";
-import { analyse, readiness, requirementOf } from "./engine";
+import { analyse, requirementOf, scoreFit } from "./engine";
 import { majorsOf } from "./fields";
 import type { Locale, StudentProfile, University } from "./types";
 
@@ -83,7 +83,7 @@ export function tierFor(p: StudentProfile, u: University): Tier {
   const base = u.qsRank <= 50 ? 0 : u.qsRank <= 130 ? 1 : 2;
   const known = analyse(p, u).filter((i) => i.current && ["grades", "standardized_test", "english_test"].includes(i.requirement.kind));
   if (!known.length) return TIERS[base];
-  const fit = readiness(known);
+  const fit = scoreFit(known);
   if (fit < 50) return TIERS[Math.max(0, base - 1)];
   if (fit >= 90 && base === 0 && u.qsRank > 25) return "target";
   return TIERS[base];
