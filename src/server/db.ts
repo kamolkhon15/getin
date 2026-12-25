@@ -98,6 +98,16 @@ create table if not exists push_subscriptions (
   created_at timestamptz not null default now()
 );
 create index if not exists push_subscriptions_user on push_subscriptions(user_id);
+-- Project ideas given out, so that two students never get the same one. key: question of the idea bank, or 'ai' with a short description in sig.
+create table if not exists niche_ideas (
+  id bigserial primary key,
+  user_id text not null references users(id) on delete cascade,
+  key text not null,
+  sig text not null default '',
+  created_at timestamptz not null default now()
+);
+create index if not exists niche_ideas_user on niche_ideas(user_id);
+create index if not exists niche_ideas_key on niche_ideas(key, id);
 -- Early builds stored some JSON double-encoded (a JSON string holding JSON). Unwrap it so nobody loses progress.
 update user_state set data = (data #>> '{}')::jsonb where jsonb_typeof(data) = 'string';
 update mentor_messages set meta = (meta #>> '{}')::jsonb where jsonb_typeof(meta) = 'string';

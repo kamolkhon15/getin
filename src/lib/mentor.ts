@@ -99,8 +99,8 @@ export function agentReply(q: string, profile: StudentProfile, unis: University[
   if (/ниш|niche|проект|project|passion/.test(s)) {
     if (!n?.chosen)
       return ru
-        ? "Ниша — это одно глубокое дело, которое отличает тебя от тысяч людей с таким же SAT. Пройди консультацию в разделе «Ниша» (6 вопросов, 3 минуты), и я предложу 3 проекта под твою специальность, город и вузы."
-        : uzOn() ? "Nisha – bu seni SAT bali bir xil minglab abituriyentdan ajratib turadigan bitta jiddiy ishing. Nisha boʻlimida konsultatsiyadan oʻt (6 ta savol, 3 daqiqa), men mutaxassisliging, shahring va universitetlaring uchun 3 ta loyiha taklif qilaman." : "A niche is one deep thing that sets you apart from thousands with the same SAT. Take the consultation in Niche (6 questions, 3 minutes) and I'll suggest 3 projects for your major, city and universities.";
+        ? "Ниша — это одно глубокое дело, которое отличает тебя от тысяч людей с таким же SAT. Пройди консультацию в разделе «Ниша» (8 вопросов, 3 минуты), и я предложу 3 проекта под твою специальность, город и вузы."
+        : uzOn() ? "Nisha – bu seni SAT bali bir xil minglab abituriyentdan ajratib turadigan bitta jiddiy ishing. Nisha boʻlimida konsultatsiyadan oʻt (8 ta savol, 3 daqiqa), men mutaxassisliging, shahring va universitetlaring uchun 3 ta loyiha taklif qilaman." : "A niche is one deep thing that sets you apart from thousands with the same SAT. Take the consultation in Niche (8 questions, 3 minutes) and I'll suggest 3 projects for your major, city and universities.";
     const ms = activeMilestone(n);
     return ru
       ? `«${n.chosen.title}» готов на ${nicheProgress(n)}%. Сейчас этап «${ms?.title ?? "финал"}».\nНа этой неделе:\n${(ms?.tasks ?? []).map((t) => `• ${t.title} (${t.minutes} мин)`).join("\n")}\n\nИ запиши в дневник проекта одну цифру результата: из таких записей потом пишется эссе.`

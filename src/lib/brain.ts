@@ -320,7 +320,7 @@ export function nudges(profile: StudentProfile, unis: University[], extra: Extra
   if (!niche?.chosen) {
     out.push({ w: 85, id: "niche-none", tone: "idea", icon: "sparkles",
       title: ru ? "У тебя пока нет ниши" : uzOn() ? "Hali nishang yoʻq" : "You don't have a niche yet",
-      text: ru ? "SAT и IELTS есть у всех, кто подаётся в топ. Выделяет проект, которым ты живёшь. 6 вопросов, и я предложу 3 идеи под тебя и твои вузы." : uzOn() ? "Top universitetlarga topshirayotganlarning hammasida SAT va IELTS bor. Seni ajratib turadigan narsa – butun qalbing bilan qilayotgan loyiha. 6 ta savolga javob ber, men senga va universitetlaringga mos 3 ta gʻoya taklif qilaman." : "Everyone applying to top schools has SAT and IELTS. A project you live for sets you apart. 6 questions and I'll suggest 3 ideas for you and your universities.",
+      text: ru ? "SAT и IELTS есть у всех, кто подаётся в топ. Выделяет проект, которым ты живёшь. 8 вопросов, и я предложу 3 идеи под тебя и твои вузы." : uzOn() ? "Top universitetlarga topshirayotganlarning hammasida SAT va IELTS bor. Seni ajratib turadigan narsa – butun qalbing bilan qilayotgan loyiha. 8 ta savolga javob ber, men senga va universitetlaringga mos 3 ta gʻoya taklif qilaman." : "Everyone applying to top schools has SAT and IELTS. A project you live for sets you apart. 8 questions and I'll suggest 3 ideas for you and your universities.",
       action: { label: ru ? "Найти нишу" : uzOn() ? "Nishamni topish" : "Find my niche", href: "/niche" } });
   } else {
     const ms = activeMilestone(niche);

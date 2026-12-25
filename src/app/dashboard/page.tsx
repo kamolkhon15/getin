@@ -284,7 +284,7 @@ function NicheTile() {
         <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-lilac/25 blur-3xl" />
         <p className="eyebrow relative flex items-center gap-2 !text-lilac"><Sparkles size={14} /> {ru ? "Ниша" : uzOn() ? "Nisha" : "Niche"}</p>
         <p className="relative mt-3 font-display text-2xl font-bold leading-tight">{ru ? "SAT есть у всех. Найди то, что есть только у тебя." : uzOn() ? "SAT hammada bor. Faqat senda bor narsani top." : "Everyone has an SAT. Find what only you have."}</p>
-        <p className="relative mt-2 text-sm text-muted">{ru ? "6 вопросов → 3 идеи проекта под твои вузы → план по неделям" : uzOn() ? "6 ta savol → universitetlaringga mos 3 ta loyiha gʻoyasi → haftalik reja" : "6 questions → 3 project ideas for your universities → weekly plan"}</p>
+        <p className="relative mt-2 text-sm text-muted">{ru ? "8 вопросов → 3 идеи проекта под твои вузы → план по неделям" : uzOn() ? "8 ta savol → universitetlaringga mos 3 ta loyiha gʻoyasi → haftalik reja" : "8 questions → 3 project ideas for your universities → weekly plan"}</p>
         <span className="btn-primary relative mt-5 !py-2.5 text-sm">{ru ? "Найти нишу" : uzOn() ? "Nishamni topish" : "Find my niche"} <ArrowRight size={16} /></span>
       </Link>
     );

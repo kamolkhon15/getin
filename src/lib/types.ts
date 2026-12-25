@@ -141,6 +141,10 @@ export interface NicheIdea {
   why: string;
   /** How it connects to the target universities / major. */
   uniFit: string;
+  /** Why another applicant could not repeat it. Ideas saved before December 2026 have none. */
+  edge?: string;
+  /** Which question of the idea bank it is; the AI's own ideas have none. */
+  key?: string;
   firstSteps: string[];
   /** Measurable result after ~3 months. */
   outcome: string;
@@ -165,6 +169,8 @@ export interface NicheState {
   log: { date: string; text: string }[];
   startedAt: string | null;
   source: "ai" | "local";
+  /** Titles and bank keys already shown, so "other ideas" never repeats one. */
+  seen?: string[];
 }
 
 // ---------- essays ----------

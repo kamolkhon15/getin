@@ -4,14 +4,15 @@ import { one, q } from "@/server/db";
 /** Everything stored about the user, as one JSON file (right of access / portability). */
 export const GET = handle(async () => {
   const u = await requireUser();
-  const [state, memory, chat, devices, feedback] = await Promise.all([
+  const [state, memory, chat, devices, feedback, nicheIdeas] = await Promise.all([
     one("select data, rev, updated_at from user_state where user_id = $1", [u.id]),
     q("select id, category, fact, created_at, updated_at from mentor_memory where user_id = $1 order by id", [u.id]),
     q("select role, text, created_at from mentor_messages where user_id = $1 order by id", [u.id]),
     q("select tz, hour, locale, created_at from push_subscriptions where user_id = $1", [u.id]),
     q("select kind, mood, message, contact, page, created_at from feedback where user_id = $1", [u.id]).catch(() => []),
+    q("select key, sig, created_at from niche_ideas where user_id = $1 order by id", [u.id]).catch(() => []),
   ]);
-  const body = JSON.stringify({ app: "getin", exportedAt: new Date().toISOString(), account: u, state, mentorMemory: memory, mentorChat: chat, reminderDevices: devices, feedback }, null, 2);
+  const body = JSON.stringify({ app: "getin", exportedAt: new Date().toISOString(), account: u, state, mentorMemory: memory, mentorChat: chat, reminderDevices: devices, feedback, nicheIdeas }, null, 2);
   return new Response(body, { headers: { "content-type": "application/json", "content-disposition": 'attachment; filename="getin-data.json"', "cache-control": "no-store" } });
 });
 
