@@ -7,7 +7,7 @@ import { CheckCircle2, FilePlus2, Highlighter, Lightbulb, Loader2, PenLine, Spar
 import { useApp, newId } from "@/lib/store";
 import { useAI } from "@/lib/ai";
 import { PROMPTS, stats } from "@/lib/essay";
-import { checkEssay, findTopics, type TopicIdea } from "@/lib/essayCheck";
+import { checkEssay, essayKey, findTopics, type TopicIdea } from "@/lib/essayCheck";
 import type { EssayDoc, EssayReview, Locale } from "@/lib/types";
 import { Page, PageHead } from "@/components/kit";
 import { PlanEmpty } from "@/components/PlanEmpty";
@@ -65,6 +65,10 @@ export default function EssayPage() {
   const check = async () => {
     if (!saved || run || s.words < 30) return;
     const d = saved, words = s.words;
+    if (d.review?.of?.key === essayKey(d) && d.review.of.locale === l) {
+      setNote(T(l, "Текст не менялся, поэтому оценка та же. Исправь что-нибудь и проверь снова.", "Matn oʻzgarmagan, shuning uchun baho ham oʻsha. Biror joyini tuzatib, qayta tekshir.", "The text hasn't changed, so the score is the same. Edit something and check again."));
+      return;
+    }
     const ctrl = new AbortController();
     stop.current = ctrl;
     setNote(null);

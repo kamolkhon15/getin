@@ -4,9 +4,9 @@ import type { AiCheck, AiReason } from "./types";
 /**
  * "Does it sound AI-written?" Runs in the browser, free, without sending the text anywhere.
  *
- * A linear model over words, word pairs and punctuation (essay-ai-model.json), trained on ~24,000 texts: human essays by
- * school students and English learners, blogs, books and real admission essays, against text by GPT-4o, GPT-5 mini,
- * Claude, Llama, Gemma, Mistral and others. Plus rules for phrases typical of chatbots, which also explain the result.
+ * A linear model over words, word pairs and punctuation (essay-ai-model.json), trained on ~28,000 texts: human essays by
+ * school students and English learners, blogs, books, posts and real admission essays, against text by GPT-4o, GPT-5.4 mini,
+ * Claude 5.5 and 5.6, Gemini 3.8, Llama, Mistral and others. Plus rules for phrases typical of chatbots, which also explain the result.
  *
  * It is a hint, never a verdict. Numbers on essays the model had not seen are in README.md ("Проверка на ИИ").
  */
@@ -18,7 +18,7 @@ const INDEX = new Map(M.v.map((t, i) => [t, i]));
 /** Below this the estimate is noise. */
 export const MIN_WORDS = 80;
 /** Score cut-offs: past HIGH only a few percent of real admission essays get by mistake. */
-const MID = 0.6, HIGH = 1.6;
+const MID = 1, HIGH = 2.2;
 
 const TOK = /[a-z]+(?:'[a-z]+)*|[0-9]+|[.,;:!?()"-]/g;
 const norm = (t: string) =>
@@ -48,9 +48,11 @@ export function modelScore(text: string) {
 const RULES: { reason: AiReason; re: RegExp }[] = [
   { reason: "contrast", re: /\b(?:is|was|are|were|isn't|wasn't|aren't|weren't)(?: not)?(?: (?:just|only|merely|simply|about))? [^.!?;]{2,70}(?:, but|; it(?:'s| is| was)| so much as| but (?:a|an|the|also|about)) /i },
   { reason: "contrast", re: /\bnot only\b[^.!?]{3,90}\bbut also\b/i },
+  { reason: "contrast", re: /\bnot because [^.!?]{3,90}\bbut because\b|\bless about [^.!?]{2,60} than (?:about )?/i },
   { reason: "words", re: /\b(?:delv(?:e|ed|ing)|tapestry|testament to|symphony of|kaleidoscope|underscor(?:e|es|ed|ing)|pivotal|multifaceted|intricate|beacon|resonat(?:e|es|ed|ing)|foster(?:s|ed|ing)?|leverag(?:e|ed|ing)|hon(?:ed|ing) my|instilled in me|embark(?:ed|ing)?|unwavering|profound(?:ly)?|vibrant|invaluable|transformative|ever-evolving|boundless|newfound|showcas(?:e|es|ed|ing)|meticulous(?:ly)?|empower(?:s|ed|ing)?|navigat(?:e|ing) the (?:complexities|challenges)|deeper (?:understanding|appreciation)|sense of (?:purpose|belonging|responsibility|wonder|community)|intersection of|rich (?:history|heritage|culture))\b/i },
   { reason: "connector", re: /^(?:moreover|furthermore|additionally|in conclusion|ultimately|moving forward|in essence|consequently|as i look (?:toward|to|ahead)[^,]*),/i },
   { reason: "aphorism", re: /\b(?:in that (?:moment|silence|instant)|i have come to (?:understand|realize|see|believe)|little did i know|that realization|i (?:realized|discovered|learned) that [^.!?]{3,60} (?:is|are) (?:not|more|only|never)|this (?:journey|experience) (?:was not|has not|not only|taught|shaped|transformed|ignited|instilled))\b/i },
+  { reason: "aphorism", re: /\bi (?:didn't|did not) know it (?:then|yet|at the time)\b|\bsomething (?:in|inside) me (?:shifted|changed)\b|\bsomething (?:shifted|clicked)\b|\bthe quiet \w+ of\b|\bever since\.$/i },
   { reason: "triad", re: /\b[a-z]+(?:ity|ness|ion|ence|ance|ship|ment|ism|cy|ience|hood|age), (?:(?:and |a |an )?[a-z]+(?: [a-z]+)?, )?(?:and|or) (?:a |an )?[a-z]+(?: [a-z]+){0,2}\b/i },
 ];
 

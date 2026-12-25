@@ -119,16 +119,16 @@ export function AiPanel({ ai, locale: l }: { ai: AiCheck; locale: L }) {
       </section>
     );
   const at = { low: 0, mid: 1, high: 2 }[ai.level];
-  const names = [T(l, "Низкая", "Past", "Low"), T(l, "Средняя", "Oʻrta", "Medium"), T(l, "Высокая", "Yuqori", "High")];
-  const color = ["bg-mint", "bg-warn", "bg-bad"][at];
+  const names = [T(l, "Явных нет", "Yaqqoli yoʻq", "None obvious"), T(l, "Есть немного", "Biroz bor", "Some"), T(l, "Много", "Koʻp", "Many")];
+  const color = ["bg-muted", "bg-warn", "bg-bad"][at];
   return (
     <div className="space-y-4">
       <section className="card p-4 sm:p-6">
-        <p className="eyebrow">{T(l, "Похожесть на текст ИИ", "AI matniga oʻxshashlik", "Likeness to AI text")}</p>
+        <p className="eyebrow">{T(l, "Признаки текста ИИ", "AI matni belgilari", "Signs of AI text")}</p>
         <p className="mt-2 font-display text-3xl font-bold">{names[at]}</p>
         <div className="mt-4 grid grid-cols-3 gap-1.5" aria-hidden>{[0, 1, 2].map((i) => <div key={i} className={`h-2 rounded-full ${i <= at ? color : "bg-soft"}`} />)}</div>
         <p className="mt-4 text-[15px] leading-relaxed">{[
-          T(l, "Текст читается как написанный человеком.", "Matn inson yozganidek oʻqiladi.", "This reads like a person wrote it."),
+          T(l, "Проверка не нашла типичных следов чат-бота. Это не значит, что писал человек: живые личные истории от новых моделей она часто пропускает.", "Tekshiruv chat-botning odatiy izlarini topmadi. Bu matnni inson yozgan degani emas: yangi modellar yozgan jonli shaxsiy hikoyalarni u koʻpincha oʻtkazib yuboradi.", "The check found no typical chatbot traces. That doesn't mean a person wrote it: it often misses lively personal stories by new models."),
           T(l, "Есть места, которые звучат шаблонно. Перепиши их своими словами.", "Qolipga oʻxshab yangraydigan joylar bor. Ularni oʻz soʻzlaring bilan qayta yoz.", "Some places sound templated. Rewrite them in your own words."),
           T(l, "Многое звучит как у чат-бота. Если писал сам, добавь своих деталей. Если помогал ИИ, перепиши эти места заново.", "Koʻp joyi chat-botnikiga oʻxshaydi. Oʻzing yozgan boʻlsang, oʻz tafsilotlaringni qoʻsh. AI yordam bergan boʻlsa, bu joylarni qaytadan yoz.", "Much of it sounds like a chatbot. If you wrote it yourself, add your own details. If AI helped, rewrite these places from scratch."),
         ][at]}</p>
@@ -165,7 +165,7 @@ export function ReviewPanel({ doc, locale: l, waiting, tab, setTab }: { doc: Ess
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`flex-1 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-bold transition sm:text-sm ${tab === k ? "bg-ink text-paper" : "text-muted hover:text-ink"}`}>{name}</button>
         ))}
       </div>
-      {waiting && <p role="status" className="flex items-center gap-2 px-1 text-sm text-muted"><Loader2 size={15} className="shrink-0 animate-spin text-lilac" /> {r.source === "ai" ? T(l, "ИИ дописывает разбор…", "AI tahlilni yozib tugatmoqda…", "The AI is still writing the review…") : T(l, "Первые замечания готовы. Подробный разбор от ИИ придёт через минуту или две.", "Dastlabki izohlar tayyor. AI batafsil tahlili bir-ikki daqiqada keladi.", "First remarks are ready. The detailed AI review arrives in a minute or two.")}</p>}
+      {waiting && <p role="status" className="flex items-center gap-2 px-1 text-sm text-muted"><Loader2 size={15} className="shrink-0 animate-spin text-lilac" /> {r.source === "ai" ? T(l, "ИИ дописывает разбор…", "AI tahlilni yozib tugatmoqda…", "The AI is still writing the review…") : T(l, "Первые замечания готовы. Подробный разбор от ИИ обычно приходит меньше чем за минуту.", "Dastlabki izohlar tayyor. AI batafsil tahlili odatda bir daqiqadan kam vaqtda keladi.", "First remarks are ready. The detailed AI review usually takes less than a minute.")}</p>}
 
       <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
         {tab === "score" && (
