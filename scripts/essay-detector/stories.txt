@@ -1,0 +1,125 @@
+The first time I took apart a radio, I was nine, and I had no intention of putting it back together. My grandfather had given it to me because it no longer worked, which in our house meant it belonged to whoever was curious enough to open it. Inside, I found a small city: copper roads, silver towers, a single red wire that seemed to lead nowhere. I followed that wire for three days.
+
+When I finally found the broken joint, I didn't have a soldering iron, so I used a nail heated over the gas stove. My mother was not pleased. But at 7:40 that evening, a man's voice came through the static, reading the weather for Samarkand, and my grandfather laughed so hard he had to sit down.
+
+I've been following wires ever since. In ninth grade, it was the school's broken bell system. In tenth, it was a greenhouse sensor that insisted our tomatoes were living at minus forty degrees. Each time, the problem turned out to be smaller and stranger than I expected. A loose screw. A missing comma. A bird's nest.
+
+What I love about engineering isn't the moment something works. It's the hour before, when I know the answer exists and it's hiding somewhere in front of me. That hour used to frustrate me. Now I look forward to it.
+
+My grandfather passed away last winter. The radio still sits on my desk, and it still picks up only one station, and only when it rains. I could fix that. I've decided not to.
+###
+Every Saturday at six in the morning, my father and I unload melons at the Chorsu bazaar. He counts in Uzbek, I count in English, and we meet somewhere around forty.
+
+For years I was embarrassed by this. My classmates spent weekends at tutoring centers; I spent mine arguing with a man named Rustam about whether a melon was ripe. Rustam taught me to knock on the rind and listen. A hollow sound means sugar. A dull one means disappointment. I didn't know it then, but this was my first lesson in data: you gather a signal, you make a prediction, and then you cut the thing open and find out whether you were right.
+
+In tenth grade I started keeping a notebook. I wrote down the price of melons, the weather, the day of the week, and how many we sold by noon. After four months I noticed that rain on Thursday hurt us more than rain on Saturday. Nobody drives in from the villages when Thursday's roads are muddy. I showed my father a graph. He looked at it for a long time and said, "So we buy less on Friday." We did, and we threw away eleven fewer melons that week.
+
+Eleven melons is not a revolution. But I remember the quiet satisfaction of seeing something true that had been sitting in front of us for years.
+
+I want to study economics because I suspect the world is full of Thursdays: small, ignored facts that shape people's lives. I'd like to spend my life finding them. And I'd still like to be back by Saturday.
+###
+I am the translator in my family. Not officially, of course. There is no certificate, no salary, no lunch break. There is only my grandmother's hand on my elbow in the doctor's office, and the word "hypertension," which does not exist in the language she taught me.
+
+I was twelve the first time I had to translate a diagnosis. I remember looking at the doctor, then at my grandmother, and realizing that I was standing in the space between them, and that whatever I said next would become the truth. I said, "Your blood is in a hurry." She nodded. She understood perfectly.
+
+Since then, I have learned that translation is less about words than about responsibility. You choose what to carry across and what to leave behind. When I volunteer at the clinic now, I sit with patients who speak only Uzbek or Tajik and help them fill out intake forms. Some of them apologize for taking my time. I tell them I have plenty.
+
+Last spring I created a one-page glossary of forty medical terms, each explained the way I would explain it to my grandmother. The clinic printed two hundred copies. A nurse told me that patients had started asking more questions, which she considered a mixed blessing.
+
+I want to become a doctor who does not need a translator, or who at least knows when one is needed. Medicine, I think, begins in the moment someone finally understands what is happening to them. I have spent years in that moment. I would like to stay there.
+###
+Growing up in Tashkent, I was always surrounded by stories. My parents, both teachers, filled our apartment with books, and by the time I was ten I had read almost everything on the lower shelves. But it wasn't until I joined my school's debate club that I discovered what words could really do.
+
+My first debate was a disaster. I had prepared for two weeks, memorizing statistics and rehearsing in front of the mirror. When my turn came, I froze. My opponent, a confident senior, dismantled my argument in under a minute. I went home convinced that I wasn't meant for public speaking.
+
+However, something kept pulling me back. I started staying after practice to ask my coach for feedback, and I recorded myself to identify my weaknesses. Slowly, I learned that debate wasn't about winning; it was about listening. The best speakers weren't the loudest ones. They were the ones who understood their opponents well enough to respond with respect.
+
+By eleventh grade, I had become the captain of our team. I led workshops for younger students, many of whom were as nervous as I had been. One of them, Dilnoza, barely spoke during her first month. When she won her first round, I felt prouder than I had at any of my own victories.
+
+Debate has shaped the way I see the world. It has taught me to question my assumptions, to seek out perspectives different from my own, and to believe in the power of thoughtful conversation. I hope to bring this mindset to college, where I plan to study political science and continue learning from the people around me.
+###
+ok so I should probably start with the chickens. We have fourteen of them and I'm the one who feeds them before school because my brother says he's allergic, which he is not.
+
+Last year three of them got sick in one week. My mom thought it was the food. I thought it was the water because the bucket was near the shed where my dad keeps paint. We argued about it for like two days. Then I did a dumb little experiment: I gave half of them water from the kitchen and half from the bucket and wrote it down on the back of my math notebook. By Thursday it was pretty obvious.
+
+I didn't feel like a scientist or anything. Mostly I felt annoyed that nobody believed me before. But I kept the notebook page, and I started writing down other stuff too. How many eggs when it's hot. How long the bus really takes. My friends think it's weird and they're kind of right.
+
+What I figured out is that I don't trust things until I check them. That's a bit of a problem sometimes, my teachers don't love it. My chemistry teacher told me "not everything is a debate, Aziz." But then she let me redo the lab when I said the numbers looked wrong, and they were wrong, the scale was broken.
+
+So I want to study biology, probably something with animals and disease. I don't have a big story about saving someone's life. I have fourteen chickens, well, thirteen now, and a notebook, and I want to know why.
+###
+My journey into the world of computer science began with a simple question: why does our village lose power every Tuesday? What started as mild annoyance soon became an obsession. I began recording every outage in a spreadsheet, noting the time, duration, and weather conditions. After three months, a pattern emerged. The outages coincided with irrigation schedules, when dozens of water pumps switched on at once.
+
+Armed with this insight, I taught myself Python through free online courses and built a simple tool that predicted when the grid would be overloaded. I presented my findings to the local council, expecting polite indifference. Instead, they agreed to stagger the pump schedules. Within a month, outages had dropped by more than half.
+
+This experience transformed my understanding of technology. Code was no longer an abstract set of instructions on a screen; it was a bridge between a problem and the people living with it. I realized that the most meaningful innovations do not always come from cutting-edge laboratories. Sometimes they come from paying close attention to the ordinary.
+
+Since then, I have founded a coding club at my school, where twenty-five students meet every week to tackle challenges in our community. Together, we have built a bus tracker, a library catalogue, and an app that helps farmers check market prices. Watching my peers discover their own potential has been just as rewarding as any technical achievement.
+
+As I look toward the future, I am eager to join a community of thinkers who share my belief that technology should serve people. I am ready to learn, to contribute, and to keep asking simple questions.
+###
+There is a crack in the ceiling above my bed that looks exactly like the coast of Norway. I know this because I once spent a week with the flu and an atlas.
+
+I have never been to Norway. I have never been anywhere, really, except Bukhara for my cousin's wedding. But I've always collected places the way other people collect coins. I know that Lesotho is entirely inside South Africa, that Tristan da Cunha has one policeman, that there's a village in Italy where the sun doesn't rise for eighty-three days, so the residents built a mirror on the mountain.
+
+That mirror is my favorite thing in the world. Someone looked at a problem as large as the sun and decided to solve it with a reflective sheet of steel.
+
+In our city, the problem is dust. In August it settles on the windows, the laundry, the bread. Two years ago I started mapping it: I taped white cards outside the windows of twelve friends and photographed them each week. The cards near the canal stayed clean. The cards near the new construction site turned brown in two days. I brought the pictures to our geography teacher, who brought them to the district office, who thanked us and did nothing.
+
+So we planted trees. Nine of them, mulberries, in a line between the site and the school. Six survived. They're about as tall as I am now, which isn't saying much.
+
+I'd like to study urban planning. I don't imagine I'll ever fix the dust. But I think about that mirror a lot, and about the person who first said it out loud and waited to see if anybody would laugh.
+###
+I have wanted to study psychology since I noticed that my little sister lies better when she is hungry. She was five; I was thirteen and keeping score. It turned out there is a real literature on self-control and glucose, and that much of it does not replicate. Reading about the failed replications was, for me, more exciting than the original claim. I had assumed that science was a pile of answers. It looked more like an argument that never quite ended.
+
+To explore this further, I read Daniel Kahneman's Thinking, Fast and Slow and then, on my teacher's advice, several critiques of the priming studies it describes. I became interested in how a finding can feel true long before it is shown to be true. For a school project I tried to reproduce the anchoring effect with sixty classmates, asking them to estimate the length of the Amu Darya after seeing either a high or a low number. The effect appeared, but it was half the size I had read about. My sample was small and my classmates were bored, and working out which of these mattered more taught me a great deal about design.
+
+I also completed an online course in statistics and now help younger students with probability. Explaining a p-value to a fifteen-year-old is a good test of whether you understand it yourself. I did not, at first.
+
+At university I hope to study memory and decision-making, particularly in children. I am drawn to courses with a strong research component, because the questions that interest me most are the ones where the evidence is still being argued over.
+###
+My phone alarm is labeled "bread." It goes off at 4:50, and by 5:15 I am in the bakery with my aunt, sliding dough against the wall of the tandoor. You have about one second to do it. Too slow and you burn your arm, too gentle and the bread falls into the ashes. I have a scar for each mistake. There are four.
+
+People ask if I'm tired at school. I am. But something happens in that hour that I haven't found anywhere else. Nobody talks. My aunt hums. The dough does what it does, and all my worries about exams and money get smaller.
+
+Last year our flour supplier raised the price twice in a month. My aunt wanted to make the loaves smaller. I asked her to let me look at the numbers first. I'm good with numbers, not because I'm gifted but because I've been giving change to impatient people since I was eight. I found that we were losing more money on the unsold evening bread than on the flour. So we stopped baking at five and started taking orders by Telegram. Smaller batch, no waste, same size loaf.
+
+My aunt told the neighbors I was a genius. I told them I'd just counted.
+
+I want to study business, but not the kind with glass towers. I'm interested in the bakeries, the repair shops, the woman who sells socks by the metro. Most of the economy I know is made of people like that, and most of them are one bad month from closing. I'd like to learn how to make that month less dangerous.
+
+The alarm will still be set. I'll just have to find a tandoor.
+###
+When I was a child, my grandmother told me that every carpet has one deliberate mistake, because only God makes perfect things. I spent hours looking for the mistake in ours. I never found it, and she never told me where it was.
+
+I thought about that carpet when I failed my first math olympiad. I had studied for a year, solved hundreds of problems, and still came in forty-first out of fifty. I didn't tell anyone for two days. Then I opened my notebook and went through my solutions line by line, looking for the place where the pattern broke. It was in problem two: I had assumed something I was supposed to prove.
+
+That habit of assuming, I realized, was everywhere. I assumed my best friend was angry with me when she was just tired. I assumed that asking questions in class made me look slow. So I began a small experiment. Each week I wrote down one assumption and tried to prove it wrong. I was wrong about the cafeteria lady, who isn't mean but partly deaf. I was wrong about poetry.
+
+The following year, I placed seventh. I was happy about it, but I was happier about the page in my notebook titled "Things I was wrong about," which had reached fifty-two entries.
+
+Mathematics appeals to me because it is honest. It doesn't care how confident you are. You can't charm a proof. At the same time, it leaves room for beauty, for the elegant step that makes a whole page unnecessary.
+
+I still haven't found the mistake in the carpet. I'm no longer sure there is one. But I'm glad she made me look.
+###
+I want to go to your university because it is a place where I can grow. I read about the program and I really liked that students can start research in the first year. In my school we do not have a laboratory, only a room with old microscopes, and two of them work.
+
+My name is Sardor and I am from Namangan. I like biology since 7th grade when our teacher showed us onion cells. It was a simple lesson, but I remember that I went home and wanted to see everything under the microscope. Salt, hair, a wing of a fly. My father bought me a small microscope from the market, and I made a notebook with drawings.
+
+In 10th grade I took part in the regional olympiad and got third place. After that I started a small club for younger students. We meet on Wednesdays. There are usually eight or nine children, sometimes only three. We look at water from different places and compare it. Once we found that water from one well had many more bacteria, and we told the neighbors about it. They started to boil it.
+
+I am not the best student in my city and my English is still improving. But I am patient and I finish what I start. I think this is important in science, because many experiments do not work the first time.
+
+At your university I would like to join Professor Chen's group, which studies water quality. I hope to learn modern methods and later bring them back to my region, where clean water is still a problem for many families.
+###
+The debate ended at 9:14 p.m., and I had lost, and I was grinning.
+
+To explain why, I have to go back to September, when Mr. Karimov paired me with Timur. Timur and I agreed on nothing. He thought zoos were cruel; I'd spent every birthday at one. He alphabetized his notes. I wrote mine on my hand. For the first month we practiced in a kind of polite cold war.
+
+Then the regional topic came out: "This house would ban homework." We drew the side neither of us believed in, and for the first time we had a common enemy, which was our own opinion. We stayed in the library until the guard turned off the lights. We found a study from Finland, and then a study that disagreed with the study from Finland. Timur built the structure. I built the jokes. Somewhere around the third week I noticed that I'd stopped waiting for him to finish so I could talk.
+
+In the final, the other team was simply better. Their second speaker had an answer to everything. But in the last rebuttal, Timur used one of my jokes, badly, and I used one of his alphabetized statistics, and I thought: we've traded brains.
+
+I still love zoos. He still thinks they're cruel. But last month he came with me to one, with a notebook, and we argued in front of the giraffes for two hours. I went home and rewrote my position on enclosures. He admitted the giraffe looked fairly content.
+
+I'm looking for more people like Timur. I suspect a college campus is a good place to start.

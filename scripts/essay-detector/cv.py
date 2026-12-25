@@ -1,35 +1,66 @@
-import pandas as pd,numpy as np,sys,random,os,pickle
+"""Honest numbers: every text is scored by a model that has not seen it. Writes held-out scores to oof.json (python cv.py)."""
+import json, random, re
+import numpy as np, pandas as pd, scipy.sparse as sp
+from joblib import Parallel, delayed
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import roc_auc_score
-from joblib import Parallel,delayed
-from prep import toks,cut
-import scipy.sparse as sp
-def an(t):
-    w=toks(t); return w+[a+' '+b for a,b in zip(w,w[1:])]
-d=pd.read_pickle('train.pkl');e=pd.read_pickle('eval.pkl')
-d=d[~d.src.isin(['a_text-davinci-003','a_falcon_180b_v1'])].sample(24000,random_state=3)
-dom=e[e.src.isin(['Real College Essays','coll85','Fake College Essays - GPT3','Fake College Essays - GPT3 Prompt Engineered','Real TOEFL','Fake TOEFL - GPT4 - PE'])].copy()
-dom['k']=dom.text.str.lower().str.replace(r'\W+','',regex=True).str[:120]; print('dups',dom.k.duplicated().sum()); dom=dom.drop_duplicates('k').reset_index(drop=True)
-R=random.Random(5)
-def windows(t,n=6): return [t]+[cut(t,R) for _ in range(n)]
-def l2(X): return sp.diags(1/np.maximum(np.sqrt(np.asarray(X.multiply(X).sum(1)).ravel()),1e-9))@X
-def pr(X): X=X.tocsr().astype(np.float64);X.data=1+np.log(X.data);return l2(X)
-def fit(trd,trdom,C,wd,K,seed=0):
-    aug=[(w,y) for t,y in zip(trdom.text,trdom.y) for w in windows(t)]
-    texts=list(trd.text)+[a for a,_ in aug];y=np.r_[trd.y.values,[b for _,b in aug]]
-    sw=np.r_[np.ones(len(trd)),np.full(len(aug),wd)]
-    cv=CountVectorizer(analyzer=an,min_df=40,dtype=np.float32);A=cv.fit_transform(texts)
-    df=np.asarray((A>0).mean(0)).ravel();keep=np.sort(np.argsort(-df)[:K]);X=pr(A[:,keep])
-    c=LogisticRegression(C=C,max_iter=150,tol=1e-3).fit(X,y,sample_weight=sw)
-    return cv,keep,c
-def score(m,texts): cv,keep,c=m;return c.decision_function(pr(cv.transform(texts)[:,keep]))
-if __name__=='__main__':
-    fold=np.random.RandomState(1).permutation(len(dom))%4
-    def run(C,wd,K,f):
-        m=fit(d,dom[fold!=f],C,wd,K);return f,score(m,dom.text[fold==f])
-    for C,wd,K in ((1,6,5000),(4,6,5000)):
-        z=np.zeros(len(dom))
-        for f,s in Parallel(4)(delayed(run)(C,wd,K,f) for f in range(4)): z[fold==f]=s
-        dom['z']=z;print('\nC',C,'wd',wd,'K',K,'AUC all',round(roc_auc_score(dom.y,z),4),'college',round(roc_auc_score(*[dom[dom.src.str.contains('ollege|coll')][k] for k in('y','z')]),4))
-        print(dom.groupby('src').z.describe(percentiles=[.05,.1,.5,.9,.95,.98]).round(2).drop(columns=['mean','std']).to_string())
+from prep import cut, toks
+
+R = random.Random(5)
+
+def grams(t):
+    w = toks(t)
+    return w + [a + " " + b for a, b in zip(w, w[1:])]
+
+def load():
+    d, e = pd.read_pickle("train.pkl"), pd.read_pickle("eval.pkl")
+    d = d[~d.src.isin(["a_text-davinci-003", "a_falcon_180b_v1"])].sample(24000, random_state=3)
+    # Reddit posts and their GPT-5 mini versions: first-person writing.
+    rows = []
+    for r in pd.read_parquet("data/tw.parquet").itertuples():
+        if 80 <= len(r.output.split()) <= 900:
+            rows.append((cut(r.output, R), 0, "h_reddit"))
+            c = [c for c in r.completions if c["k"] == 4] or list(r.completions)
+            if len(c[0]["text"].split()) >= 80: rows.append((cut(c[0]["text"], R), 1, "a_reddit"))
+    base = pd.concat([d, pd.DataFrame(rows, columns=["text", "y", "src"])])
+    # Admission and TOEFL essays, the closest to what students check here.
+    dom = e[e.src.isin(["Real College Essays", "coll85", "Fake College Essays - GPT3", "Fake College Essays - GPT3 Prompt Engineered", "Real TOEFL", "Fake TOEFL - GPT4 - PE"])].copy()
+    dom = dom[~dom.text.str.lower().str.replace(r"\W+", "", regex=True).str[:120].duplicated()].reset_index(drop=True)
+    # School essays by models of late 2026, and personal stories by Claude Opus 5.6.
+    new = pd.read_csv("data/drop_ai.csv")[["model", "text"]]
+    stories = [t.strip() for t in open("stories.txt").read().split("###")]
+    return base, dom, new, stories
+
+def counts(X):
+    X = X.tocsr().astype(np.float64)
+    X.data = 1 + np.log(X.data)
+    return sp.diags(1 / np.maximum(np.sqrt(np.asarray(X.multiply(X).sum(1)).ravel()), 1e-9)) @ X
+
+def fit(base, dom, new, stories, C=1, K=8000):
+    extra = [(w, y, 6) for t, y in zip(dom.text, dom.y) for w in [t] + [cut(t, R) for _ in range(6)]]
+    extra += [(w, 1, 6) for t in new for w in (t, cut(t, R), cut(t, R))]
+    extra += [(w, 1, 6) for t in stories for w in [t] * 10 + [cut(t, R) for _ in range(20)]]
+    x, y, weight = zip(*extra)
+    cv = CountVectorizer(analyzer=grams, min_df=40, dtype=np.float32)
+    A = cv.fit_transform(list(base.text) + list(x))
+    keep = np.sort(np.argsort(-np.asarray((A > 0).mean(0)).ravel())[:K])
+    c = LogisticRegression(C=C, max_iter=200, tol=1e-3).fit(counts(A[:, keep]), np.r_[base.y.values, y], sample_weight=np.r_[np.ones(len(base)), weight])
+    return cv, keep, c
+
+def score(m, texts):
+    cv, keep, c = m
+    return c.decision_function(counts(cv.transform(texts)[:, keep]))
+
+if __name__ == "__main__":
+    base, dom, new, stories = load()
+    models = sorted(new.model.unique())
+    held = base[base.src == "h_persuade_corpus"].sample(800, random_state=2)
+    fold = np.random.RandomState(1).permutation(len(dom)) % 4
+    def run(f):
+        # Each fold also hides one whole AI model, a quarter of the stories and of the held-out school essays.
+        hs = held.iloc[f::4]
+        m = fit(base[~base.index.isin(hs.index) | (base.src != "h_persuade_corpus")], dom[fold != f], new[new.model != models[f]].text, [s for i, s in enumerate(stories) if i % 4 != f])
+        out = [(t, s, "real" if y == 0 else "ai") for t, s, y in zip(dom.text[fold == f], dom.src[fold == f], dom.y[fold == f])]
+        out += [(t, models[f], "ai") for t in new[new.model == models[f]].text] + [(t, "stories", "ai") for t in stories[f::4]] + [(t, "school", "real") for t in hs.text]
+        return [{"t": t, "s": s, "k": k, "z": float(z)} for (t, s, k), z in zip(out, score(m, [o[0] for o in out]))]
+    json.dump([r for part in Parallel(4)(delayed(run)(f) for f in range(4)) for r in part], open("oof.json", "w"))
