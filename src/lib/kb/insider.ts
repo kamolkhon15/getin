@@ -14,6 +14,8 @@ export interface Insider {
   text: L3;
   tags: string[];
   source: { title: string; url: string };
+  /** The knowledge base already has a fuller card on this: only a warning, not a card. */
+  noCard?: boolean;
   /** Not about any one university: left out on a university's own page. */
   wide?: boolean;
   /** After this day the item is history (a deadline has passed). */
@@ -258,9 +260,60 @@ export const INSIDER: Insider[] = [
     source: { title: "Stanford: International Applicants", url: "https://admission.stanford.edu/apply/international/" },
     when: ({ profile, unis }) => (profile.grade >= 11 && unis.some((u) => u.country === "US") ? 1 : 0),
   },
+  {
+    id: "home-uni-first",
+    title: { ru: "Поступил в вуз дома, и на первый курс MIT подать уже нельзя", en: "Enrol at home first, and MIT's first-year application is closed to you", uz: "Avval uyda oliygohga kirsang, MIT birinchi kursiga topshira olmaysan" },
+    text: {
+      ru: "MIT пишет: если ты уже зачислен в другой вуз, заявка первокурсника не для тебя, а перевод возможен только после года учёбы. Harvard принимает переводом около 12 человек в год. Если цель топ США, а с первого раза не вышло, безопаснее gap year с проектом и новая заявка, чем «пока поучусь дома». Перед тем как подписывать контракт с местным вузом, проверь правило first-year на сайте каждого вуза из списка.",
+      en: "MIT says the first-year application isn't for anyone already enrolled at another institution, and you can only transfer after a year of study. Harvard takes about 12 transfers a year. If you aim for the top US universities and miss the first time, a gap year with a project and a new application is safer than “I'll study at home for now”. Before you sign a contract with a local university, check the first-year rule at each one on your list.",
+      uz: "MIT yozadi: boshqa oliygohga qabul qilingan boʻlsang, birinchi kurs arizasi sen uchun emas, transfer esa faqat bir yil oʻqigach mumkin. Harvard transfer orqali yiliga 12 ga yaqin odam oladi. Maqsad AQSH topi boʻlsa va birinchi safar chiqmasa, «hozircha uyda oʻqib turaman»dan koʻra loyihali gap year va yangi ariza xavfsizroq. Mahalliy oliygoh bilan shartnoma imzolashdan oldin roʻyxatingdagi har universitetning first-year qoidasini tekshir.",
+    },
+    tags: ["поступить дома", "учусь в вузе", "уже студент", "год в вузе", "запасной вуз", "transfer", "first-year", "mit", "oliygohda oʻqiyapman", "talabaman"],
+    source: { title: "MIT: First-year eligibility", url: "https://mitadmissions.org/apply/firstyear/first-year-eligibility/" },
+    when: ({ uz, unis, profile }) => (uz && unis.some((u) => u.country === "US") ? (profile.grade >= 11 ? 2 : 1) : 0),
+  },
+  {
+    id: "sat-state-grant",
+    title: { ru: "SAT от 1200 даёт дополнительный госгрант дома", en: "SAT 1200+ can earn an extra state grant at home", uz: "SAT 1200+ uyda qoʻshimcha davlat granti beradi" },
+    text: {
+      ru: "В приёме 2026/27 абитуриент с SAT от 1200 мог попасть в государственный вуз Узбекистана по дополнительному гранту, если математика и иностранный язык входят в экзамены этой специальности. Баллы надо отправить из College Board по коду 35787, скриншоты не принимают. Доставка идёт около 10 рабочих дней, а регистрация была 5–25 июня. Это бесплатный запасной вариант к зарубежному списку. Правила следующего года сверь на gov.uz.",
+      en: "In the 2026/27 admissions an applicant with SAT 1200+ could enter an Uzbek state university on an additional grant if maths and a foreign language are among that programme's exams. Scores must be sent from the College Board to code 35787; screenshots aren't accepted. Delivery takes about 10 working days and registration ran 5–25 June. It is a free safety option beside your list abroad. Check next year's rules on gov.uz.",
+      uz: "2026/27 qabulida SAT 1200+ natijali abituriyent davlat oliygohiga qoʻshimcha grant asosida kirishi mumkin edi, agar matematika va xorijiy til shu yoʻnalish imtihonlariga kirsa. Ball College Board dan 35787 kodi bilan yuboriladi, skrinshot olinmaydi. Yetkazish 10 ish kuniga yaqin, roʻyxat 5–25-iyunda edi. Bu xorijiy roʻyxatingga bepul zaxira. Keyingi yil qoidalarini gov.uz da tekshir.",
+    },
+    tags: ["госгрант", "грант дома", "государственный вуз", "запасной вариант", "sat 1200", "davlat granti", "zaxira", "35787", "safety"],
+    source: { title: "Gov.uz: SAT imtiyozi", url: "https://gov.uz/en/uzbmb/news/view/174891" },
+    wide: true,
+    when: ({ uz, score }) => (uz && (score("SAT") ?? 0) >= 1200 ? 2 : 0),
+  },
+  {
+    id: "china-exam",
+    title: { ru: "Стипендия Китая: без экзамена CSCA заявку не примут", en: "Chinese government scholarship: no CSCA exam, no application", uz: "Xitoy stipendiyasi: CSCA imtihonisiz ariza oʻtmaydi" },
+    text: {
+      ru: "На бакалавриат по стипендии CSC нужен отдельный экзамен CSCA, SAT его не заменяет. Математику, физику и химию можно сдавать на английском. Сессии в январе, марте, апреле, июне и декабре. Узнай у вуза, какие предметы ему нужны, и запишись до того, как закроется приём.",
+      en: "A bachelor's CSC scholarship needs a separate exam, the CSCA, and the SAT doesn't replace it. Maths, physics and chemistry can be taken in English. Sessions are in January, March, April, June and December. Ask the university which subjects it wants and register before its deadline.",
+      uz: "CSC stipendiyasi bilan bakalavriatga alohida CSCA imtihoni kerak, SAT uning oʻrnini bosmaydi. Matematika, fizika va kimyoni inglizcha topshirsa boʻladi. Sessiyalar yanvar, mart, aprel, iyun va dekabrda. Universitetdan qaysi fanlar kerakligini soʻra va qabul yopilishidan oldin yozil.",
+    },
+    tags: [],
+    noCard: true,
+    source: { title: "Shanghai.gov.cn: CSCA", url: "https://english.shanghai.gov.cn/en-Individuals-Education-CSCA/20260813/9565875c1c214744971b07e9236da16f.html" },
+    when: ({ unis }) => (unis.some((u) => u.country === "CN") ? 3 : 0),
+  },
+  {
+    id: "pearson-school",
+    title: { ru: "Стипендию Pearson (Торонто) начинает школа, и только для одного", en: "Toronto's Pearson award starts at your school, for one student only", uz: "Pearson (Toronto) stipendiyasini maktab boshlaydi, faqat bitta oʻquvchiga" },
+    text: {
+      ru: "Полную стипендию Lester B. Pearson нельзя просто попросить: тебя выдвигает школа, один ученик в год. Для набора 2027 срок был 9 октября, и до него же школа должна зарегистрироваться. Поговори с директором ещё в августе выпускного класса, первым.",
+      en: "You can't simply apply for the full Lester B. Pearson scholarship: your school nominates you, one student a year. For the 2027 intake the deadline was 9 October, and the school had to be registered by then too. Talk to your principal in August of your final year, before anyone else does.",
+      uz: "Toʻliq Lester B. Pearson stipendiyasini shunchaki soʻrab boʻlmaydi: seni maktab koʻrsatadi, yiliga bitta oʻquvchi. 2027-yil qabulida muddat 9-oktyabr edi, maktab ham shu kungacha roʻyxatdan oʻtishi kerak. Bitiruv sinfi avgustida direktor bilan birinchi boʻlib gaplash.",
+    },
+    tags: [],
+    noCard: true,
+    source: { title: "U of T: Lester B. Pearson", url: "https://future.utoronto.ca/scholarships/lester-b-pearson-international-scholarship-program" },
+    when: ({ has, profile }) => (has("toronto").length ? (profile.needsFinancialAid ? 3 : 2) : 0),
+  },
 ];
 
-export const INSIDER_CARDS: KbCard[] = INSIDER.map((x) => ({ id: x.id, topic: "insider", title: x.title.ru, text: x.text.ru, tags: x.tags, links: [x.source] }));
+export const INSIDER_CARDS: KbCard[] = INSIDER.filter((x) => !x.noCard).map((x) => ({ id: x.id, topic: "insider", title: x.title.ru, text: x.text.ru, tags: x.tags, links: [x.source] }));
 export const insiderIn = (l: Locale) => Object.fromEntries(INSIDER.map((x) => [x.id, { title: x.title[l], text: x.text[l] }]));
 
 export interface Trap { id: string; title: string; text: string; source: { title: string; url: string }; weight: number; wide: boolean }
