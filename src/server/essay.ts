@@ -82,7 +82,7 @@ Score each criterion 0-100. Anchors: 35 weak, 50 typical first draft, 65 decent,
 Criteria: ${Object.entries(RUBRIC[x.kind]).map(([k, [, d]]) => `${k} (${d})`).join("; ")}.
 
 Rules:
-- Be brief: one or two short sentences per remark.
+- Be brief: one or two short sentences per remark, the whole answer under 700 words.
 - Every remark is about THIS text. Quotes are copied from the essay character for character, 3 to 25 words.
 - Never write the essay for the student. "fix" is allowed only for spelling, grammar and punctuation. For everything else say what to do and what to ask themselves, with no ready sentence.
 - marks: real language mistakes first (articles, tenses, prepositions, word choice, word order), then clichés, vague places, broken logic. Do not invent mistakes and do not mark a correct phrase.
@@ -93,10 +93,10 @@ Write all explanations in ${LANG[x.locale]}. Quotes stay in the essay's language
 JSON:
 {"verdict": "2 sentences: the main strength and the main thing to do next",
 "scores": {${Object.keys(RUBRIC[x.kind]).map((k) => `"${k}": [number, "one short reason"]`).join(", ")}},
-"strengths": ["2-3 items"],
 "fixes": [{"issue": "short name", "how": "concrete instruction", "quote": "excerpt or empty"}] (3-5, most important first),
-"marks": [{"cat": "grammar|spelling|punctuation|cliche|vague|style|logic", "quote": "excerpt", "fix": "corrected excerpt, language mistakes only", "why": "short reason"}] (up to 10),
 "ideas": [{"title": "3-6 words", "text": "2 sentences: what to try and why it would work"}] (3-4),
+"marks": [{"cat": "grammar|spelling|punctuation|cliche|vague|style|logic", "quote": "excerpt", "fix": "corrected excerpt, language mistakes only", "why": "short reason"}] (up to 6, the most important; simple typos are found elsewhere),
+"strengths": ["2-3 items"],
 "questions": ["3 questions that make them dig deeper"],
 "generic": [{"quote": "excerpt", "note": "how to make it theirs"}]}`;
 }
@@ -169,15 +169,15 @@ async function ask<T>(prompt: string, maxTokens: number, userId: string, signal:
         ).finalMessage();
         text = (msg.content as Anthropic.Beta.BetaContentBlock[]).map((b) => (b.type === "text" ? b.text : "")).join("");
       } else {
-        // No hidden thinking: with it the free model stays silent for a minute and gets cut off.
+        // No hidden thinking: with it a free model stays silent for a minute and gets cut off. The first model of the list (GLM) cannot turn it off, so start from the second.
         const messages = [{ role: "system" as const, content: SYSTEM }, { role: "user" as const, content: prompt }];
         try {
-          text = (await openaiChat(p, { messages, maxTokens, json: true, effort: "none", trace, signal, onText: grow })).text;
+          text = (await openaiChat(p, { messages, maxTokens, json: true, effort: "none", skip: 1, trace, signal, onText: grow })).text;
         } catch (e) {
           // Not every free model supports JSON mode.
           if (!(e instanceof LlmError) || e.code !== "bad_request") throw e;
           text = "";
-          text = (await openaiChat(p, { messages, maxTokens, effort: "none", trace, signal, onText: grow })).text;
+          text = (await openaiChat(p, { messages, maxTokens, effort: "none", skip: 1, trace, signal, onText: grow })).text;
         }
       }
       const data = usable();
