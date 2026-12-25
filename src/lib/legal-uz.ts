@@ -4,7 +4,7 @@
  */
 import { OPERATOR, type LegalDoc } from "./legal";
 
-export const LEGAL_DATE_UZ = "2026-yil 24-dekabr";
+export const LEGAL_DATE_UZ = "2026-yil 25-dekabr";
 
 const O = OPERATOR;
 
@@ -55,7 +55,7 @@ const offer: LegalDoc = {
         "5.1. Xizmat tavsiyalari, shu jumladan AI mentor javoblari axborot va taʼlim xarakteriga ega. Ular qabul kafolati, universitetlarning rasmiy pozitsiyasi, yuridik, moliyaviy yoki tibbiy maslahat emas.",
         "5.2. AI mentor javoblari avtomatik yaratiladi va xatolar yoki eskirgan maʼlumotlarni oʻz ichiga olishi mumkin. Talablar, muddatlar va oʻqish narxini Foydalanuvchi universitetlar va imtihon tashkilotchilarining rasmiy saytlarida tekshirishi shart.",
         "5.3. Qabul, universitet tanlash, hujjat topshirish va xarajatlar haqidagi qarorlarni Foydalanuvchi (voyaga yetmaganlar uchun qonuniy vakil ham) mustaqil qabul qiladi.",
-        "5.4. AI mentor ishlashi uchun Operator uchinchi tomon AI provayderlaridan foydalanadi (Groq, Cerebras, OpenRouter, Anthropic va boshqalar, roʻyxat Maxfiylik siyosatida). Javob tayyorlash uchun Foydalanuvchi xabarlari va profilning kerakli maʼlumotlari ularga uzatiladi. Provayderlar bilan shartnomalar tarafi Operator boʻlib, provayderlarni tanlash uchun Foydalanuvchi oldida javobgar. Operator provayderlarning limitlari yoki nosozliklari sababli AI funksiyalarining vaqtincha ishlamasligi uchun javobgar emas.",
+        "5.4. AI mentor ishlashi uchun Operator uchinchi tomon AI provayderlaridan foydalanadi (Groq, Cerebras, OpenRouter, Cloudflare, Anthropic va boshqalar, roʻyxat Maxfiylik siyosatida). Javob tayyorlash uchun Foydalanuvchi xabarlari va profilning kerakli maʼlumotlari ularga uzatiladi. Provayderlar bilan shartnomalar tarafi Operator boʻlib, provayderlarni tanlash uchun Foydalanuvchi oldida javobgar. Operator provayderlarning limitlari yoki nosozliklari sababli AI funksiyalarining vaqtincha ishlamasligi uchun javobgar emas.",
         "5.5. Tadbirlar haqidagi maʼlumotlar ochiq manbalardan, jumladan ommaviy Telegram kanallari va tashkilotchilar saytlaridan yigʻiladi. Operator ushbu tadbirlarning tashkilotchisi emas va ularning oʻtkazilishi, oʻzgarishi yoki bekor qilinishi uchun javobgar emas.",
       ],
     },
@@ -190,7 +190,7 @@ const privacy: LegalDoc = {
         "6.1. Biz shaxsga doir maʼlumotlarni sotmaymiz. Foydali takliflarni, shu jumladan hamkorlarning takliflarini oʻzimiz yuboramiz, aloqa maʼlumotlaringni esa hamkorlarga (masalan, repetitorlarga) faqat sening alohida roziliging bilan beramiz.",
         "6.2. Alohida roziliksiz biz maʼlumotlarni faqat Xizmat ularsiz ishlamaydigan pudratchilarga, shartnoma asosida va eng kam zarur hajmda uzatamiz:",
         [
-          "AI mentor javoblari va boshqa AI funksiyalari uchun sunʼiy intellekt texnologiyalari provayderlariga: Groq, Inc. (AQSH); ulanganda Cerebras Systems, Inc. (AQSH), OpenRouter, Inc. (AQSH, soʻrovni tanlangan modelning ishlab chiquvchisiga uzatadi) va Anthropic PBC (AQSH). Xabar matni, suhbat tarixi va javob uchun kerakli profil maʼlumotlari (sinf, ballar, imtihonlar, faoliyat, maqsadlar, tanlangan universitetlar) uzatiladi. Ism, kontaktlar va ota-onalar maʼlumotlarini javob uchun kerak boʻlmasa, uzatmaslikka harakat qilamiz;",
+          "AI mentor javoblari va boshqa AI funksiyalari uchun sunʼiy intellekt texnologiyalari provayderlariga: Groq, Inc. (AQSH); ulanganda Cerebras Systems, Inc. (AQSH), OpenRouter, Inc. (AQSH, soʻrovni tanlangan modelning ishlab chiquvchisiga uzatadi), Cloudflare, Inc. (AQSH) va Anthropic PBC (AQSH). Xabar matni, suhbat tarixi va javob uchun kerakli profil maʼlumotlari (sinf, ballar, imtihonlar, faoliyat, maqsadlar, tanlangan universitetlar) uzatiladi. Ism, kontaktlar va ota-onalar maʼlumotlarini javob uchun kerak boʻlmasa, uzatmaslikka harakat qilamiz;",
           "maʼlumotlarni saqlash va sayt ishlashi uchun xosting va bulut provayderlariga;",
           "bildirishnomalarni yoqsang, bildirishnoma yuborish xizmatlariga.",
         ],
@@ -278,7 +278,7 @@ const consent: LegalDoc = {
     {
       h: "4. Transchegaraviy uzatish",
       p: [
-        "Maʼlumotlarimni faqat Xizmat ishlashi uchun Oʻzbekiston Respublikasidan tashqariga Maxfiylik siyosatida koʻrsatilgan sunʼiy intellekt texnologiyalari provayderlariga (Groq, Inc., Cerebras Systems, Inc., OpenRouter, Inc., Anthropic PBC, AQSH) va bulut infratuzilmasiga uzatishga roziman.",
+        "Maʼlumotlarimni faqat Xizmat ishlashi uchun Oʻzbekiston Respublikasidan tashqariga Maxfiylik siyosatida koʻrsatilgan sunʼiy intellekt texnologiyalari provayderlariga (Groq, Inc., Cerebras Systems, Inc., OpenRouter, Inc., Cloudflare, Inc., Anthropic PBC, AQSH) va bulut infratuzilmasiga uzatishga roziman.",
       ],
     },
     {

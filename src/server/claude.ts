@@ -3,6 +3,8 @@ import { providers } from "./llm";
 
 /** Server-side Claude settings. Everything is driven by env vars, so prod/dev/cost tuning needs no code change. */
 export function aiConfig() {
+  // These free quotas give some 50 answers a day for the whole site, so one student must not use them all.
+  const scarce = providers().every((p) => p.id === "openrouter" || p.id === "cloudflare");
   return {
     /** Any AI provider configured (Claude or a free one). */
     enabled: providers().length > 0,
@@ -12,8 +14,8 @@ export function aiConfig() {
     model: process.env.MENTOR_MODEL || "claude-opus-5-5",
     effort: (process.env.MENTOR_EFFORT || "medium") as "low" | "medium" | "high",
     webSearch: process.env.MENTOR_WEB_SEARCH !== "0" && !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN),
-    mentorDaily: Number(process.env.MENTOR_DAILY_LIMIT || 40),
-    aiDaily: Number(process.env.AI_DAILY_LIMIT || 30),
+    mentorDaily: Number(process.env.MENTOR_DAILY_LIMIT || (scarce ? 12 : 40)),
+    aiDaily: Number(process.env.AI_DAILY_LIMIT || (scarce ? 6 : 30)),
   };
 }
 
