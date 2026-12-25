@@ -172,12 +172,12 @@ async function ask<T>(prompt: string, maxTokens: number, userId: string, signal:
         // No hidden thinking: with it a free model stays silent for a minute and gets cut off. The first model of the list (GLM) cannot turn it off, so start from the second.
         const messages = [{ role: "system" as const, content: SYSTEM }, { role: "user" as const, content: prompt }];
         try {
-          text = (await openaiChat(p, { messages, maxTokens, json: true, effort: "none", skip: 1, trace, signal, onText: grow })).text;
+          text = (await openaiChat(p, { messages, maxTokens, json: true, effort: "none", skip: 1, visibleMs: 150_000, trace, signal, onText: grow })).text;
         } catch (e) {
           // Not every free model supports JSON mode.
           if (!(e instanceof LlmError) || e.code !== "bad_request") throw e;
           text = "";
-          text = (await openaiChat(p, { messages, maxTokens, effort: "none", skip: 1, trace, signal, onText: grow })).text;
+          text = (await openaiChat(p, { messages, maxTokens, effort: "none", skip: 1, visibleMs: 150_000, trace, signal, onText: grow })).text;
         }
       }
       const data = usable();
