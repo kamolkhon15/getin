@@ -18,6 +18,8 @@ export interface Insider {
   wide?: boolean;
   /** After this day the item is history (a deadline has passed). */
   until?: string;
+  /** What it means for this student right now, said before the general text. */
+  now?: (a: Ask) => L3 | null;
   /** How much it matters for this student: 0 no, 3 can cost the whole application. */
   when: (a: Ask) => number;
 }
@@ -71,6 +73,14 @@ export const INSIDER: Insider[] = [
     },
     tags: ["вернуть деньги за ielts", "компенсация", "возврат", "sat оплата", "нет денег на экзамен", "refund", "kompensatsiya", "xarajat", "pul qaytar"],
     source: { title: "Lex.uz: qaror 209-son", url: "https://lex.uz/docs/-5370812" },
+    now: ({ score }) => {
+      const has = ([["SAT", 1200], ["IELTS", 7], ["TOEFL", 94]] as const).filter(([t, min]) => (score(t) ?? 0) >= min).map(([t]) => `${t} ${score(t)}`).join(", ");
+      return has ? {
+        ru: `Твой результат уже подходит (${has}): если с выдачи сертификата не прошло 180 дней, подай заявку сейчас.`,
+        en: `Your score already qualifies (${has}): if the certificate is less than 180 days old, apply now.`,
+        uz: `Natijang allaqachon mos (${has}): sertifikat berilganiga 180 kun boʻlmagan boʻlsa, hoziroq ariza ber.`,
+      } : null;
+    },
     when: ({ uz, score }) => (!uz ? 0 : (score("SAT") ?? 0) >= 1200 || (score("IELTS") ?? 0) >= 7 || (score("TOEFL") ?? 0) >= 94 ? 3 : 1),
   },
   {
@@ -262,7 +272,7 @@ export function trapsFor(profile: StudentProfile, unis: University[], date: stri
     score: (t) => profile.tests.find((x) => x.type === t)?.score ?? null,
   };
   return INSIDER.filter((x) => !x.until || x.until >= date)
-    .map((x) => ({ id: x.id, title: x.title[l], text: x.text[l], source: x.source, weight: x.when(ask), wide: !!x.wide }))
+    .map((x) => ({ id: x.id, title: x.title[l], text: [x.now?.(ask)?.[l], x.text[l]].filter(Boolean).join(" "), source: x.source, weight: x.when(ask), wide: !!x.wide }))
     .filter((x) => x.weight > 0)
     .sort((a, b) => b.weight - a.weight);
 }
