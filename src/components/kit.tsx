@@ -16,9 +16,9 @@ export function PageHead({ title, lead, children }: { title: ReactNode; lead?: R
   );
 }
 
-/** `fill`: on phones the page takes exactly the space between the bars (the mentor chat). */
+/** `fill`: the page takes exactly the space between the bars (the mentor chat). */
 export const Page = ({ children, wide = false, fill = false }: { children: ReactNode; wide?: boolean; fill?: boolean }) => (
-  <div className={`mx-auto w-full px-[var(--gut)] ${fill ? "max-lg:h-full max-lg:py-3 lg:py-10" : "py-6 sm:py-10"} ${wide ? "max-w-7xl" : "max-w-6xl"}`}>{children}</div>
+  <div className={`mx-auto w-full px-[var(--gut)] ${fill ? "h-full py-3 lg:py-6" : "py-6 sm:py-10"} ${wide ? "max-w-7xl" : "max-w-6xl"}`}>{children}</div>
 );
 
 /** Big number with a small label. */

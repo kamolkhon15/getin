@@ -137,7 +137,7 @@ function AppFrame({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className={`flex min-h-dvh ${chat ? "max-lg:h-dvh" : ""}`}>
+    <div className={`flex min-h-dvh ${chat ? "h-dvh" : ""}`}>
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-line bg-paper/80 lg:block">{side}</aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -160,8 +160,8 @@ function AppFrame({ children }: { children: ReactNode }) {
           </div>
         )}
 
-        <main className={`flex-1 ${chat ? "max-lg:min-h-0 max-lg:overflow-y-auto max-lg:pb-[var(--tabbar)]" : ""}`}>{children}</main>
-        <div className={`${focused ? "" : "pb-[var(--tabbar)]"} ${chat ? "max-lg:hidden" : ""}`}><Footer compact /></div>
+        <main className={`flex-1 ${chat ? "min-h-0 overflow-y-auto max-lg:pb-[var(--tabbar)]" : ""}`}>{children}</main>
+        <div className={`${focused ? "" : "pb-[var(--tabbar)]"} ${chat ? "hidden" : ""}`}><Footer compact /></div>
       </div>
 
       {/* phone and tablet tab bar: hidden while the student fills in the profile, which has its own buttons */}
