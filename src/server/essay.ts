@@ -195,12 +195,12 @@ async function ask<T>(prompt: string, shortPrompt: string, maxTokens: number, us
         // As little hidden thinking as the model allows. The first model of the list (GLM) is often overloaded, so start from the second.
         const messages = [{ role: "system" as const, content: SYSTEM }, { role: "user" as const, content: p.thinks ? shortPrompt : prompt }];
         try {
-          text = (await openaiChat(p, { messages, maxTokens, json: true, effort: "none", skip: 1, visibleMs: 150_000, trace, signal, onText: grow })).text;
+          text = (await openaiChat(p, { messages, maxTokens, json: !p.thinks, effort: "none", skip: 1, visibleMs: 220_000, trace, signal, onText: grow })).text;
         } catch (e) {
-          // Not every free model supports JSON mode.
+          // Not every free model supports JSON mode. Those that think get the format from the prompt alone.
           if (!(e instanceof LlmError) || e.code !== "bad_request") throw e;
           text = "";
-          text = (await openaiChat(p, { messages, maxTokens, effort: "none", skip: 1, visibleMs: 150_000, trace, signal, onText: grow })).text;
+          text = (await openaiChat(p, { messages, maxTokens, effort: "none", skip: 1, visibleMs: 220_000, trace, signal, onText: grow })).text;
         }
       }
       const data = usable();
