@@ -181,16 +181,22 @@ const LAST_WORD = {
 - Требования, баллы, суммы, сроки и адреса почты бери только из текста выше или из lookup_university. Нет там числа, значит, пиши «проверь на сайте вуза», а не придумывай. Не называй вузы, программы и стипендии с условиями, которых нет выше.
 - Если тема задевает ловушку из KNOWN TRAPS, скажи о ней первой и дай ссылку.
 - Обращайся на «ты». До 170 слов, без таблиц и заголовков. Не повторяй одну мысль дважды.
+- Ученик просит добавить, запланировать или напомнить: сразу вызови инструмент, недостающее (тему, минуты) выбери сам и скажи, что выбрано. Не переспрашивай.
+- Сверяй сроки с сегодняшней датой: прошедший срок назови прошедшим.
 - Строка [[next: ...]] в конце: короткие вопросы от лица ученика.`,
   en: `Before you answer, check yourself:
 - Take requirements, scores, sums, deadlines and email addresses only from the text above or lookup_university. If a number isn't there, say “check the university's site” instead of inventing one. Don't name universities, programmes or scholarships with terms that aren't above.
 - If the topic touches one of the KNOWN TRAPS, say it first and give the link.
 - Under 170 words, no tables, no headings. Don't say the same thing twice.
+- When the student asks to add, plan or schedule something, call the tool at once, choose the missing details (topic, minutes) yourself and say what you chose. Do not ask back.
+- Compare deadlines with today's date: call a past one past.
 - The [[next: ...]] line at the end: short questions in the student's own voice.`,
   uz: `Javobdan oldin oʻzingni tekshir:
 - Talab, ball, summa, muddat va pochta manzillarini faqat yuqoridagi matndan yoki lookup_university dan ol. Raqam boʻlmasa, oʻylab topma, «universitet saytida tekshir» deb yoz. Sharti yuqorida yoʻq universitet, dastur yoki stipendiyani aytma.
 - Mavzu KNOWN TRAPS dagi qoidaga tegsa, avval shuni ayt va havolasini ber.
 - Faqat «sen» deb murojaat qil («siz» emas). 170 soʻzgacha, jadval va sarlavhasiz. Bir fikrni ikki marta aytma.
+- Oʻquvchi qoʻshish, rejalashtirish yoki eslatishni soʻrasa, darrov vositani chaqir, yetishmagan narsani (mavzu, daqiqa) oʻzing tanla va nima tanlaganingni ayt. Qayta soʻrama.
+- Muddatlarni bugungi sana bilan solishtir: oʻtganini oʻtgan deb ayt.
 - Oxirida [[next: ...]] qatori: oʻquvchi nomidan qisqa savollar.`,
 } as const;
 
@@ -274,6 +280,7 @@ export async function runMentor(opts: { userId: string; question: string; contex
   const memText = memories.length ? memories.map((m) => `[${m.id}] (${m.category}) ${m.fact}`).join("\n") : "(nothing yet)";
   const listed = (profile?.targets ?? []).map((t) => universityById(t.universityId)).filter((u) => !!u);
   const traps = profile ? trapsFor(profile, [...new Set([...listed, ...named])], today, opts.locale).slice(0, 5).map((t) => `- ${t.title}. ${t.text} (${t.source.url})`).join("\n") : "";
+  const general = new Set(profile ? trapsFor(profile, [], today, opts.locale).map((t) => t.id) : []);
   const contextBlock = `<student_context>
 Today: ${today} (${new Date(`${today}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })}). App language: ${opts.locale}. ${LANG_RULE[opts.locale]}
 What you remember about this student (id, category, fact):
@@ -493,7 +500,7 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
         }
       }
       messages.push({ role: "user", content: results });
-      if (answer && !answer.endsWith("\n")) { answer += "\n\n"; emit({ t: "text", d: "\n\n" }); }
+      if (answer.trim() && !answer.endsWith("\n")) { answer += "\n\n"; emit({ t: "text", d: "\n\n" }); }
     }
   };
 
@@ -512,6 +519,8 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
     for (const h of history.slice(p.compact ? -6 : -16)) msgs.push({ role: h.role === "assistant" ? "assistant" : "user", content: scrub(h.text).slice(0, p.compact ? 900 : 3000) });
     if (p.compact) msgs.push({ role: "system", content: LAST_WORD[opts.locale] });
     msgs.push({ role: "user", content: scrub(question) });
+    // The rule about the very university they ask about comes with its page.
+    if (profile) for (const t of trapsFor(profile, unisIn(question), today, opts.locale).slice(0, 8)) if (!general.has(t.id) && !t.wide && sources.size < 2) sources.set(t.source.url, t.source.title);
     // The pages behind the cards on this very topic, so the student can check the answer.
     if (!follow) for (const c of cards) if (c.score >= 9 && c.score >= cards[0].score * 0.6) for (const x of c.card.links ?? []) if (sources.size < 3) sources.set(x.url, x.title);
     let tools: OaTool[] | undefined = OA_TOOLS;
@@ -548,7 +557,7 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
         }
         msgs.push({ role: "tool", tool_call_id: c.id, content: out });
       }
-      if (answer && !answer.endsWith("\n")) { answer += "\n\n"; emit({ t: "text", d: "\n\n" }); }
+      if (answer.trim() && !answer.endsWith("\n")) { answer += "\n\n"; emit({ t: "text", d: "\n\n" }); }
     }
   };
 
