@@ -14,7 +14,7 @@ const pick = <T extends string>(v: unknown, all: readonly T[], or: T): T => (all
 /**
  * Essay checks. Answers with one JSON object per line as parts get ready:
  * {t:"grammar",marks} (our own engine, for everyone), then {t:"review",review,provider} or {t:"topics",ideas} (AI, signed-in),
- * or {t:"error",code} when the AI part is unavailable. Always ends with {t:"done"}.
+ * (the review repeats with part:true while it grows) or {t:"error",code,why} when the AI part is unavailable. Always ends with {t:"done"}.
  */
 export const POST = handle(async (req: Request) => {
   checkOrigin(req);
@@ -50,13 +50,13 @@ export const POST = handle(async (req: Request) => {
           const r = await aiTopics({ ...x, notes: text(b.notes, 2000) }, user.id, stop.signal);
           send({ t: "topics", ideas: r.data, provider: r.provider });
         } else {
-          const r = await aiReview(x, user.id, stop.signal);
+          const r = await aiReview(x, user.id, stop.signal, (part) => send({ t: "review", review: part, part: true }));
           send({ t: "review", review: r.data, provider: r.provider });
         }
         // A failed answer does not cost the student one of today's checks.
         await bump(key, cfg.aiDaily).catch(() => {});
       } catch (e) {
-        send({ t: "error", code: e instanceof HttpError ? "daily_limit" : (e as Error).message });
+        send({ t: "error", code: e instanceof HttpError ? "daily_limit" : (e as Error).message, why: (e as Error).cause });
       }
       send({ t: "done" });
       try { c.close(); } catch { /* already closed */ }
