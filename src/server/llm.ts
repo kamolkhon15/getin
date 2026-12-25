@@ -114,6 +114,7 @@ export async function openaiChat(p: Provider, req: ChatReq) {
   for (const model of models.slice(0, 3)) {
     let said = false;
     try {
+      // Without hidden thinking the first words come in a second or two instead of a minute.
       const r = await chatOnce(p, model, { ...req, onText: (d) => { said = true; req.onText?.(d); } });
       if (r.text || r.toolCalls.length) return r;
       last = new LlmError("upstream", `${model} gave an empty answer (${r.finish || "no finish"})`);
@@ -122,6 +123,8 @@ export async function openaiChat(p: Provider, req: ChatReq) {
       // The daily quota and the key are shared by all models; and a half-shown answer must not be started over.
       if (e.code === "cancelled" || e.code === "auth" || said || (busy().get(p.id) ?? 0) > Date.now()) throw e;
       last = e;
+      // A model that can't answer without thinking: let it think a little.
+      if (e.code === "bad_request" && req.effort === "none" && /reasoning/i.test(e.message)) return openaiChat(p, { ...req, effort: "low" });
     }
     slow().set(model, Date.now() + 10 * 60_000);
   }

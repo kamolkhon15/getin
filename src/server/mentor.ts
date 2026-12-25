@@ -485,7 +485,7 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
       let r;
       try {
         // The last round has no tools, so the student always gets an answer in words.
-        r = await openaiChat(p, { messages: msgs, tools: step < 5 ? tools : undefined, signal, maxTokens: 3000, trace, skip: opts.skip, onText: (d) => { answer += d; emit({ t: "text", d }); } });
+        r = await openaiChat(p, { messages: msgs, tools: step < 5 ? tools : undefined, signal, maxTokens: 3000, trace, effort: "none", skip: opts.skip, onText: (d) => { answer += d; emit({ t: "text", d }); } });
       } catch (e) {
         // Some free models don't support tools: retry once without them.
         if (e instanceof LlmError && e.code === "bad_request" && tools && /tool|function/i.test(e.message)) { tools = undefined; step--; continue; }
