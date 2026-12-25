@@ -28,7 +28,7 @@ const ERR = {
 };
 
 export default function Mentor() {
-  const { t, locale, profile, ready, extra, setChat, updateExtra, addCustomTask, user, authReady, hasServer, serverAi, flush, applyServer } = useApp();
+  const { t, locale, profile, ready, done, extra, setChat, updateExtra, addCustomTask, user, authReady, hasServer, serverAi, flush, applyServer } = useApp();
   const plan = usePlan();
   const M = t.mentor;
   const ai = useAI();
@@ -40,7 +40,7 @@ export default function Mentor() {
       addCustomTask(task.title, task.minutes);
       return ru ? `Готово, добавил в задачи на сегодня: «${task.title}» (${task.minutes} мин).` : uzOn() ? `Tayyor, bugungi vazifalarga qoʻshildi: "${task.title}" (${task.minutes} daq).` : `Done, added to today's tasks: "${task.title}" (${task.minutes} min).`;
     }
-    return offlineAnswer(question, profile!, plan.unis, extra, plan.date, plan.open, plan.nudges, locale);
+    return offlineAnswer(question, profile!, plan.unis, extra, plan.date, plan.open, plan.nudges, locale, done);
   };
   const serverMode = !!user && serverAi.enabled;
   const [q, setQ] = useState("");
@@ -139,7 +139,7 @@ export default function Mentor() {
     try {
       const r = await fetch("/api/mentor", {
         method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", signal: ctl.current.signal,
-        body: JSON.stringify({ message: question, locale, context: mentorContext(profile, plan.unis, extra, plan.date, plan.open) }),
+        body: JSON.stringify({ message: question, locale, context: mentorContext(profile, plan.unis, extra, plan.date, plan.open, done) }),
       });
       if (!r.ok || !r.body) {
         const d = (await r.json().catch(() => ({}))) as { error?: string };
@@ -198,7 +198,7 @@ export default function Mentor() {
     if (ai.sample) {
       ctl.current = new AbortController();
       try {
-        const sys = agentPrompt(profile, plan.unis, extra, plan.date, plan.open, locale, ai.tools);
+        const sys = agentPrompt(profile, plan.unis, extra, plan.date, plan.open, locale, ai.tools, done);
         const msgs = [{ role: "user" as const, content: sys }, ...history.slice(-16).map((m) => ({ role: m.role, content: m.text }))];
         while (msgs.length > 1 && msgs[1].role !== "user") msgs.splice(1, 1);
         setLive(M.thinking);

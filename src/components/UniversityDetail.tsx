@@ -6,7 +6,9 @@ import { notFound } from "next/navigation";
 import { motion } from "motion/react";
 import { useApp } from "@/lib/store";
 import { universities, universityById } from "@/data/universities";
-import { analyse, readiness, upcomingDeadlines } from "@/lib/engine";
+import { analyse, upcomingDeadlines } from "@/lib/engine";
+import { assess } from "@/lib/readiness";
+import { ReadinessPanel } from "./ReadinessPanel";
 import { Ring, stagger } from "@/components/motion";
 import { countryName, fmtDate, StatusPill } from "@/components/ui";
 import { HAS_PHOTO, photo, photoCredit } from "@/lib/photos";
@@ -20,7 +22,7 @@ import { ArrowLeft, ArrowRight, ExternalLink, Heart, Scale } from "lucide-react"
 import { subjectName, subjectPlace, subjectsOf } from "@/lib/subjects";
 
 export function UniversityDetail({ id }: { id: string }) {
-  const { t, locale, profile, toggleTarget, compare, toggleCompare, ready } = useApp();
+  const { t, locale, profile, toggleTarget, compare, toggleCompare, ready, done, extra } = useApp();
   const U = t.unis;
   const C = t.catalog;
   const [tab, setTab] = useState<"req" | "about">("req");
@@ -32,6 +34,7 @@ export function UniversityDetail({ id }: { id: string }) {
   const nearby = universities.filter((x) => x.country === u.country && x.id !== u.id).sort((a, b) => Math.abs(a.qsRank - u.qsRank) - Math.abs(b.qsRank - u.qsRank)).slice(0, 6);
   const added = !!profile?.targets.some((x) => x.universityId === u.id);
   const items = profile ? analyse(profile, u) : null;
+  const score = profile ? assess(profile, u, { done, extra }) : null;
   const statusOf = (rid: string) => items?.find((i) => i.requirement.id === rid)?.status;
   const inCompare = compare.includes(u.id);
 
@@ -54,9 +57,9 @@ export function UniversityDetail({ id }: { id: string }) {
               </div>
               <h1 className="mt-3 max-w-2xl font-display text-[clamp(24px,7vw,30px)] font-bold leading-[1.08] tracking-tight text-balance sm:text-5xl">{u.name}</h1>
             </div>
-            {items && (
+            {score && (
               <div className="hidden rounded-3xl bg-paper/70 p-3 backdrop-blur sm:block">
-                <Ring value={readiness(items)} size={96} stroke={9} label={t.dash.overall} />
+                <Ring value={score.value} size={96} stroke={9} label={t.dash.overall} />
               </div>
             )}
           </div>
@@ -64,11 +67,11 @@ export function UniversityDetail({ id }: { id: string }) {
       </section>
 
       <div className="mx-auto max-w-5xl px-[var(--gut)] lg:px-5">
-        {items && (
+        {score && (
           <div className="card mt-1 flex items-center gap-3 p-3.5 sm:hidden">
             <span className="text-sm font-semibold text-muted">{t.dash.overall}</span>
-            <div className="flex-1"><Bar value={readiness(items)} color="bg-mint" /></div>
-            <b className="font-display">{readiness(items)}%</b>
+            <div className="flex-1"><Bar value={score.value} color="bg-mint" /></div>
+            <b className="font-display">{score.value}%</b>
           </div>
         )}
         <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-6 sm:flex sm:flex-wrap sm:gap-3 [&>*]:max-sm:!px-3 [&>:last-child:nth-child(odd)]:max-sm:col-span-2">
@@ -101,6 +104,8 @@ export function UniversityDetail({ id }: { id: string }) {
             </motion.li>
           ))}
         </motion.ul>
+
+        {score && <ReadinessPanel list={[score]} className="mt-8 sm:mt-10" />}
 
         <h2 className="mt-8 font-display text-xl font-bold sm:mt-10">{U.requirements}</h2>
         <motion.ul variants={stagger.container} initial={false} animate="show" className="mt-4 grid max-sm:card max-sm:divide-y max-sm:divide-line sm:grid-cols-2 sm:gap-3">

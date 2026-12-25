@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { useApp, today } from "./store";
 import { universityById } from "@/data/universities";
-import { analyse, buildRoadmap, readiness } from "./engine";
+import { buildRoadmap } from "./engine";
+import { assess, type Assessment } from "./readiness";
 import { streak } from "./coach";
 import { nudges as makeNudges, smartTasks } from "./brain";
 import { sortBySubjects, subjectsOf } from "./subjects";
@@ -22,17 +23,18 @@ export function usePlan() {
   const { profile, done, extra, ready, locale, updateExtra } = useApp();
   const date = useToday();
   const plan = useMemo(() => {
-    if (!ready || !date) return { date: "", unis: [] as University[], roadmap: [], open: [], scores: [] as number[], avg: 0, tasks: [], doneToday: [] as string[], streakDays: 0, nudges: [] };
+    if (!ready || !date) return { date: "", unis: [] as University[], roadmap: [], open: [], ready: [] as Assessment[], scores: [] as number[], avg: 0, tasks: [], doneToday: [] as string[], streakDays: 0, nudges: [] };
     // The student's list goes in the order of the QS tables for the chosen fields.
     const unis = sortBySubjects((profile?.targets ?? []).map((x) => universityById(x.universityId)).filter((u): u is University => !!u), subjectsOf(profile));
     const roadmap = profile && ready ? buildRoadmap(profile, unis) : [];
     const open = roadmap.filter((s) => !done.includes(s.id));
-    const scores = profile ? unis.map((u) => readiness(analyse(profile, u))) : [];
+    const assessed = profile ? unis.map((u) => assess(profile, u, { done, extra })) : [];
+    const scores = assessed.map((a) => a.value);
     const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
     const tasks = profile && ready ? smartTasks(profile, unis, extra, date, done) : [];
     const doneToday = extra.tasksDone[date] ?? [];
     const nudges = profile ? makeNudges(profile, unis, extra, date, open, locale) : [];
-    return { date, unis, roadmap, open, scores, avg, tasks, doneToday, streakDays: streak(extra.tasksDone, date), nudges };
+    return { date, unis, roadmap, open, ready: assessed, scores, avg, tasks, doneToday, streakDays: streak(extra.tasksDone, date), nudges };
   }, [profile, done, extra, ready, locale, date]);
 
   // Remember what was offered today, so tomorrow the coach knows what got skipped.

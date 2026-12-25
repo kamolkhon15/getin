@@ -11,6 +11,7 @@ import { fmtDateL, tx, uzOn } from "@/lib/lang";
  * No invented numbers: everything comes from the profile, the plan and the student's own history.
  */
 import { analyse } from "./engine";
+import { assess } from "./readiness";
 import { AREA_OF, POOLS, allGaps, poolFor, type Area, type DailyTask } from "./coach";
 import { activeMilestone, currentWeek, nicheProgress, studentFields } from "./niche";
 import { tracksOf } from "./fields";
@@ -403,7 +404,7 @@ const AREA_NAME: Record<string, Text> = {
 };
 
 /** Compact summary of everything the brain knows, for the AI mentor's prompt. */
-export function brainSummary(profile: StudentProfile, unis: University[], extra: Extra, date: string, open: RoadmapStep[]) {
+export function brainSummary(profile: StudentProfile, unis: University[], extra: Extra, date: string, open: RoadmapStep[], done: string[] = []) {
   const ex = examPlans(profile, unis, extra, date);
   const st = adherence(extra, date);
   const n = extra.niche;
@@ -414,7 +415,7 @@ export function brainSummary(profile: StudentProfile, unis: University[], extra:
     niche: n?.chosen ? { title: n.chosen.title, type: n.chosen.type, hook: n.chosen.hook, progress: `${nicheProgress(n)}%`, currentStage: activeMilestone(n)?.title, log: n.log.slice(-3) } : null,
     essays: (extra.essays ?? []).map((e) => ({ prompt: e.prompt.slice(0, 80), words: e.text.split(/\s+/).filter(Boolean).length, score: e.review?.score ?? null, topFix: e.review?.fixes[0]?.issue })),
     savedEvents: (extra.savedEvents ?? []).map((id) => [...EVENTS, ...(extra.savedFeed ?? [])].find((e) => e.id === id)?.title).filter(Boolean),
-    universities: unis.map((u) => ({ name: u.name, gaps: analyse(profile, u).filter((g) => g.status !== "met" && g.status !== "not_applicable").map((g) => g.requirement.kind) })),
+    universities: unis.map((u) => ({ name: u.name, readinessPercent: assess(profile, u, { done, extra }).value, gaps: analyse(profile, u).filter((g) => g.status !== "met" && g.status !== "not_applicable").map((g) => g.requirement.kind) })),
     nextSteps: open.slice(0, 5).map((s) => `${s.title.en} (${s.dueMonth})`),
   };
 }

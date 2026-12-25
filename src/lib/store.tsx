@@ -7,6 +7,7 @@ import { demoEssay, demoNiche } from "./demo";
 import { resetAI } from "./ai";
 import { dropDevice } from "./push";
 import { isLocale, setCurrentLocale, enOn, uzOn } from "./lang";
+import { READINESS_VERSION } from "./readiness";
 import type { Opportunity } from "@/data/events";
 import { emptyExtra, emptyProfile, hasProgress, mergeSnapshots, normExtra, normProfile, normSnapshot } from "./snapshot";
 
@@ -46,7 +47,9 @@ export interface Extra {
   tasksDone: Record<string, string[]>; // date -> task ids
   customTasks: CustomTask[];
   scoreLog: ScoreEntry[];
-  history: { date: string; value: number }[]; // daily readiness snapshots
+  history: { date: string; value: number; /** Formula version, see READINESS_VERSION. */ v?: number }[]; // daily readiness snapshots
+  /** How far the student is with steps the site cannot see (recommendations, interviews, admissions tests), 0..3. */
+  prep?: Record<string, number>;
   settings: Settings;
   chat: ChatMsg[];
   /** City for the "near me" opportunities. */
@@ -110,8 +113,8 @@ const demoExtra = (): Extra => {
       { id: "i3", test: "IELTS", score: 7, date: ago(2) },
     ],
     history: [
-      { date: days(150), value: 31 }, { date: days(120), value: 38 }, { date: days(90), value: 47 },
-      { date: days(60), value: 55 }, { date: days(30), value: 63 },
+      { date: days(150), value: 14, v: READINESS_VERSION }, { date: days(120), value: 19, v: READINESS_VERSION }, { date: days(90), value: 25, v: READINESS_VERSION },
+      { date: days(60), value: 31, v: READINESS_VERSION }, { date: days(30), value: 36, v: READINESS_VERSION },
     ],
     tasksDone: {
       [days(1)]: [`${days(1)}:sat:0`, `${days(1)}:project:0`], [days(2)]: [`${days(2)}:sat:1`, `${days(2)}:english:1`],
@@ -542,8 +545,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     writeExtra((e) => {
       const d = today();
       const last = e.history[e.history.length - 1];
-      if (last?.date === d && last.value === value) return e;
-      return { ...e, history: [...e.history.filter((h) => h.date !== d), { date: d, value }].slice(-120) };
+      if (last?.date === d && last.value === value && last.v === READINESS_VERSION) return e;
+      return { ...e, history: [...e.history.filter((h) => h.date !== d), { date: d, value, v: READINESS_VERSION }].slice(-120) };
     });
 
   const setSettings = (s: Partial<Settings>) => writeExtra((e) => ({ ...e, settings: { ...e.settings, ...s } }));
