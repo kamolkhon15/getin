@@ -118,7 +118,8 @@ export function Getbot({ size = 220, talking = false }: { size?: number; talking
 
         {/* arms */}
         <motion.g
-          style={{ transformOrigin: "40px 160px" }}
+          // The shoulder is in viewBox units; motion's default fill-box would put it far outside the arm.
+          style={{ transformOrigin: "40px 160px", transformBox: "view-box" }}
           animate={reduce ? undefined : { rotate: [0, -18, 0, -10, 0] }}
           transition={{ duration: 3.2, repeat: Infinity, repeatDelay: 1.5 }}
         >
