@@ -1,0 +1,128 @@
+import type Anthropic from "@anthropic-ai/sdk";
+import { BETAS, claude } from "./claude";
+import { one, q } from "./db";
+import { openaiChat, providers } from "./llm";
+import { sanitizeIdeas } from "@/lib/niche";
+import { CORES, NICHE_RULES, conceptsPrompt, developPrompt, localIdeas, nicheBrief, pickCores, type Concept, type Feedback } from "@/lib/nicheIdeas";
+import { TOO_CLOSE, isCliche, similarity, stems } from "@/lib/niche-bank/novelty";
+import type { Locale, NicheIdea, NicheState, StudentProfile, University } from "@/lib/types";
+
+/** Project ideas that are not repeated between accounts: every idea given out is remembered, and close ones are thrown away. */
+
+export interface NicheInput { answers: NicheState["answers"]; profile: StudentProfile | null; unis: University[]; locale: Locale; city: string; seen: string[]; feedback?: Feedback }
+
+/** Reads a JSON array of objects even when the answer was cut off or has text around it. */
+export function looseArray(text: string): Record<string, unknown>[] {
+  const out: Record<string, unknown>[] = [];
+  let depth = 0, start = -1, str = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (str) { if (ch === "\\") i++; else if (ch === '"') str = false; continue; }
+    if (ch === '"' && depth) str = true;
+    else if (ch === "{") { if (!depth++) start = i; }
+    else if (ch === "}" && depth && !--depth) { try { out.push(JSON.parse(text.slice(start, i + 1))); } catch { /* skip a broken object */ } }
+  }
+  return out;
+}
+
+/** One answer from the first provider that gives enough usable objects. */
+async function ask<T>(prompt: string, o: { userId: string; signal: AbortSignal; maxTokens: number; temperature: number }, read: (rows: Record<string, unknown>[]) => T[], enough: number): Promise<{ rows: T[]; provider: string }> {
+  let last: unknown = new Error("ai_disabled");
+  let best: { rows: T[]; provider: string } | null = null;
+  for (const p of providers()) {
+    try {
+      let text: string;
+      if (p.kind === "anthropic") {
+        const msg = await claude().beta.messages.stream(
+          { model: p.model, max_tokens: 16000, betas: BETAS, fallbacks: "default", thinking: { type: "adaptive" }, output_config: { effort: "medium" }, system: NICHE_RULES, messages: [{ role: "user", content: prompt }], metadata: { user_id: o.userId } },
+          { signal: o.signal },
+        ).finalMessage();
+        text = (msg.content as Anthropic.Beta.BetaContentBlock[]).map((b) => (b.type === "text" ? b.text : "")).join("");
+      } else {
+        text = (await openaiChat(p, { messages: [{ role: "system", content: NICHE_RULES }, { role: "user", content: prompt }], maxTokens: o.maxTokens, temperature: o.temperature, effort: "none", signal: o.signal, visibleMs: 45_000 })).text;
+      }
+      const rows = read(looseArray(text));
+      if (rows.length >= enough) return { rows, provider: p.label };
+      if (rows.length > (best?.rows.length ?? 0)) best = { rows, provider: p.label };
+      last = new Error(`${p.id}: ${rows.length} usable of ${enough}, ${text.length} characters`);
+    } catch (e) {
+      if (o.signal.aborted) throw e;
+      last = e;
+    }
+    console.error("niche", last instanceof Error ? last.message.slice(0, 300) : last);
+  }
+  if (best) return best;
+  throw last;
+}
+
+const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+/** Free models invent statistics; an idea that leans on a percentage or a year is not shown. */
+const invented = (s: string) => /\d\s?%|\b(19|20)\d\d\b/.test(s);
+
+export async function givenIdeas(userId: string) {
+  const [keys, sigs] = await Promise.all([
+    q<{ key: string; n: number }>("select key, count(distinct user_id)::int as n from niche_ideas where key <> 'ai' and user_id <> $1 group by key", [userId]),
+    q<{ sig: string }>("select sig from niche_ideas where key = 'ai' order by id desc limit 2000", []),
+  ]);
+  return { used: Object.fromEntries(keys.map((k) => [k.key, k.n])), sigs: sigs.map((s) => stems(s.sig)) };
+}
+
+const sigOf = (c: Pick<Concept, "title" | "question">) => `${c.title}. ${c.question}`;
+const bank = CORES.map((c) => stems(`${c.title[1]}. ${c.hook[1]}`));
+
+/** Concepts that are neither ordinary, nor already given to anyone, nor copies of the bank or of each other. */
+export function freshConcepts(all: Concept[], given: Set<string>[]) {
+  const kept: { c: Concept; s: Set<string> }[] = [];
+  for (const c of all) {
+    if (isCliche(`${c.title}. ${c.question} ${c.how}`) || invented(c.question)) continue;
+    const s = stems(sigOf(c));
+    if ([...given, ...bank, ...kept.map((k) => k.s)].some((x) => similarity(s, x) >= TOO_CLOSE)) continue;
+    kept.push({ c, s });
+  }
+  return kept.map((k) => k.c);
+}
+
+const readConcepts = (rows: Record<string, unknown>[]): Concept[] =>
+  rows.map((r) => ({ title: str(r.title, 120), question: str(r.question, 260), uses: str(r.uses, 160), how: str(r.how, 260) })).filter((c) => c.title && c.question && c.how);
+
+async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdeas>>, userId: string, signal: AbortSignal) {
+  const brief = nicheBrief(x.answers, x.profile, x.unis, x.city);
+  const sparks = pickCores(x.answers, x.profile, 3, { seen: x.seen, used: given.used });
+  const shown = x.seen.filter((s) => /\s/.test(s));
+  const raw = await ask(conceptsPrompt(brief, sparks, shown, x.feedback), { userId, signal, maxTokens: 1400, temperature: 0.9 }, readConcepts, 4);
+  const concepts = freshConcepts(raw.rows, given.sigs);
+  if (!concepts.length) throw new Error("no fresh concepts");
+  const dev = await ask(developPrompt(brief, x.locale, concepts, [], shown, x.feedback), { userId, signal, maxTokens: 3200, temperature: 0.5 }, (rows) => rows.flatMap((r) => {
+    const idea = sanitizeIdeas([r])[0];
+    const concept = concepts[Number(r.n) - 1];
+    if (!idea || !concept || !idea.why || !idea.outcome || idea.firstSteps.length < 2) return [];
+    const all = [idea.title, idea.hook, idea.why, idea.edge, idea.uniFit, idea.outcome, ...idea.firstSteps].join(" ");
+    return isCliche(`${idea.title}. ${idea.hook}`) || invented(all) ? [] : [{ idea, concept }];
+  }), Math.min(2, concepts.length));
+  // The model may develop one concept twice.
+  const rows = [...new Map(dev.rows.map((r) => [r.concept, r])).values()].slice(0, 3);
+  return { rows: rows.map((r, i) => ({ ...r, idea: { ...r.idea, id: `${r.idea.id}${i}` } })), provider: dev.provider };
+}
+
+export async function makeIdeas(x: NicheInput, userId: string, signal: AbortSignal, useAi: boolean): Promise<{ ideas: NicheIdea[]; source: NicheState["source"]; provider?: string; why?: string }> {
+  const given = await givenIdeas(userId);
+  let made: Awaited<ReturnType<typeof aiIdeas>> | null = null;
+  let why: string | undefined;
+  if (useAi) {
+    try { made = await aiIdeas(x, given, userId, signal); } catch (e) {
+      if (signal.aborted) throw e;
+      why = e instanceof Error ? e.message.slice(0, 200) : "error";
+      console.error("niche ai", why);
+    }
+  }
+  const ai = made?.rows ?? [];
+  const local = ai.length < 3 ? localIdeas(x.answers, x.profile, x.unis, x.locale, { seen: x.seen, used: given.used, feedback: x.feedback, n: 3 - ai.length }) : [];
+  await q(
+    "insert into niche_ideas (user_id, key, sig) select $1::text, r->>'key', r->>'sig' from jsonb_array_elements($2::jsonb) as r",
+    [userId, JSON.stringify([...ai.map((r) => ({ key: "ai", sig: sigOf(r.concept) })), ...local.map((i) => ({ key: i.key ?? "", sig: "" }))])],
+  ).catch((e) => console.error("niche save", e));
+  return { ideas: [...ai.map((r) => r.idea), ...local], source: ai.length ? "ai" : "local", provider: made?.provider, why };
+}
+
+/** How many ideas the student got in the last 24 hours. */
+export const ideasToday = async (userId: string) => (await one<{ n: number }>("select count(*)::int as n from niche_ideas where user_id = $1 and created_at > now() - interval '1 day'", [userId]))?.n ?? 0;

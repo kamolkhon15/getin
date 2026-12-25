@@ -23,7 +23,7 @@ export const extra = {
     features: {
       title: "Что внутри",
       items: [
-        ["Ниша и passion project", "6 вопросов, и ИИ предложит проект, который выделит тебя среди тысяч с таким же SAT"],
+        ["Ниша и passion project", "8 вопросов, и ИИ предложит проект, который выделит тебя среди тысяч с таким же SAT"],
         ["Getin думает за тебя", "Считает темп до экзамена, видит, что ты пропускаешь, и сам перестраивает день"],
         ["Ментор-агент", "Стратег, консультант и коуч. Сам добавляет задачи и даты"],
         ["Проверка эссе", "Читает как приёмная комиссия: оценка, цитаты, что исправить"],
@@ -115,7 +115,7 @@ export const extra = {
     features: {
       title: "What's inside",
       items: [
-        ["Niche & passion project", "6 questions and AI suggests a project that sets you apart from thousands with the same SAT"],
+        ["Niche & passion project", "8 questions and AI suggests a project that sets you apart from thousands with the same SAT"],
         ["Getin thinks for you", "Paces you to the exam, sees what you skip and rebuilds your day"],
         ["Agent mentor", "Strategist, consultant and coach. Adds tasks and dates for you"],
         ["Essay review", "Reads like admissions: a score, quotes, what to fix"],
@@ -207,7 +207,7 @@ export const extra = {
     features: {
       title: "Ichida nima bor",
       items: [
-        ["Nisha va shaxsiy loyiha", "6 ta savolga javob berasan, AI esa seni SAT bali bir xil minglab abituriyentdan ajratib turadigan loyiha taklif qiladi"],
+        ["Nisha va shaxsiy loyiha", "8 ta savolga javob berasan, AI esa seni SAT bali bir xil minglab abituriyentdan ajratib turadigan loyiha taklif qiladi"],
         ["Getin sen uchun oʻylaydi", "Imtihongacha surʼatni belgilaydi, nimani oʻtkazib yuborayotganingni koʻradi va kuningni qayta tuzadi"],
         ["Mentor-agent", "Strateg, maslahatchi va murabbiy. Vazifa va sanalarni oʻzi qoʻshadi"],
         ["Esse tekshiruvi", "Qabul komissiyasidek oʻqiydi: baho, iqtiboslar, nimani tuzatish kerak"],

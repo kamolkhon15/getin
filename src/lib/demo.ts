@@ -4,53 +4,56 @@ import type { EssayDoc, NicheIdea, NicheState } from "./types";
 import { enOn, uzOn } from "./lang";
 
 const IDEA: NicheIdea = {
-  id: "edu-bot",
-  title: "Telegram-бот подготовки к SAT для школ регионов",
-  type: "product",
-  hook: "Бесплатный бот, которым пользуются сотни школьников из регионов, где нет репетиторов",
-  why: "Ты программируешь и ведёшь IT-клуб, а проблема доступа к подготовке в регионах тебя задевает лично. Проект соединяет и то, и другое.",
-  uniFit: "MIT и Harvard ищут не «всего понемногу», а глубину. Бот показывает, что интерес к Computer Science у тебя настоящий и даёт результат за пределами школы.",
+  id: "cs.elders-demo", key: "cs.elders",
+  title: "Карта слов, которых не слышит ИИ",
+  type: "research",
+  hook: "Распознавание речи понимает диктора, но не твою бабушку. Какие именно звуки оно теряет?",
+  why: "Твои слова: «Прабабушка из Нукуса говорит на диалекте, голосовой ввод её не понимает». Здесь это встречается с темой «Как машины понимают язык».",
+  edge: "Эти люди расскажут всё тебе, а не незнакомцу с диктофоном. И времени на это не бесконечно много.",
+  uniFit: "Для заявки в MIT и Harvard это доказательство, а не обещание: свои данные и свой вопрос в Computer Science.",
   firstSteps: [
-    "Опроси 15 школьников из Каракалпакстана и Сурхандарьи: что мешает готовиться",
-    "Сделай MVP: 1 задача SAT в день + разбор, на Python за 2 выходных",
-    "Запусти в 3 школах через знакомых учителей и считай активных пользователей",
+    "С согласия родных запиши 40 минут речи на диалекте и расшифруй её вручную",
+    "Прогони запись через открытую модель речи и построй карту ошибок: звук, слово, возраст",
+    "Найди человека в другом городе, который повторит твой замер по твоей инструкции, и сравните результаты",
   ],
-  outcome: "300+ пользователей и данные: насколько выросли их результаты",
-  difficulty: 2,
+  outcome: "Результат, проверенный в двух местах, и инструкция, по которой опыт повторит любой",
+  difficulty: 3,
   weeks: 10,
-  skills: ["Python", "Интервью", "Аналитика"],
+  skills: ["Python", "Интервью", "Анализ данных"],
 };
 
 /** The same example student in Uzbek, for the Uzbek interface. */
 const IDEA_UZ: NicheIdea = {
   ...IDEA,
-  title: "Viloyat maktablari uchun SATga tayyorlovchi Telegram-bot",
-  hook: "Repetitori yoʻq viloyatlardagi yuzlab oʻquvchilar foydalanadigan bepul bot",
-  why: "Sen dasturlashni bilasan va IT-klubni boshqarasan, viloyatlarda tayyorlanish imkoniyati kamligi esa seni shaxsan qiynaydi. Loyiha kod, yetakchilik va real taʼsirni birlashtiradi.",
-  uniFit: "MIT va Harvard hamma narsadan oz-ozdan emas, bitta sohada chuqurlikni qidiradi. Bot Computer Sciencega qiziqishing haqiqiy ekanini va maktabdan tashqari natija berishini koʻrsatadi.",
+  title: "AI eshitmaydigan soʻzlar xaritasi",
+  hook: "Nutqni tanish dasturi diktorni tushunadi, buvingni esa yoʻq. Aynan qaysi tovushlarni yoʻqotadi?",
+  why: "Sening soʻzlaring: «Nukuslik katta buvim shevada gapiradi, ovozli yozish uni tushunmaydi». Bu yerda ular «Mashinalar tilni qanday tushunadi» mavzusi bilan uchrashadi.",
+  edge: "Bu odamlar begonaga emas, senga aytib beradi. Buning vaqti ham cheksiz emas.",
+  uniFit: "MIT va Harvard uchun bu vaʼda emas, dalil: Computer Scienceda oʻz maʼlumotlaring va oʻz savoling.",
   firstSteps: [
-    "Qoraqalpogʻiston va Surxondaryodan 15 ta oʻquvchidan tayyorlanishga nima xalaqit berishini soʻra",
-    "MVP yasa: kuniga 1 ta SAT masalasi + tahlil, 2 ta dam olish kunida Pythonda",
-    "Tanish oʻqituvchilar orqali 3 ta maktabda ishga tushir va faol foydalanuvchilarni hisobla",
+    "Qarindoshlaring roziligi bilan shevadagi 40 daqiqalik nutqni yozib ol va qoʻlda matnga aylantir",
+    "Yozuvni ochiq nutq modelidan oʻtkaz va xatolar xaritasini tuz: tovush, soʻz, yosh",
+    "Boshqa shahardan oʻlchovingni yoʻriqnomang boʻyicha takrorlaydigan odam top va natijalarni solishtiringlar",
   ],
-  outcome: "300+ foydalanuvchi va ularning natijalari qanchalik oshgani haqida maʼlumot",
-  skills: ["Python", "Suhbat", "Analitika"],
+  outcome: "Ikki joyda tekshirilgan natija va har kim takrorlay oladigan yoʻriqnoma",
+  skills: ["Python", "Suhbat", "Maʼlumotlar tahlili"],
 };
 
 /** The same example student in English. */
 const IDEA_EN: NicheIdea = {
   ...IDEA,
-  title: "Telegram SAT prep bot for regional schools",
-  hook: "A free bot used by hundreds of students in regions without tutors",
-  why: "You code and run the IT club, and the lack of prep options in the regions bothers you personally. This project brings both together.",
-  uniFit: "MIT and Harvard look for depth, not a bit of everything. The bot shows that your interest in Computer Science is real and creates results beyond school.",
+  title: "The words AI cannot hear",
+  hook: "Speech recognition understands a newsreader but not your grandmother. Which sounds does it lose?",
+  why: "Your words: “My great-grandmother from Nukus speaks a dialect and voice typing doesn't understand her”. Here they meet your topic: how machines understand language.",
+  edge: "These people will tell you, not a stranger with a recorder. And there isn't endless time for it.",
+  uniFit: "For MIT and Harvard this is proof rather than a promise: your own data and your own question in Computer Science.",
   firstSteps: [
-    "Interview 15 students from Karakalpakstan and Surkhandarya about what blocks their prep",
-    "Build an MVP: one SAT problem a day + explanation, in Python over two weekends",
-    "Launch in 3 schools through teachers you know and count active users",
+    "With their consent, record 40 minutes of dialect speech from relatives and transcribe it by hand",
+    "Run it through an open speech model and map the errors by sound, word and age",
+    "Find someone in another city to repeat your measurement from your instructions, then compare results",
   ],
-  outcome: "300+ users and data on how much their scores improved",
-  skills: ["Python", "Interviews", "Analytics"],
+  outcome: "A result checked in two places and instructions anyone can repeat",
+  skills: ["Python", "Interviews", "Data analysis"],
 };
 
 export const demoNiche = (startedAt: string): NicheState => {
@@ -59,20 +62,24 @@ export const demoNiche = (startedAt: string): NicheState => {
   const idea = uz ? IDEA_UZ : en ? IDEA_EN : IDEA;
   const milestones = buildMilestones(idea, uz ? "uz" : en ? "en" : "ru");
   return {
-    answers: { field: ["cs", "psy"], problem: ["edu", "english"], skills: ["code", "speak"], type: "product", hours: "6", story: uz ? "Doʻstlarimga bot yozaman va kichiklarga matematikani tushuntiraman" : en ? "I build bots for friends and explain math to younger kids" : "Пишу ботов для друзей и объясняю младшим математику" },
+    answers: {
+      field: ["cs"], topic: ["cs.lang", "cs.ml"], world: ["elders"], skills: ["code", "langs"], type: "research",
+      "detail.elders": uz ? "Nukuslik katta buvim shevada gapiradi, ovozli yozish uni tushunmaydi" : en ? "My great-grandmother from Nukus speaks a dialect and voice typing doesn't understand her" : "Прабабушка из Нукуса говорит на диалекте, голосовой ввод её не понимает",
+      story: uz ? "Doʻstlarimga bot yozaman va kichiklarga matematikani tushuntiraman" : en ? "I build bots for friends and explain math to younger kids" : "Пишу ботов для друзей и объясняю младшим математику",
+    },
     ideas: [idea],
     chosen: idea,
     milestones,
     doneTasks: milestones.slice(0, 2).flatMap((m) => m.tasks.map((t) => t.id)),
     log: uz ? [
-      { date: startedAt, text: "Nukusdan 15 ta oʻquvchi bilan gaplashdim: 11 tasida repetitor yoʻq, 9 tasi YouTube orqali tayyorlanyapti." },
-      { date: startedAt, text: "Botning 3 ta ekranini chizib, doʻstlarimga koʻrsatdim: taymer va reyting soʻrashyapti." },
+      { date: startedAt, text: "Katta buvim bilan 40 daqiqalik suhbatni yozib oldim. Model uning ismini uch marta uch xil yozdi." },
+      { date: startedAt, text: "Dastlabki 200 ta soʻzni qoʻlda tekshirdim: 61 tasi xato, koʻpi «ң» tovushi bor soʻzlar." },
     ] : en ? [
-      { date: startedAt, text: "Talked to 15 students from Nukus: 11 have no tutor, 9 study from YouTube." },
-      { date: startedAt, text: "Sketched 3 bot screens and showed friends: they want a timer and a leaderboard." },
+      { date: startedAt, text: "Recorded 40 minutes with my great-grandmother. The model wrote her name three different ways." },
+      { date: startedAt, text: "Checked the first 200 words by hand: 61 wrong, mostly words with the sound “ң”." },
     ] : [
-      { date: startedAt, text: "Опросил 15 школьников из Нукуса: у 11 нет репетитора, 9 готовятся по YouTube." },
-      { date: startedAt, text: "Нарисовал 3 экрана бота, показал друзьям: просят таймер и рейтинг." },
+      { date: startedAt, text: "Записал 40 минут разговора с прабабушкой. Модель написала её имя тремя разными способами." },
+      { date: startedAt, text: "Проверил вручную первые 200 слов: 61 с ошибкой, чаще всего слова со звуком «ң»." },
     ],
     startedAt,
     source: "local",

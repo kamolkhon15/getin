@@ -113,7 +113,7 @@ export function loopStart(s: string) {
 /** What happened on each try, for the logs and the live check: "model: 3s first, 11s, stop". */
 export type Trace = string[];
 
-interface ChatReq { messages: OaMessage[]; tools?: OaTool[]; /** The answer must be a tool call. */ mustCall?: boolean; maxTokens?: number; json?: boolean; onText?: (d: string) => void; signal?: AbortSignal; effort?: "none" | "minimal" | "low" | "medium" | "high"; trace?: Trace; /** Start from a later model of the list: "ask again" should not hit the same slow one. */ skip?: number; /** How long the reader can wait for the first visible word. */ visibleMs?: number }
+interface ChatReq { messages: OaMessage[]; tools?: OaTool[]; /** The answer must be a tool call. */ mustCall?: boolean; maxTokens?: number; json?: boolean; onText?: (d: string) => void; signal?: AbortSignal; effort?: "none" | "minimal" | "low" | "medium" | "high"; trace?: Trace; /** Start from a later model of the list: "ask again" should not hit the same slow one. */ skip?: number; /** Higher for inventing ideas. */ temperature?: number; /** How long the reader can wait for the first visible word. */ visibleMs?: number }
 
 /** Free models that were silent a moment ago, until when to try others first. */
 const slow = () => (shared.__getinSlow ??= new Map<string, number>());
@@ -154,7 +154,7 @@ async function chatOnce(p: Provider, model: string, req: ChatReq) {
   const router = p.id === "openrouter";
   const effort = req.effort ?? "low";
   const body: Record<string, unknown> = {
-    model, messages: req.messages, stream: true, ...(p.id === "cloudflare" ? { stream_options: { include_usage: true } } : {}), max_tokens: (req.maxTokens ?? 2500) + (p.thinks && effort !== "none" ? 6000 : 0), temperature: p.id === "cloudflare" ? 0.4 : 0.6, ...(p.id === "cloudflare" ? { frequency_penalty: 0.3 } : {}),
+    model, messages: req.messages, stream: true, ...(p.id === "cloudflare" ? { stream_options: { include_usage: true } } : {}), max_tokens: (req.maxTokens ?? 2500) + (p.thinks && effort !== "none" ? 6000 : 0), temperature: req.temperature ?? (p.id === "cloudflare" ? 0.4 : 0.6), ...(p.id === "cloudflare" ? { frequency_penalty: 0.3 } : {}),
     // Students are minors: only hosts that do not collect or train on requests.
     ...(router ? { provider: { data_collection: "deny" }, reasoning: effort === "none" ? { enabled: false } : { effort } } : {}),
     // GLM and Gemma think for a long time unless told not to; gpt-oss takes the usual effort setting.

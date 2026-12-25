@@ -12,7 +12,8 @@ import { usePlan } from "@/lib/usePlan";
 import { useAI } from "@/lib/ai";
 import { askLater } from "@/lib/mentorBus";
 import { AskMentor } from "@/components/AskMentor";
-import { QUESTIONS, TYPES, nt, activeMilestone, activityLine, buildMilestones, currentWeek, guessField, ideasPrompt, localIdeas, nicheProgress, planPrompt, sanitizeIdeas, sanitizePlan } from "@/lib/niche";
+import { TYPES, nt, activeMilestone, activityLine, buildMilestones, currentWeek, guessField, nicheProgress, planPrompt, sanitizeIdeas, sanitizePlan } from "@/lib/niche";
+import { NICHE_RULES, cleanAnswers, developPrompt, localIdeas, nicheBrief, pickCores, questionDone, questionsFor, type Feedback } from "@/lib/nicheIdeas";
 import type { NicheIdea, NicheState } from "@/lib/types";
 import { Bar, Page, PageHead, Tick } from "@/components/kit";
 import { Ring } from "@/components/motion";
@@ -38,24 +39,30 @@ export default function NichePage() {
 
   const save = (fn: (n: NicheState) => NicheState) => updateExtra((e) => ({ ...e, niche: fn(e.niche ?? emptyNiche()) }));
 
-  const generate = async (answers: NicheState["answers"]) => {
-    setBusy(ru ? "Думаю над идеями под тебя…" : uzOn() ? "Sen uchun gʻoyalar oʻylayapman…" : "Thinking up ideas for you…");
+  const generate = async (answers: NicheState["answers"], feedback?: Feedback) => {
+    setBusy(ru ? "Ищу идею, которой нет ни у кого…" : uzOn() ? "Hech kimda yoʻq gʻoyani qidiryapman…" : "Looking for an idea nobody else has…");
     setNote(null);
+    // New answers start a new search, but ideas already shown never come back.
+    const seen = [...new Set([...(niche.seen ?? []), ...niche.ideas.flatMap((i) => [i.title, ...(i.key ? [i.key] : [])])])].slice(-60);
     let ideas: NicheIdea[] = [];
     let source: NicheState["source"] = "local";
-    if (ai.sample) {
+    if (ai.server || !ai.sample) {
+      const r = await fetch("/api/niche", { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ answers, profile: { ...profile, name: "" }, locale, city: extra.city, seen, feedback }) })
+        .then((x) => (x.ok ? x.json() : null)).catch(() => null) as { ideas?: NicheIdea[]; source?: NicheState["source"]; limited?: boolean } | null;
+      if (r?.ideas?.length) { ideas = r.ideas; source = r.source ?? "local"; }
+      if (r?.limited) setNote(ru ? "Лимит ИИ на сегодня исчерпан. Эти идеи из базы Getin, завтра ИИ придумает новые из твоих слов." : uzOn() ? "Bugungi AI limiti tugadi. Bular Getin bazasidan, ertaga AI sening soʻzlaringdan yangilarini oʻylab topadi." : "Today's AI limit is used up. These come from Getin's bank; tomorrow the AI will build new ones from your words.");
+    } else {
       try {
-        const raw = await ai.sample.json(ideasPrompt(answers, profile, plan.unis, locale, extra.city), { cache: false });
-        ideas = sanitizeIdeas(raw);
+        const brief = nicheBrief(answers, profile, plan.unis, extra.city);
+        const raw = await ai.sample.json(`${NICHE_RULES}\n\n${developPrompt(brief, locale, [], pickCores(answers, profile, 3, { seen }), seen.filter((x) => /\s/.test(x)), feedback)}`, { cache: false });
+        ideas = sanitizeIdeas(raw).slice(0, 3);
         if (ideas.length) source = "ai";
       } catch (e) {
         ai.fail(e);
       }
-    } else {
-      await new Promise((r) => setTimeout(r, 900));
     }
-    if (!ideas.length) ideas = localIdeas(answers, profile, plan.unis, locale, extra.city);
-    save((n) => ({ ...n, answers, ideas, source }));
+    if (!ideas.length) ideas = localIdeas(answers, profile, plan.unis, locale, { seen, feedback });
+    save((n) => ({ ...n, answers, ideas, source, seen }));
     setBusy(null);
     setMode("ideas");
   };
@@ -65,7 +72,7 @@ export default function NichePage() {
     let milestones = buildMilestones(idea, locale);
     if (ai.sample) {
       try {
-        const raw = await ai.sample.json(planPrompt(idea, profile, locale, Number(niche.answers.hours ?? 6)), { cache: false });
+        const raw = await ai.sample.json(planPrompt(idea, profile, locale, Math.max(2, Math.min(8, Math.round(profile.hoursPerWeek / 2)))), { cache: false });
         const m = sanitizePlan(raw);
         if (m.length >= 4) milestones = m;
       } catch (e) { ai.fail(e); }
@@ -91,15 +98,15 @@ export default function NichePage() {
                 {ru ? <>SAT есть у всех.<br /><span className="text-pink">Твой проект</span> есть только у тебя.</> : uzOn() ? <>SAT hammada bor.<br /><span className="text-pink">Sening loyihang</span> faqat senda.</> : <>Everyone has an SAT.<br /><span className="text-pink">Your project</span> is yours alone.</>}
               </h1>
               <p className="relative mt-5 max-w-xl text-lg text-muted">
-                {ru ? "Топ-вузы выбирают людей с «пиком»: одним глубоким делом, которым они живут. Ответь на 6 вопросов, и я предложу 3 проекта под тебя, твой город и твои вузы, а потом проведу по ним неделя за неделей." : uzOn() ? "Top universitetlar bitta ishga chuqur kirib, u bilan yashaydigan odamlarni tanlaydi. 6 ta savolga javob ber, men senga, shahringga va universitetlaringga mos 3 ta loyiha taklif qilaman, keyin haftama-hafta yoʻl koʻrsataman." : "Top universities pick people with a spike: one deep thing they live for. Answer 6 questions and I'll suggest 3 projects for you, your city and your universities, then guide you week by week."}
+                {ru ? "Топ-вузы выбирают людей с «пиком»: одним глубоким делом, которым они живут. Я задам 8 вопросов: каждый следующий зависит от твоих ответов. Из них получатся 3 идеи, которые нельзя передать другому, и план по неделям." : uzOn() ? "Top universitetlar bitta ishga chuqur kirib, u bilan yashaydigan odamlarni tanlaydi. Men 8 ta savol beraman: har biri oldingi javoblaringga bogʻliq. Ulardan boshqaga berib boʻlmaydigan 3 ta gʻoya va haftalik reja chiqadi." : "Top universities pick people with a spike: one deep thing they live for. I'll ask 8 questions, each one shaped by your answers. They turn into 3 ideas that couldn't belong to anyone else, and a weekly plan."}
               </p>
               <div className="relative mt-8 flex flex-wrap gap-3">
                 <button onClick={() => setMode("consult")} className="btn-primary">{ru ? "Начать консультацию" : uzOn() ? "Konsultatsiyani boshlash" : "Start the consultation"} <ArrowRight size={18} /></button>
-                <span className="flex items-center gap-2 text-sm text-muted"><Bot size={16} /> {ai.sample ? (ru ? "Идеи придумывает Claude" : uzOn() ? "Gʻoyalarni Claude oʻylab topadi" : "Claude comes up with ideas") : (ru ? "Около 3 минут" : uzOn() ? "Taxminan 3 daqiqa" : "About 3 minutes")}</span>
+                <span className="flex items-center gap-2 text-sm text-muted"><Bot size={16} /> {ru ? "Около 4 минут" : uzOn() ? "Taxminan 4 daqiqa" : "About 4 minutes"}</span>
               </div>
               <div className="relative mt-10 grid gap-3 sm:grid-cols-3">
                 {[
-                  [Target, ru ? "Под твои вузы" : uzOn() ? "Universitetlaringga mos" : "Fits your universities", ru ? "Связь с тем, что ищут MIT, Oxford и другие" : uzOn() ? "MIT, Oxford va boshqalar nimani qidirishiga bogʻlangan" : "Linked to what MIT, Oxford and others look for"],
+                  [Target, ru ? "Не как у всех" : uzOn() ? "Hammanikidek emas" : "Not like everyone's", ru ? "Сайт помнит, какие идеи уже получили другие, и ищет новую" : uzOn() ? "Sayt boshqalar olgan gʻoyalarni eslaydi va yangisini qidiradi" : "Getin remembers which ideas others got and looks for a new one"],
                   [Flag, ru ? "План по неделям" : uzOn() ? "Haftalik reja" : "Weekly plan", ru ? "Шаги сами попадают в задачи дня" : uzOn() ? "Qadamlar kundalik vazifalaringga tushadi" : "Steps land in your daily tasks"],
                   [NotebookPen, ru ? "Готово для заявки" : uzOn() ? "Arizaga tayyor" : "Application-ready", ru ? "Строка для Common App и угол для эссе" : uzOn() ? "Common App uchun satr va esse uchun gʻoya" : "A Common App line and an essay angle"],
                 ].map(([Icon, a, b]) => {
@@ -116,18 +123,35 @@ export default function NichePage() {
             </div>
           </motion.div>
         )}
-        {mode === "consult" && <Consult key="consult" initial={{ field: guessField(profile) ? [guessField(profile)!] : [] }} onBack={() => setMode(niche.ideas.length ? "ideas" : "intro")} onDone={generate} />}
+        {mode === "consult" && <Consult key="consult" initial={niche.answers.world ? niche.answers : { field: guessField(profile) ? [guessField(profile)!] : [] }} onBack={() => setMode(niche.ideas.length ? "ideas" : "intro")} onDone={generate} />}
         {mode === "ideas" && (
           <motion.div key="ideas" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            <PageHead title={ru ? "3 ниши под тебя" : uzOn() ? "Sen uchun 3 ta nisha" : "3 niches for you"} lead={ru ? "Выбери ту, от которой хочется начать прямо сегодня. Это важнее, чем «правильная»." : uzOn() ? "Bugun boshlashni xohlaganingni tanla. Bu «toʻgʻri»sini tanlashdan muhimroq." : "Pick the one you want to start today. That matters more than the 'right' one."}>
-              <span className={`chip ${niche.source === "ai" ? "border-mint/40 text-mint" : "text-muted"}`}><Sparkles size={14} /> {niche.source === "ai" ? (ru ? "Придумал Claude" : uzOn() ? "Claude tomonidan" : "By Claude") : (ru ? "Подобрано движком Getin" : uzOn() ? "Getin tanladi" : "Matched by Getin")}</span>
+            <PageHead title={ru ? "3 идеи из твоих ответов" : uzOn() ? "Javoblaringdan chiqqan 3 ta gʻoya" : "3 ideas from your answers"} lead={ru ? "Выбери ту, от которой хочется начать прямо сегодня. Это важнее, чем «правильная»." : uzOn() ? "Bugun boshlashni xohlaganingni tanla. Bu «toʻgʻri»sini tanlashdan muhimroq." : "Pick the one you want to start today. That matters more than the 'right' one."}>
+              <span className={`chip ${niche.source === "ai" ? "border-mint/40 text-mint" : "text-muted"}`}><Sparkles size={14} /> {niche.source === "ai" && niche.ideas.some((i) => i.key) ? (ru ? "Идеи ИИ и базы Getin" : uzOn() ? "AI va Getin bazasi gʻoyalari" : "From the AI and Getin's bank") : niche.source === "ai" ? (ru ? "ИИ придумал из твоих слов" : uzOn() ? "AI sening soʻzlaringdan oʻylab topdi" : "Made by AI from your words") : (ru ? "Из базы Getin" : uzOn() ? "Getin bazasidan" : "From Getin's bank")}</span>
               <button onClick={() => setMode("consult")} className="chip text-muted hover:text-ink"><RefreshCw size={14} /> {ru ? "Изменить ответы" : uzOn() ? "Javoblarni oʻzgartirish" : "Change answers"}</button>
-              {ai.sample && <button onClick={() => void generate(niche.answers)} className="chip text-muted hover:text-ink"><Wand2 size={14} /> {ru ? "Другие идеи" : uzOn() ? "Boshqa gʻoyalar" : "Other ideas"}</button>}
             </PageHead>
+            {!niche.answers.world && (
+              <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-pink/40 bg-card p-4">
+                <p className="min-w-60 flex-1 text-sm font-semibold">{ru ? "Вопросы и идеи стали другими: теперь они строятся на том, что есть только у тебя." : uzOn() ? "Savollar va gʻoyalar yangilandi: endi ular faqat senda bor narsaga asoslanadi." : "The questions and ideas are new: they now build on what only you have."}</p>
+                <button onClick={() => setMode("consult")} className="btn-primary !py-2.5 text-sm">{ru ? "Пройти заново" : uzOn() ? "Qaytadan oʻtish" : "Try it"} <ArrowRight size={16} /></button>
+              </div>
+            )}
             {note && <p className="mt-4 text-sm text-warn">{note}</p>}
             <div className="mt-6 grid gap-4 lg:grid-cols-3">
               {niche.ideas.map((idea, i) => <IdeaCard key={idea.id} idea={idea} i={i} onChoose={() => void choose(idea)} />)}
             </div>
+            {niche.answers.world && (
+              <div className="mt-6 flex flex-wrap items-center gap-2">
+                <span className="mr-1 flex items-center gap-1.5 text-sm font-bold text-muted"><Wand2 size={15} /> {ru ? "Ещё 3 идеи, потому что эти:" : uzOn() ? "Yana 3 ta gʻoya, chunki bular:" : "3 more ideas, because these are:"}</span>
+                {([
+                  ["common", ru ? "слишком обычные" : uzOn() ? "juda oddiy" : "too ordinary"],
+                  ["hard", ru ? "слишком сложные" : uzOn() ? "juda qiyin" : "too hard"],
+                  ["notme", ru ? "не про меня" : uzOn() ? "men haqimda emas" : "not about me"],
+                ] as [Feedback, string][]).map(([id, label]) => (
+                  <button key={id} onClick={() => void generate(niche.answers, id)} className="chip min-h-10 hover:border-pink/60 hover:text-ink">{label}</button>
+                ))}
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
@@ -136,6 +160,7 @@ export default function NichePage() {
 }
 
 function Thinking({ text, ai }: { text: string; ai: boolean }) {
+  const ru = useApp().locale === "ru";
   return (
     <div className="grid min-h-[70vh] place-items-center px-5">
       <div className="text-center">
@@ -145,7 +170,7 @@ function Thinking({ text, ai }: { text: string; ai: boolean }) {
           <span className="absolute inset-6 grid place-items-center rounded-full bg-pink text-on-primary"><Lightbulb size={22} /></span>
         </div>
         <p className="mt-6 font-display text-2xl font-bold">{text}</p>
-        {ai && <p className="mt-2 text-sm text-muted">Claude · 10–40 s</p>}
+        {ai && <p className="mt-2 text-sm text-muted">{uzOn() ? "Odatda 10–40 soniya" : ru ? "Обычно 10–40 секунд" : "Usually 10–40 seconds"}</p>}
       </div>
     </div>
   );
@@ -156,26 +181,28 @@ function Consult({ initial, onBack, onDone }: { initial: NicheState["answers"]; 
   const ru = locale === "ru";
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<NicheState["answers"]>(initial);
-  const q = QUESTIONS[step];
+  const questions = questionsFor(answers);
+  const q = questions[step];
   const val = answers[q.id];
   const arr = Array.isArray(val) ? val : val ? [val] : [];
   const pick = (id: string) => {
     if (q.multi) {
-      const next = arr.includes(id) ? arr.filter((x) => x !== id) : [...arr, id].slice(-(q.id === "field" ? 2 : 3));
-      setAnswers({ ...answers, [q.id]: next });
+      const next = arr.includes(id) ? arr.filter((x) => x !== id) : [...arr, id].slice(-(q.max ?? 3));
+      setAnswers(cleanAnswers({ ...answers, [q.id]: next }));
     } else {
       setAnswers({ ...answers, [q.id]: id });
-      setTimeout(() => setStep((s) => Math.min(QUESTIONS.length - 1, s + 1)), 220);
+      setTimeout(() => setStep((s) => Math.min(questions.length - 1, s + 1)), 220);
     }
   };
-  const canNext = q.free ? String(val ?? "").trim().length >= 3 : arr.length > 0;
-  const last = step === QUESTIONS.length - 1;
+  const canNext = questionDone(q, answers);
+  const empty = !!q.texts && q.texts.every((t) => !String(answers[t.key] ?? "").trim());
+  const last = step === questions.length - 1;
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mx-auto max-w-3xl">
       <div className="flex items-center gap-3">
         <button onClick={() => (step ? setStep(step - 1) : onBack())} className="grid h-10 w-10 place-items-center rounded-full border border-line hover:border-ink/40" aria-label="Back"><ArrowLeft size={18} /></button>
-        <div className="flex flex-1 gap-1.5">{QUESTIONS.map((x, i) => <span key={x.id} className={`h-1.5 flex-1 rounded-full transition ${i <= step ? "bg-pink" : "bg-soft"}`} />)}</div>
-        <span className="text-sm font-bold text-muted">{step + 1}/{QUESTIONS.length}</span>
+        <div className="flex flex-1 gap-1.5">{questions.map((x, i) => <span key={x.id} className={`h-1.5 flex-1 rounded-full transition ${i <= step ? "bg-pink" : "bg-soft"}`} />)}</div>
+        <span className="text-sm font-bold text-muted">{step + 1}/{questions.length}</span>
       </div>
       <AnimatePresence mode="wait">
         <motion.div key={q.id} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.25 }} className="mt-10">
@@ -200,20 +227,29 @@ function Consult({ initial, onBack, onDone }: { initial: NicheState["answers"]; 
               })}
             </div>
           )}
-          {q.free && (
-            <textarea
-              autoFocus
-              rows={4}
-              className="input mt-8 resize-none text-lg"
-              value={String(val ?? "")}
-              onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })}
-              placeholder={ru ? "Например: собираю ботов для друзей, читаю про космос, снимаю видео о городе…" : uzOn() ? "masalan: doʻstlarim uchun bot yasayman, koinot haqida oʻqiyman, shahrimni suratga olaman…" : "e.g. I build bots for friends, read about space, film my city…"}
-            />
+          {q.texts && (
+            <div className="mt-8 space-y-5">
+              {q.texts.map((t, i) => (
+                <label key={t.key} className="block">
+                  {t.label && <span className="mb-2 block font-bold leading-snug">{nt(t.label, locale)}</span>}
+                  <textarea
+                    autoFocus={i === 0}
+                    rows={q.texts!.length > 1 ? 2 : 4}
+                    maxLength={800}
+                    aria-label={nt(t.label ?? q.q, locale)}
+                    className="input resize-none text-lg"
+                    value={String(answers[t.key] ?? "")}
+                    onChange={(e) => setAnswers({ ...answers, [t.key]: e.target.value })}
+                    placeholder={nt(t.ph, locale)}
+                  />
+                </label>
+              ))}
+            </div>
           )}
-          {(q.multi || q.free) && (
+          {(q.multi || q.texts || last) && (
             <div className="mt-8 flex justify-end">
               <button disabled={!canNext} onClick={() => (last ? onDone(answers) : setStep(step + 1))} className="btn-primary disabled:opacity-40">
-                {last ? <><Sparkles size={18} /> {ru ? "Подобрать нишу" : uzOn() ? "Nishamni topish" : "Find my niche"}</> : <>{ru ? "Дальше" : uzOn() ? "Keyingi" : "Next"} <ArrowRight size={18} /></>}
+                {last ? <><Sparkles size={18} /> {ru ? "Придумать идеи" : uzOn() ? "Gʻoyalarni topish" : "Find my ideas"}</> : <>{q.optional && empty ? (ru ? "Пропустить" : uzOn() ? "Oʻtkazib yuborish" : "Skip") : ru ? "Дальше" : uzOn() ? "Keyingi" : "Next"} <ArrowRight size={18} /></>}
               </button>
             </div>
           )}
@@ -237,14 +273,15 @@ function IdeaCard({ idea, i, onChoose }: { idea: NicheIdea; i: number; onChoose:
         </span>
       </div>
       <h3 className="mt-4 font-display text-xl font-bold leading-tight">{idea.title}</h3>
-      <p className="mt-3 rounded-2xl bg-soft px-4 py-3 text-[15px] font-semibold leading-snug text-pink">“{idea.hook}”</p>
+      <p className="mt-3 rounded-2xl bg-soft px-4 py-3 text-[15px] font-semibold leading-snug text-pink">{idea.hook}</p>
       <p className="mt-4 text-sm leading-relaxed text-muted"><b className="text-ink">{ru ? "Почему ты: " : uzOn() ? "Nega aynan sen: " : "Why you: "}</b>{idea.why}</p>
+      {idea.edge && <p className="mt-2 text-sm leading-relaxed text-muted"><b className="text-ink">{ru ? "Почему не повторят: " : uzOn() ? "Nega takrorlay olishmaydi: " : "Why nobody can copy it: "}</b>{idea.edge}</p>}
       <p className="mt-2 text-sm leading-relaxed text-muted"><b className="text-ink">{ru ? "Для вузов: " : uzOn() ? "Universitetlar uchun: " : "For universities: "}</b>{idea.uniFit}</p>
-      <p className="eyebrow mt-5">{ru ? "Первые шаги" : uzOn() ? "Birinchi qadamlar" : "First steps"}</p>
+      <p className="eyebrow mt-5">{ru ? "Как это сделать" : uzOn() ? "Buni qanday qilish" : "How to do it"}</p>
       <ol className="mt-2 space-y-2 text-sm">
         {idea.firstSteps.map((s, j) => <li key={j} className="flex gap-2.5"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-soft text-[11px] font-bold">{j + 1}</span>{s}</li>)}
       </ol>
-      <p className="mt-4 flex gap-2 text-sm"><Target size={16} className="mt-0.5 shrink-0 text-mint" /><span><b>{ru ? "Через 3 месяца: " : uzOn() ? "3 oydan keyin: " : "In 3 months: "}</b>{idea.outcome}</span></p>
+      <p className="mt-4 flex gap-2 text-sm"><Target size={16} className="mt-0.5 shrink-0 text-mint" /><span><b>{ru ? "В итоге: " : uzOn() ? "Natija: " : "Result: "}</b>{idea.outcome}</span></p>
       {idea.skills.length > 0 && <div className="mt-4 flex flex-wrap gap-1.5">{idea.skills.map((s) => <span key={s} className="rounded-full border border-line px-2.5 py-0.5 text-xs font-semibold text-muted">{s}</span>)}</div>}
       <button onClick={onChoose} className="btn-primary mt-6 w-full"><Rocket size={17} /> {ru ? "Беру этот проект" : uzOn() ? "Shu loyihani tanlayman" : "I'll take this one"}</button>
       <AskMentor className="mt-2 w-full justify-center" q={ru ? `Оцени честно идею «${idea.title}»: что в ней сильное, что слабое и как сделать её заметнее?` : uzOn() ? `«${idea.title}» gʻoyasini halol bahola: nimasi kuchli, nimasi zaif va uni qanday koʻzga tashlanadigan qilsam boʻladi?` : `Judge the idea “${idea.title}” honestly: what's strong, what's weak and how do I make it stand out?`} label={ru ? "Честное мнение ментора" : uzOn() ? "Mentorning halol fikri" : "The mentor's honest opinion"} />
@@ -286,7 +323,7 @@ function Workspace({ niche, save, reset }: { niche: NicheState; save: (fn: (n: N
           <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/25 blur-2xl" />
           <p className="eyebrow relative !text-on-primary/75">{ru ? "Моя ниша" : uzOn() ? "Mening nisham" : "My niche"} · {(() => { const tp = TYPES.find((x) => x.id === idea.type); return tp ? nt(tp.label, locale) : ""; })()}</p>
           <h1 className="relative mt-3 font-display text-[28px] font-extrabold leading-[1.08] tracking-tight sm:text-[40px]">{idea.title}</h1>
-          <p className="relative mt-4 max-w-2xl text-[17px] font-semibold opacity-80">“{idea.hook}”</p>
+          <p className="relative mt-4 max-w-2xl text-[17px] font-semibold opacity-80">{idea.hook}</p>
           <div className="relative mt-6 flex flex-wrap gap-2 text-sm font-bold">
             <span className="rounded-full bg-on-primary/10 px-3 py-1">{ru ? `Неделя ${week} из ${idea.weeks}` : uzOn() ? `${week}-hafta, jami ${idea.weeks} hafta` : `Week ${week} of ${idea.weeks}`}</span>
             {active && <span className="rounded-full bg-on-primary/10 px-3 py-1">{ru ? "Сейчас" : uzOn() ? "Hozir" : "Now"}: {active.title}</span>}

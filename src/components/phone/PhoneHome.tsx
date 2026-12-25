@@ -147,7 +147,7 @@ export function PhoneHome({ plan, deadlines, strengths, weaknesses, recommendati
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Tile href="/niche" icon={<Sparkles size={15} className="shrink-0 text-pink" />} title={L("Моя ниша", "My niche", "Mening nisham")}>
-          <TileText big={niche ? `${nicheProgress(niche)}%` : undefined}>{niche ? niche.chosen!.title : L("6 вопросов, и у тебя идея своего проекта", "6 questions to an idea for your own project", "6 savol va oʻz loyihang gʻoyasi tayyor")}</TileText>
+          <TileText big={niche ? `${nicheProgress(niche)}%` : undefined}>{niche ? niche.chosen!.title : L("8 вопросов, и у тебя идея своего проекта", "8 questions to an idea for your own project", "8 savol va oʻz loyihang gʻoyasi tayyor")}</TileText>
         </Tile>
         <Tile href="/events" icon={<MapPin size={15} className="shrink-0 text-mint" />} title={L("Рядом", "Near you", "Yaqin atrofda")}>
           <TileText big={event ? L(`${daysUntil(event.date!, plan.date)} дн.`, `${daysUntil(event.date!, plan.date)} days`, `${daysUntil(event.date!, plan.date)} kun`) : undefined}>{event ? evTitle(event, locale) : L("Олимпиады, хакатоны, волонтёрство", "Olympiads, hackathons, volunteering", "Olimpiadalar, xakatonlar, volontyorlik")}</TileText>
