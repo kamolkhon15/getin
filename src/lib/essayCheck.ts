@@ -20,7 +20,7 @@ export const studentInfo = (p: StudentProfile | null, niche: NicheState | null) 
   activities: [...(p?.activities ?? []).map((a) => a.title), ...(p?.awards ?? []).map((a) => a.title)].filter((x) => x.trim()).slice(0, 10).join("; "),
 });
 
-type Line = { t: string; code?: string; provider?: string; marks?: EssayMark[] | null; ideas?: TopicIdea[]; review?: Omit<EssayReview, "at" | "source" | "ai"> & { generic?: { quote: string; note: string }[] } };
+type Line = { t: string; part?: boolean; code?: string; provider?: string; marks?: EssayMark[] | null; ideas?: TopicIdea[]; review?: Omit<EssayReview, "at" | "source" | "ai"> & { generic?: { quote: string; note: string }[] } };
 
 async function stream(body: object, signal: AbortSignal | undefined, on: (l: Line) => void) {
   const r = await fetch("/api/essay", { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify(body), signal });
@@ -88,16 +88,18 @@ export async function checkEssay(o: {
           o.onStage?.("ai", review);
         } else if (l.t === "review" && l.review) {
           const { generic = [], ...r } = l.review;
-          const passages = [...ai.passages];
+          const passages = ai.passages.map((p) => ({ ...p }));
           for (const g of generic) {
             const same = passages.find((p) => p.quote.includes(g.quote) || g.quote.includes(p.quote));
             if (same) same.note = g.note;
             else if (ai.level === "mid" || ai.level === "high") passages.push({ quote: g.quote, reasons: [], note: g.note });
           }
+          // Parts that have not arrived (or never will) stay rule-based.
           review = {
-            ...r, at: new Date().toISOString(), source: "ai", scores: r.scores.map((s) => ({ ...s, label: criterion(s.key, locale) })),
+            ...r, fixes: r.fixes.length ? r.fixes : base.fixes, strengths: r.strengths.length ? r.strengths : base.strengths, questions: r.questions.length ? r.questions : base.questions, at: new Date().toISOString(), source: "ai", scores: r.scores.map((s) => ({ ...s, label: criterion(s.key, locale) })),
             marks: join(grammar, r.marks ?? [], rules), ideas: r.ideas?.length ? r.ideas : base.ideas, ai: { ...ai, passages },
           };
+          if (l.part) o.onStage?.("ai", review);
         } else if (l.t === "error") error = l.code;
       },
     );

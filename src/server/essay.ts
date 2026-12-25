@@ -82,6 +82,7 @@ Score each criterion 0-100. Anchors: 35 weak, 50 typical first draft, 65 decent,
 Criteria: ${Object.entries(RUBRIC[x.kind]).map(([k, [, d]]) => `${k} (${d})`).join("; ")}.
 
 Rules:
+- Be brief: one or two short sentences per remark.
 - Every remark is about THIS text. Quotes are copied from the essay character for character, 3 to 25 words.
 - Never write the essay for the student. "fix" is allowed only for spelling, grammar and punctuation. For everything else say what to do and what to ask themselves, with no ready sentence.
 - marks: real language mistakes first (articles, tenses, prepositions, word choice, word order), then clichés, vague places, broken logic. Do not invent mistakes and do not mark a correct phrase.
@@ -94,7 +95,7 @@ JSON:
 "scores": {${Object.keys(RUBRIC[x.kind]).map((k) => `"${k}": [number, "one short reason"]`).join(", ")}},
 "strengths": ["2-3 items"],
 "fixes": [{"issue": "short name", "how": "concrete instruction", "quote": "excerpt or empty"}] (3-5, most important first),
-"marks": [{"cat": "grammar|spelling|punctuation|cliche|vague|style|logic", "quote": "excerpt", "fix": "corrected excerpt, language mistakes only", "why": "short reason"}] (up to 14),
+"marks": [{"cat": "grammar|spelling|punctuation|cliche|vague|style|logic", "quote": "excerpt", "fix": "corrected excerpt, language mistakes only", "why": "short reason"}] (up to 10),
 "ideas": [{"title": "3-6 words", "text": "2 sentences: what to try and why it would work"}] (3-4),
 "questions": ["3 questions that make them dig deeper"],
 "generic": [{"quote": "excerpt", "note": "how to make it theirs"}]}`;
@@ -116,18 +117,50 @@ Write in ${LANG[x.locale]}.
 JSON: {"ideas": [{"title": "4-8 words", "scene": "which moment to open with", "why": "what it shows about them that the application does not", "start": "one question to answer in a 10-minute free write"}]}`;
 }
 
-function parseJson(text: string): Record<string, unknown> | null {
-  const a = text.indexOf("{"), b = text.lastIndexOf("}");
-  if (a < 0 || b <= a) return null;
-  try { return JSON.parse(text.slice(a, b + 1)); } catch { return null; }
+/**
+ * JSON of an answer that may still be arriving or was cut off: everything complete so far is kept.
+ * Free models are slow, so the review is shown as it grows and a timeout does not throw it away.
+ */
+export function parseJson(text: string): Record<string, unknown> | null {
+  const a = text.indexOf("{");
+  if (a < 0) return null;
+  const s = text.slice(a);
+  const stack: string[] = [];
+  // Places where the text can be cut and closed: before a comma, or right after a bracket closes.
+  const cuts: [number, string][] = [];
+  let inString = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (inString) { if (ch === "\\") i++; else if (ch === '"') inString = false; continue; }
+    if (ch === '"') inString = true;
+    else if (ch === "{" || ch === "[") stack.push(ch === "{" ? "}" : "]");
+    else if (ch === "," ) cuts.push([i, [...stack].reverse().join("")]);
+    else if (ch === "}" || ch === "]") {
+      stack.pop();
+      cuts.push([i + 1, [...stack].reverse().join("")]);
+      if (!stack.length) break;
+    }
+  }
+  for (const [at, close] of cuts.reverse().slice(0, 12)) {
+    try { return JSON.parse((s.slice(0, at) + close).replace(/,\s*([}\]])/g, "$1")); } catch { /* try an earlier cut */ }
+  }
+  return null;
 }
 
 /** Asks the first provider that answers with usable JSON. Throws an Error whose message is a short code. */
-async function ask<T>(prompt: string, maxTokens: number, userId: string, signal: AbortSignal, read: (o: Record<string, unknown>) => T | null): Promise<{ data: T; provider: string }> {
-  let code = "upstream_error";
+async function ask<T>(prompt: string, maxTokens: number, userId: string, signal: AbortSignal, read: (o: Record<string, unknown>) => T | null, onPart?: (d: T) => void): Promise<{ data: T; provider: string }> {
+  let code = "upstream_error", why = "";
   for (const p of providers()) {
+    let text = "", last = Date.now();
+    const usable = () => { const o = parseJson(text); return o && read(o); };
+    const grow = (d: string) => {
+      text += d;
+      if (!onPart || Date.now() - last < 2500) return;
+      last = Date.now();
+      const part = usable();
+      if (part) onPart(part);
+    };
     try {
-      let text = "";
       if (p.kind === "anthropic") {
         const msg = await claude().beta.messages.stream(
           { model: p.model, max_tokens: 16000, betas: BETAS, fallbacks: "default", thinking: { type: "adaptive" }, output_config: { effort: "medium" }, system: SYSTEM, messages: [{ role: "user", content: prompt }], metadata: { user_id: userId } },
@@ -137,25 +170,30 @@ async function ask<T>(prompt: string, maxTokens: number, userId: string, signal:
       } else {
         const messages = [{ role: "system" as const, content: SYSTEM }, { role: "user" as const, content: prompt }];
         try {
-          text = (await openaiChat(p, { messages, maxTokens, json: true, effort: "medium", signal })).text;
+          text = (await openaiChat(p, { messages, maxTokens, json: true, effort: "low", signal, onText: grow })).text;
         } catch (e) {
           // Not every free model supports JSON mode.
           if (!(e instanceof LlmError) || e.code !== "bad_request") throw e;
-          text = (await openaiChat(p, { messages, maxTokens, effort: "medium", signal })).text;
+          text = "";
+          text = (await openaiChat(p, { messages, maxTokens, effort: "low", signal, onText: grow })).text;
         }
       }
-      const o = parseJson(text);
-      const data = o && read(o);
+      const data = usable();
       if (data) return { data, provider: p.label };
       console.error(`essay ${p.id}: unusable answer`, text.length);
       code = "upstream_error";
+      why = `${p.id} unusable answer, ${text.length} characters`;
     } catch (e) {
       if (signal.aborted) throw new Error("cancelled");
+      // Cut off halfway: keep what already arrived if it makes sense on its own.
+      const part = usable();
+      if (part) return { data: part, provider: p.label };
+      why = `${p.id} ${e instanceof LlmError ? e.reason : aiErrorCode(e)}, ${text.length} characters`;
       code = e instanceof LlmError ? (e.code === "rate_limited" ? "rate_limited" : "upstream_error") : aiErrorCode(e);
       console.error(`essay ${p.id} error`, e instanceof Error ? e.message.slice(0, 300) : e);
     }
   }
-  throw new Error(code);
+  throw new Error(code, { cause: why });
 }
 
 const arr = (v: unknown) => (Array.isArray(v) ? v : []);
@@ -179,7 +217,7 @@ export function readReview(o: Record<string, unknown>, x: Pick<EssayInput, "kind
     weight += w;
   }
   const verdict = str(o.verdict, 700);
-  if (scores.length < 4 || !verdict) return null;
+  if (scores.length < Object.keys(rubric).length - 1 || !verdict) return null;
   // Only quotes that really are in the essay survive: models sometimes misquote.
   const marks: EssayMark[] = [];
   arr(o.marks).map(obj).forEach((m, i) => {
@@ -202,7 +240,7 @@ export function readReview(o: Record<string, unknown>, x: Pick<EssayInput, "kind
   };
 }
 
-export const aiReview = (x: EssayInput, userId: string, signal: AbortSignal) => ask(reviewPrompt(x), 4500, userId, signal, (o) => readReview(o, x));
+export const aiReview = (x: EssayInput, userId: string, signal: AbortSignal, onPart?: (r: AiReview) => void) => ask(reviewPrompt(x), 4500, userId, signal, (o) => readReview(o, x), onPart);
 
 export const aiTopics = (x: Omit<EssayInput, "text"> & { notes: string }, userId: string, signal: AbortSignal) =>
   ask(ideasPrompt(x), 2000, userId, signal, (o) => {
