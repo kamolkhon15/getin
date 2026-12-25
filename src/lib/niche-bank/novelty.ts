@@ -19,9 +19,9 @@ const CLICHE: RegExp[] = [
 ];
 export const isCliche = (text: string) => CLICHE.some((re) => re.test(text));
 
-const STOP = new Set("the and for with from that this which when what how why does can are its their into one who whom than use using used student students people person local project your you they them his her every each between about would could".split(" "));
-/** Rough word stems: enough to see that two short descriptions are about the same thing. */
-export const stems = (s: string) => new Set((s.toLowerCase().match(/[\p{L}\d]{3,}/gu) ?? []).filter((w) => !STOP.has(w)).map((w) => w.slice(0, 5)));
+const STOP = new Set("the and for with from that this which when what how why does can are its their into one who whom than use using used student students people person local project your you they them his her every each between about would could before after".split(" "));
+/** Rough word stems (shorter for Russian, where the endings change more): enough to see that two short descriptions are about the same thing. */
+export const stems = (s: string) => new Set((s.toLowerCase().match(/[\p{L}\d]{3,}/gu) ?? []).filter((w) => !STOP.has(w)).map((w) => w.slice(0, /[а-яё]/.test(w) ? 4 : 5)));
 
 /** 0..1: the shared part of the shorter description. */
 export function similarity(a: Set<string>, b: Set<string>) {

@@ -85,12 +85,17 @@ export function freshConcepts(all: Concept[], given: Set<string>[]) {
   return kept.map((k) => k.c);
 }
 
+/** Both rest on the same words of the student. */
+const sameDetail = (a: Concept, b: Concept) => {
+  const x = stems(a.uses), y = stems(b.uses);
+  return [...x].filter((w) => [...y].some((v) => v.startsWith(w) || w.startsWith(v))).length >= Math.max(1, Math.min(x.size, y.size) / 2);
+};
 /** Puts the drafts that differ most from each other first: the model likes to circle around one detail. */
 export function varied(all: Concept[]) {
   const left = all.map((c, i) => ({ c, i, s: stems(`${sigOf(c)} ${c.uses} ${c.how}`) }));
   const out: typeof left = left.splice(0, 1);
   while (left.length) {
-    const near = (x: (typeof left)[number]) => Math.max(...out.map((o) => similarity(x.s, o.s) + (x.c.place === o.c.place ? 0.5 : 0))) + x.i * 0.02;
+    const near = (x: (typeof left)[number]) => Math.max(...out.map((o) => similarity(x.s, o.s) + (x.c.place === o.c.place ? 0.5 : 0) + (sameDetail(x.c, o.c) ? 0.5 : 0))) + x.i * 0.02;
     left.sort((a, b) => near(a) - near(b));
     out.push(left.shift()!);
   }
