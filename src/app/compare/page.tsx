@@ -7,6 +7,8 @@ import { useApp } from "@/lib/store";
 import { universityById } from "@/data/universities";
 import { requirementOf, upcomingDeadlines } from "@/lib/engine";
 import { countryName, EmptyState, fmtDate } from "@/components/ui";
+import { compareQ } from "@/lib/mentorBus";
+import { AskMentor } from "@/components/AskMentor";
 import { UniPhoto } from "@/components/UniPhoto";
 import type { University } from "@/lib/types";
 import { usePhone } from "@/lib/usePhone";
@@ -84,6 +86,7 @@ export default function Compare() {
           </tbody>
         </table>
       </div>
+      {unis.length > 1 && <AskMentor className="mt-4" q={compareQ(unis, locale)} label={locale === "ru" ? "Что из этого лучше мне?" : locale === "uz" ? "Qaysi biri menga yaxshiroq?" : "Which is better for me?"} />}
     </div>
   );
 }

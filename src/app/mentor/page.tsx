@@ -4,7 +4,7 @@ import { uzOn } from "@/lib/lang";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Bot, Brain, CalendarDays, CheckCircle2, Copy, Globe2, ListChecks, LogIn, Mic, RefreshCw, RotateCcw, ScanSearch, Send, Square, Trash2 } from "lucide-react";
+import { Bot, Brain, CalendarDays, CheckCircle2, Copy, Globe2, ListChecks, LogIn, Mic, RefreshCw, RotateCcw, ScanSearch, Send, Square, Trash2, TriangleAlert } from "lucide-react";
 import { useApp, today, newId, type ChatMsg } from "@/lib/store";
 import { usePlan } from "@/lib/usePlan";
 import { useAI, aiErrorText, type SampleOpts } from "@/lib/ai";
@@ -29,11 +29,11 @@ const ERR = {
 };
 
 const WORDS = {
-  ru: { copy: "Скопировать", copied: "Скопировано", again: "Спросить ещё раз", modes: "Что умеет ментор", list: [["Разбор профиля", "Разбери мой профиль честно"], ["Список вузов", "Проверь мой список вузов"], ["План недели", "Составь мне план на неделю"], ["Пробное интервью", "Проведи пробное интервью"]] },
-  en: { copy: "Copy", copied: "Copied", again: "Ask again", modes: "What the mentor can do", list: [["Profile review", "Review my profile honestly"], ["University list", "Check my university list"], ["Week plan", "Plan my week"], ["Mock interview", "Do a mock interview with me"]] },
-  uz: { copy: "Nusxalash", copied: "Nusxalandi", again: "Yana soʻrash", modes: "Mentor nimalar qila oladi", list: [["Profil tahlili", "Profilimni halol tahlil qil"], ["Universitetlar", "Universitetlar roʻyxatimni tekshir"], ["Haftalik reja", "Haftalik reja tuz"], ["Sinov intervyu", "Sinov intervyu oʻtkaz"]] },
+  ru: { copy: "Скопировать", copied: "Скопировано", again: "Спросить ещё раз", modes: "Что умеет ментор", list: [["Подводные камни для меня", "Какие подводные камни есть у меня?"], ["Разбор профиля", "Разбери мой профиль честно"], ["Список вузов", "Проверь мой список вузов"], ["План недели", "Составь мне план на неделю"], ["Пробное интервью", "Проведи пробное интервью"]] },
+  en: { copy: "Copy", copied: "Copied", again: "Ask again", modes: "What the mentor can do", list: [["Pitfalls for me", "What pitfalls do I have?"], ["Profile review", "Review my profile honestly"], ["University list", "Check my university list"], ["Week plan", "Plan my week"], ["Mock interview", "Do a mock interview with me"]] },
+  uz: { copy: "Nusxalash", copied: "Nusxalandi", again: "Yana soʻrash", modes: "Mentor nimalar qila oladi", list: [["Men uchun yashirin qoidalar", "Menda qanday yashirin qoidalar bor?"], ["Profil tahlili", "Profilimni halol tahlil qil"], ["Universitetlar", "Universitetlar roʻyxatimni tekshir"], ["Haftalik reja", "Haftalik reja tuz"], ["Sinov intervyu", "Sinov intervyu oʻtkaz"]] },
 } as const;
-const MODE_ICON = [ScanSearch, ListChecks, CalendarDays, Mic];
+const MODE_ICON = [TriangleAlert, ScanSearch, ListChecks, CalendarDays, Mic];
 
 export default function Mentor() {
   const { t, locale, profile, ready, done, extra, setChat, updateExtra, addCustomTask, user, authReady, hasServer, serverAi, flush, applyServer } = useApp();
@@ -312,7 +312,7 @@ export default function Mentor() {
                 {W.list.map(([label, ask], i) => {
                   const Icon = MODE_ICON[i];
                   return (
-                    <button key={label} onClick={() => void send(ask)} className="flex items-center gap-2 rounded-2xl border border-line bg-card p-3 text-left text-sm font-semibold transition hover:border-pink/50 hover:bg-soft">
+                    <button key={label} onClick={() => void send(ask)} className="flex items-center gap-2 rounded-2xl border border-line bg-card p-3 text-left first:col-span-2 text-sm font-semibold transition hover:border-pink/50 hover:bg-soft">
                       <Icon size={17} className="shrink-0 text-lilac" /> {label}
                     </button>
                   );
@@ -367,7 +367,7 @@ export default function Mentor() {
               {W.list.map(([label, ask], i) => {
                 const Icon = MODE_ICON[i];
                 return (
-                  <button key={label} onClick={() => void send(ask)} disabled={busy} className="flex flex-col gap-2 rounded-2xl border border-line p-3 text-left text-[13px] font-semibold leading-tight transition hover:border-pink/50 hover:bg-soft disabled:opacity-50">
+                  <button key={label} onClick={() => void send(ask)} disabled={busy} className="flex flex-col gap-2 rounded-2xl border border-line p-3 text-left first:col-span-2 text-[13px] font-semibold leading-tight transition hover:border-pink/50 hover:bg-soft disabled:opacity-50">
                     <Icon size={17} className="text-lilac" /> {label}
                   </button>
                 );

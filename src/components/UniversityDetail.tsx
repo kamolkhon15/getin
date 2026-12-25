@@ -4,6 +4,7 @@ import { tx } from "@/lib/lang";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { motion } from "motion/react";
+import { Traps } from "./Traps";
 import { useApp } from "@/lib/store";
 import { universities, universityById } from "@/data/universities";
 import { analyse, upcomingDeadlines } from "@/lib/engine";
@@ -106,6 +107,7 @@ export function UniversityDetail({ id }: { id: string }) {
         </motion.ul>
 
         {score && <ReadinessPanel list={[score]} className="mt-8 sm:mt-10" />}
+        <Traps uni={u} className="mt-4" />
 
         <h2 className="mt-8 font-display text-xl font-bold sm:mt-10">{U.requirements}</h2>
         <motion.ul variants={stagger.container} initial={false} animate="show" className="mt-4 grid max-sm:card max-sm:divide-y max-sm:divide-line sm:grid-cols-2 sm:gap-3">

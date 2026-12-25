@@ -8,6 +8,8 @@ import { splitNext } from "@/lib/mentorText";
 import { subjectName, subjectPlace, subjectsOf, type SubjectId } from "@/lib/subjects";
 import { unisIn } from "@/lib/uniFind";
 import type { University } from "@/lib/types";
+import { universityById } from "@/data/universities";
+import { trapsFor } from "@/lib/kb/insider";
 import { cardText, findCards, kbFullText, KB_REVIEWED } from "@/lib/kb";
 import { one, q } from "./db";
 import { universities } from "@/data/universities";
@@ -37,6 +39,9 @@ const persona = (search: boolean) => `You are the Getin mentor: an admissions st
 
 # Field and country
 <student_context> has fieldAndCountry: the intended field, its playbook and the home country. Examples, projects, contests, reading, tests, essay angles and universities come from that field (an economics student gets economics, not generic STEM advice). Documents, scholarships, visas and recognition come from the home country. The playbook is background, never quote it. If the field is undecided, help them choose. If they changed it, tell them to update the profile form so the plan follows.
+
+# What only you will tell them
+<student_context> lists KNOWN TRAPS: little-known rules, each with its source, that touch this very student. They are your edge over any general chatbot. When one of them bears on the question, say it early and plainly, with what it would cost them, what to do now, and the source link. Use one or two, not all, and never invent a trap that is not listed or in the knowledge base.
 
 # Facts
 - Trust order: <student_context> and catalogue records, then the knowledge base below (reviewed December 2026), then your own memory.
@@ -248,11 +253,13 @@ export async function runMentor(opts: { userId: string; question: string; contex
   // Universities named in the question come with their catalogue record, which saves the model a tool call.
   const named = unisIn(question).length ? unisIn(question) : unisIn(history.slice(-2).map((h) => h.text).join(" "), 2);
   const memText = memories.length ? memories.map((m) => `[${m.id}] (${m.category}) ${m.fact}`).join("\n") : "(nothing yet)";
+  const listed = (profile?.targets ?? []).map((t) => universityById(t.universityId)).filter((u) => !!u);
+  const traps = profile ? trapsFor(profile, [...new Set([...listed, ...named])], today, opts.locale).slice(0, 5).map((t) => `- ${t.title}. ${t.text} (${t.source.url})`).join("\n") : "";
   const contextBlock = `<student_context>
 Today: ${today} (${new Date(`${today}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })}). App language: ${opts.locale}. ${LANG_RULE[opts.locale]}
 What you remember about this student (id, category, fact):
 ${memText}
-App data (profile, plan, progress) as JSON:
+${traps ? `KNOWN TRAPS for this student (checked in December 2026 at the links, the costly ones first):\n${traps}\n` : ""}App data (profile, plan, progress) as JSON:
 ${withoutName(opts.context).slice(0, 14000) || "(no profile yet: suggest filling the profile in the app)"}
 ${named.length ? `Catalogue records of the universities in this conversation:\n${JSON.stringify(named.map((u) => record(u, subjects)))}\n` : ""}Events from Getin's list and fresh Telegram/web feed for their city (${city}), online and worldwide (id: title): ${events || "none"}
 </student_context>`;
@@ -473,10 +480,12 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
 
   /** Free OpenAI-compatible models: compact context, the most relevant knowledge cards, our own tools. */
   const openaiLoop = async (p: Provider) => {
-    const cards = findCards(`${question} ${history.slice(-2).map((h) => h.text).join(" ").slice(0, 300)}`, p.compact ? 3 : 8);
-    const cardsText = cards.map((c) => cardText(c.card)).join("\n\n").slice(0, p.compact ? 4500 : 20000);
+    // Groq and Cerebras count tokens per minute; Cloudflare only per day, so it can read more; OpenRouter counts requests, not tokens.
+    const size = p.id === "cloudflare" ? { cards: 4, cardText: 6500, context: 13000 } : p.compact ? { cards: 3, cardText: 4500, context: 6500 } : { cards: 8, cardText: 20000, context: 42000 };
+    const cards = findCards(`${question} ${history.slice(-2).map((h) => h.text).join(" ").slice(0, 300)}`, size.cards);
+    const cardsText = cards.map((c) => cardText(c.card)).join("\n\n").slice(0, size.cardText);
     // A roomy model gets the whole handbook, so most answers need a single request.
-    const sys = `${persona(false)}\n\n${p.compact ? "" : `${KNOWLEDGE}\n\n`}# GETIN ADVICE CARDS ON THIS TOPIC (Russian, reviewed ${KB_REVIEWED})\n${cardsText || "(nothing close, use search_knowledge)"}\n\n${contextBlock.slice(0, p.compact ? 6000 : 40000)}`;
+    const sys = `${persona(false)}\n\n${p.compact ? "" : `${KNOWLEDGE}\n\n`}# GETIN ADVICE CARDS ON THIS TOPIC (Russian, reviewed ${KB_REVIEWED})\n${cardsText || "(nothing close, use search_knowledge)"}\n\n${contextBlock.slice(0, size.context)}`;
     const msgs: OaMessage[] = [{ role: "system", content: p.thinks ? `${sys}\n\nThink very briefly before answering: at most 60 words of private reasoning, no drafts. The student is waiting.` : sys }];
     for (const h of history.slice(p.compact ? -6 : -16)) msgs.push({ role: h.role === "assistant" ? "assistant" : "user", content: scrub(h.text).slice(0, p.compact ? 900 : 3000) });
     msgs.push({ role: "user", content: scrub(question) });

@@ -7,13 +7,14 @@ import { countryName } from "./countries";
 import { seasonDeadlines } from "./engine";
 import { majorName, shortUni } from "./fields";
 import { KB, localCard } from "./kb";
+import { trapsFor } from "./kb/insider";
 import { activeMilestone } from "./niche";
 import { assess, summarize } from "./readiness";
 import { subjectName, subjectPlace, subjectsOf, suggestUnis } from "./subjects";
 import { tx } from "./lang";
 import { unisIn } from "./uniFind";
 import type { Extra } from "./store";
-import type { Locale, RoadmapStep, StudentProfile, University } from "./types";
+import type { Locale, NicheIdea, RoadmapStep, StudentProfile, University } from "./types";
 
 export interface Turn { role: "user" | "assistant"; text: string }
 interface Ctx { profile: StudentProfile; unis: University[]; extra: Extra; date: string; open: RoadmapStep[]; done: string[]; l: Locale }
@@ -33,6 +34,7 @@ const RE = {
   list: /(?:провер|оцени|разбер|баланс|сбалансир|посоветуй|подбери|предложи|какие вузы|куда (?:мне )?(?:поступ|пода)).*(?:вуз|универ|спис|поступ|пода|$)|(?:check|review|balance|build) my (?:list|uni|college)|which universit|where should i apply|(?:universitet|ro'yxat)\S* .*(?:tekshir|tavsiya|tanla|bahol)|qaysi universitet/,
   interview: /(?:пробн|тренир|мок|проведи|потренир|прогон|давай).*(?:интервью|собеседован)|mock interview|practi[cs]e (?:an |my )?interview|interview me|(?:sinov|mashq|o'tkaz).*(?:intervyu|suhbat)|(?:intervyu|suhbat)\S* (?:mashq|o'tkaz|sina)/,
   stop: /^(?:стоп|хватит|закончи|прекрат|stop|enough|finish|quit|to'xta|yetar|tugat)/,
+  traps: /подводн|секрет|ловушк|подвох|лайфхак|чего я не знаю|о ч[её]м (?:все )?молчат|pitfall|secret|\btraps?\b|insider|hidden rule|what am i missing|don'?t know about|tuzoq|yashirin|maslahatlar sir|sirlar|bilmagan/,
   week: /(?:план|расписан|распиши|составь|спланируй).*(?:недел|7 дней)|на (?:эту |следующую )?неделю|plan (?:for )?(?:my|the|this|next) week|week(?:ly)? plan|(?:hafta\S*).*(?:reja|jadval)|(?:reja|jadval)\S* .*hafta/,
   compare: /(?:лучше|сравни|или|против|vs|разница|better|compare|difference|versus|\bor\b|yaxshi|solishtir|yoki|farq)/,
   essayish: /эссе|письм|мотивацион|essay|statement|why us|esse|интервью|собеседован|interview|suhbat|intervyu/,
@@ -50,6 +52,9 @@ export function skillAnswer(question: string, c: Ctx, history: Turn[] = []): str
   if (words <= 5 && RE.thanks.test(s) && !/\?/.test(s)) return thanks(c, L);
   if (RE.who.test(s) || (words <= 3 && RE.hello.test(s))) return hello(c, L);
   if (RE.feel.test(s)) return support(s, c, L);
+  const idea = c.extra.niche?.ideas.find((x) => question.includes(x.title));
+  if (idea) return ideaCheck(idea, c, L);
+  if (RE.traps.test(s)) return trapList(question, c, L, history);
   if (RE.interview.test(s)) return askQuestion(1, c);
   if (RE.week.test(s)) return weekPlan(c, L);
   const named = unisIn(question);
@@ -100,6 +105,58 @@ function hello(c: Ctx, L: Say) {
 function thanks(c: Ctx, L: Say) {
   const next = c.open[0]?.title[c.l];
   return next ? L(`Рад помочь! Дальше по плану: ${lower(next)}. Застрянешь, пиши.`, `Glad to help! Next in your plan: ${lower(next)}. Write if you get stuck.`, `Yordam berganimdan xursandman! Rejada keyingisi: ${lower(next)}. Qiynalsang, yoz.`) : L("Рад помочь! Пиши, когда понадоблюсь.", "Glad to help! Write any time.", "Yordam berganimdan xursandman! Kerak boʻlsam, yoz.");
+}
+
+// ---------- a niche idea ----------
+
+/** What usually goes wrong with each kind of project, and the move that makes it count. */
+function ideaCheck(x: NicheIdea, c: Ctx, L: Say) {
+  const weak = {
+    research: L("Исследование без чужой проверки выглядит как школьный реферат.", "Research nobody has checked reads like a school report.", "Hech kim tekshirmagan tadqiqot maktab referatiga oʻxshaydi."),
+    product: L("Приложений без пользователей в заявках тысячи, сам код никого не удивит.", "Applications are full of apps with no users; code alone impresses nobody.", "Arizalarda foydalanuvchisiz ilovalar minglab, kodning oʻzi hech kimni hayron qoldirmaydi."),
+    social: L("Помощь людям легко превращается в общие слова: «провели мероприятие, было полезно».", "Helping people easily turns into vague words: “we ran an event, it was useful”.", "Odamlarga yordam oson umumiy gapga aylanadi: «tadbir oʻtkazdik, foydali boʻldi»."),
+    creative: L("Творческий проект без аудитории читается как хобби.", "A creative project without an audience reads as a hobby.", "Auditoriyasiz ijodiy loyiha xobbi boʻlib koʻrinadi."),
+    startup: L("Стартап без первого платящего клиента для комиссии остаётся идеей.", "A startup without a first paying customer is still just an idea to the reader.", "Birinchi toʻlagan mijozsiz startap komissiya uchun faqat gʻoya."),
+  }[x.type];
+  const fix = {
+    research: L("Найди одного преподавателя или аспиранта, который прочитает план и данные, и выложи результат туда, где его могут проверить.", "Find one lecturer or PhD student to read your plan and data, and publish the result where others can check it.", "Reja va maʼlumotlaringni oʻqiydigan bitta oʻqituvchi yoki doktorant top, natijani boshqalar tekshira oladigan joyga qoʻy."),
+    product: L("Покажи черновую версию 10 людям в первые две недели и запиши, что ты изменил после их слов.", "Show a rough version to 10 people in the first two weeks and write down what you changed after hearing them.", "Dastlabki ikki haftada xom versiyani 10 kishiga koʻrsat va ularning gapidan keyin nimani oʻzgartirganingni yoz."),
+    social: L("Выбери одну цифру «до и после» и измерь её ещё до старта.", "Pick one before-and-after number and measure it before you start.", "Bitta «oldin va keyin» raqamini tanla va boshlashdan oldin oʻlcha."),
+    creative: L("Публикуй по расписанию и считай одно: сколько людей вернулось во второй раз.", "Publish on a schedule and count one thing: how many people came back a second time.", "Jadval bilan chiqar va bitta narsani sana: necha kishi ikkinchi marta qaytdi."),
+    startup: L("Продай вручную трём людям, до сайта и логотипа.", "Sell by hand to three people before any website or logo.", "Sayt va logotipdan oldin uch kishiga qoʻlda sot."),
+  }[x.type];
+  const load = x.weeks >= 12 && c.profile.hoursPerWeek <= 6 ? L(`Рассчитано на ${x.weeks} недель, а у тебя ${c.profile.hoursPerWeek} ч. в неделю на всё вместе с экзаменами: сократи первую версию вдвое.`, `It's planned for ${x.weeks} weeks, and you have ${c.profile.hoursPerWeek} h a week for everything, tests included: halve the first version.`, `${x.weeks} haftaga moʻljallangan, senda esa imtihonlar bilan birga haftasiga ${c.profile.hoursPerWeek} soat bor: birinchi versiyani ikki barobar qisqartir.`) : "";
+  return [
+    `**${x.title}**`,
+    `**${L("Сильное", "Strong", "Kuchli tomoni")}**\n${x.why} ${x.uniFit}`,
+    `**${L("Слабое", "Weak", "Zaif tomoni")}**\n${[weak, load].filter(Boolean).join(" ")}`,
+    `**${L("Как сделать заметнее", "How to make it stand out", "Qanday koʻzga tashlanadi")}**\n${fix}`,
+    x.firstSteps[0] ? `${L("Проверь идею за неделю", "Test the idea in a week", "Gʻoyani bir haftada sina")}: ${lower(x.firstSteps[0])}. ${L("Если за неделю стало скучно, бери другую: лучше узнать это сейчас.", "If you're bored after a week, take another one: better to know now.", "Bir haftada zeriksang, boshqasini ol: buni hozir bilgan yaxshi.")}` : "",
+  ].filter(Boolean).join("\n\n");
+}
+
+// ---------- pitfalls ----------
+
+/** The student's own pitfalls, three at a time; asking again shows the next ones. */
+function trapList(question: string, c: Ctx, L: Say, history: Turn[]) {
+  const named = unisIn(question);
+  const found = trapsFor(c.profile, named.length ? named : c.unis, c.date, c.l);
+  // Asked about one university: what comes from it goes before what is true anyway.
+  const anyway = named.length ? new Set(trapsFor(c.profile, [], c.date, c.l).map((x) => x.id)) : null;
+  const all = anyway ? [...found.filter((x) => !anyway.has(x.id) && !x.wide), ...found.filter((x) => anyway.has(x.id) || x.wide)] : found;
+  const told = history.filter((h) => h.role === "assistant").map((h) => h.text).join("\n");
+  const fresh = all.filter((x) => !told.includes(x.title));
+  const show = fresh.slice(0, 3);
+  if (!show.length)
+    return all.length
+      ? L("Это все подводные камни, которые я нашёл под твой профиль и список. Добавь новый вуз или спроси про конкретный, и я проверю его.", "Those are all the pitfalls I found for your profile and list. Add a university or ask about one, and I'll check it.", "Profiling va roʻyxating boʻyicha topganlarimning hammasi shu. Yangi universitet qoʻsh yoki aniq birini soʻra, tekshiraman.")
+      : L("Под твой нынешний профиль ничего опасного не вижу. Добавь вузы в список и отметь, нужна ли финпомощь: большинство ловушек связаны с ними.", "I see nothing dangerous for your profile as it is. Add universities to your list and say whether you need aid: most traps come from those.", "Hozirgi profiling uchun xavfli narsa koʻrmayapman. Roʻyxatga universitetlar qoʻsh va moliyaviy yordam kerakligini belgila: tuzoqlarning koʻpi shular bilan bogʻliq.");
+  return [
+    L("Вот что касается именно тебя и о чём обычно узнают слишком поздно:", "These touch you in particular, and people usually learn them too late:", "Bular aynan senga tegishli, odatda juda kech bilinadi:"),
+    ...show.map((x, i) => `**${i + 1}. ${x.title}**\n${x.text}\n${x.source.url}`),
+    fresh.length > show.length ? L(`Есть ещё ${fresh.length - show.length}. Напиши «ещё подводные камни».`, `There are ${fresh.length - show.length} more. Write “more pitfalls”.`, `Yana ${fresh.length - show.length} ta bor. «Yana yashirin qoidalar» deb yoz.`) : "",
+    L("Проверено по этим ссылкам в декабре 2026. Перед подачей сверься ещё раз.", "Checked at these links in December 2026. Check again before you apply.", "2026-yil dekabrda shu havolalar boʻyicha tekshirilgan. Topshirishdan oldin yana bir bor qara."),
+  ].filter(Boolean).join("\n\n");
 }
 
 // ---------- profile and list ----------

@@ -11,6 +11,7 @@ import { usePlan } from "@/lib/usePlan";
 import { achievements, areaStrength } from "@/lib/coach";
 import { Bar, LineChart, Page, PageHead } from "@/components/kit";
 import { ReadinessPanel } from "@/components/ReadinessPanel";
+import { Traps } from "@/components/Traps";
 import { PlanEmpty } from "@/components/PlanEmpty";
 import type { TestType } from "@/lib/types";
 import { usePhone } from "@/lib/usePhone";
@@ -84,6 +85,7 @@ export default function Progress() {
           <Link href="/tasks" className="card p-4"><p className="text-[13px] font-bold text-muted">{P.tasksDone}</p><p className="mt-1 font-display text-3xl font-bold">{tasksTotal}</p></Link>
         </div>
         <ReadinessPanel list={plan.ready} className="mt-4" />
+        <Traps className="mt-4" />
         <PhoneScores series={series} form={(close) => <form onSubmit={(e) => { if (save(e)) close(); }} className="grid gap-3">{fields}</form>} />
         <ExamDates plans={examPlans(profile, plan.unis, extra, today())} set={(tt, d) => updateExtra((e) => ({ ...e, examDates: { ...e.examDates, [tt]: d } }))} />
         <PhoneStrength rows={areas.map((a) => ({ key: a.key, label: P.area[a.key], value: a.value }))} />
@@ -121,6 +123,7 @@ export default function Progress() {
       </div>
 
       <ReadinessPanel list={plan.ready} className="mt-4" />
+      <Traps className="mt-4" />
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         {series.length ? series.map((s) => (

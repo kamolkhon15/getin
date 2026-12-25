@@ -11,6 +11,7 @@ import { projectStepsDone } from "@/lib/brain";
 import { usePlan } from "@/lib/usePlan";
 import { useAI } from "@/lib/ai";
 import { askLater } from "@/lib/mentorBus";
+import { AskMentor } from "@/components/AskMentor";
 import { QUESTIONS, TYPES, nt, activeMilestone, activityLine, buildMilestones, currentWeek, guessField, ideasPrompt, localIdeas, nicheProgress, planPrompt, sanitizeIdeas, sanitizePlan } from "@/lib/niche";
 import type { NicheIdea, NicheState } from "@/lib/types";
 import { Bar, Page, PageHead, Tick } from "@/components/kit";
@@ -26,7 +27,9 @@ export default function NichePage() {
   const ai = useAI();
   const ru = locale === "ru";
   const niche = extra.niche ?? emptyNiche();
-  const [mode, setMode] = useState<"intro" | "consult" | "ideas">(niche.ideas.length ? "ideas" : "intro");
+  // The saved ideas arrive a moment after the page, so the start screen is worked out each time until the student moves on.
+  const [picked, setMode] = useState<"intro" | "consult" | "ideas" | null>(null);
+  const mode = picked ?? (niche.ideas.length ? "ideas" : "intro");
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
@@ -244,6 +247,7 @@ function IdeaCard({ idea, i, onChoose }: { idea: NicheIdea; i: number; onChoose:
       <p className="mt-4 flex gap-2 text-sm"><Target size={16} className="mt-0.5 shrink-0 text-mint" /><span><b>{ru ? "Через 3 месяца: " : uzOn() ? "3 oydan keyin: " : "In 3 months: "}</b>{idea.outcome}</span></p>
       {idea.skills.length > 0 && <div className="mt-4 flex flex-wrap gap-1.5">{idea.skills.map((s) => <span key={s} className="rounded-full border border-line px-2.5 py-0.5 text-xs font-semibold text-muted">{s}</span>)}</div>}
       <button onClick={onChoose} className="btn-primary mt-6 w-full"><Rocket size={17} /> {ru ? "Беру этот проект" : uzOn() ? "Shu loyihani tanlayman" : "I'll take this one"}</button>
+      <AskMentor className="mt-2 w-full justify-center" q={ru ? `Оцени честно идею «${idea.title}»: что в ней сильное, что слабое и как сделать её заметнее?` : uzOn() ? `«${idea.title}» gʻoyasini halol bahola: nimasi kuchli, nimasi zaif va uni qanday koʻzga tashlanadigan qilsam boʻladi?` : `Judge the idea “${idea.title}” honestly: what's strong, what's weak and how do I make it stand out?`} label={ru ? "Честное мнение ментора" : uzOn() ? "Mentorning halol fikri" : "The mentor's honest opinion"} />
     </motion.article>
   );
 }
