@@ -18,7 +18,7 @@ const STOP = new Set("и в во не что он на я с со как а то
 
 /** Crude stemmer: lowercase, keep letters/digits, cut Russian endings to a 5-letter root, English to 6. */
 export function tokens(s: string): string[] {
-  return (s.toLowerCase().replace(/ё/g, "е").match(/[a-zа-я0-9+]+/g) ?? [])
+  return (s.toLowerCase().replace(/ё/g, "е").replace(/[ʻʼ‘’'`]/g, "").match(/[a-zа-я0-9+]+/g) ?? [])
     .filter((w) => w.length > 1 && !STOP.has(w))
     .map((w) => (/[а-я]/.test(w) ? w.slice(0, w.length > 6 ? 5 : Math.max(3, w.length - 1)) : w.length > 7 ? w.slice(0, 6) : w));
 }
@@ -45,7 +45,10 @@ const BRIDGE: Record<string, string[]> = {
 interface Indexed { card: KbCard; tf: Map<string, number>; len: number }
 const cache = new WeakMap<KbCard[], { docs: Indexed[]; df: Map<string, number>; avg: number }>();
 
-function index(cards: KbCard[]) {
+/** `extra`: a card's translations as [title, text, title, text], so questions in other languages match too. */
+type Extra = (c: KbCard) => string[];
+
+function index(cards: KbCard[], extra?: Extra) {
   let ix = cache.get(cards);
   if (ix) return ix;
   const docs = cards.map((card) => {
@@ -55,7 +58,10 @@ function index(cards: KbCard[]) {
     add(card.tags.join(" "), 4);
     add(card.topic, 2);
     add(card.text, 1);
-    return { card, tf, len: [...tf.values()].reduce((a, b) => a + b, 0) };
+    // Counted into the match, not into the length: a translated card must not lose to an untranslated one.
+    const len = [...tf.values()].reduce((a, b) => a + b, 0);
+    extra?.(card).forEach((s, i) => add(s, i % 2 ? 1 : 4));
+    return { card, tf, len };
   });
   const df = new Map<string, number>();
   for (const d of docs) for (const t of d.tf.keys()) df.set(t, (df.get(t) ?? 0) + 1);
@@ -65,8 +71,8 @@ function index(cards: KbCard[]) {
 }
 
 /** BM25 search. Returns the best cards with scores, highest first. */
-export function searchKb(cards: KbCard[], query: string, k = 4): { card: KbCard; score: number }[] {
-  const { docs, df, avg } = index(cards);
+export function searchKb(cards: KbCard[], query: string, k = 4, extra?: Extra): { card: KbCard; score: number }[] {
+  const { docs, df, avg } = index(cards, extra);
   const base = tokens(query);
   const q = new Map<string, number>();
   for (const t of base) {
