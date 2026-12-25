@@ -20,14 +20,14 @@ export default function FeedbackInbox() {
 
   const load = async (e: FormEvent) => {
     e.preventDefault();
-    const r = await fetch("/api/feedback", { headers: { "x-feedback-key": encodeURIComponent(key) === key ? key : "" } }).catch(() => null);
+    const r = await fetch("/api/feedback", { headers: { "x-feedback-key": encodeURIComponent(key.trim()) } }).catch(() => null);
     if (r?.ok) { setItems(((await r.json()) as { items: Item[] }).items); setErr(""); }
     else setErr(ERR[r?.status ?? 0] ?? "Не получилось загрузить отзывы.");
   };
   const remove = async (id: string) => {
     if (asking !== id) return setAsking(id);
     setAsking(null);
-    const r = await fetch(`/api/feedback?id=${id}`, { method: "DELETE", headers: { "x-feedback-key": key } }).catch(() => null);
+    const r = await fetch(`/api/feedback?id=${id}`, { method: "DELETE", headers: { "x-feedback-key": encodeURIComponent(key.trim()) } }).catch(() => null);
     if (r?.ok) setItems((l) => l?.filter((x) => x.id !== id) ?? null);
     else setErr("Не получилось удалить отзыв.");
   };

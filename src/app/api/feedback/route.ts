@@ -30,10 +30,13 @@ export const POST = handle(async (req: Request) => {
 
 /** The inbox opens only with FEEDBACK_KEY from the server environment. */
 async function requireKey(req: Request) {
-  const want = process.env.FEEDBACK_KEY;
+  const want = process.env.FEEDBACK_KEY?.trim();
   if (!want || want.length < 12) throw new HttpError(503, "no_key");
+  // The page percent-encodes the key, because a header can't carry every character a password may have.
+  let got = req.headers.get("x-feedback-key") ?? "";
+  try { got = decodeURIComponent(got); } catch { /* not encoded: compare as it came */ }
   const sha = (s: string) => createHash("sha256").update(s).digest();
-  if (timingSafeEqual(sha(req.headers.get("x-feedback-key") ?? ""), sha(want))) return;
+  if (timingSafeEqual(sha(got), sha(want))) return;
   await bump(`feedback-key:${ip(req)}`, 20);
   throw new HttpError(401, "bad_key");
 }
