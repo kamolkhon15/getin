@@ -26,7 +26,7 @@ export function looseArray(text: string): Record<string, unknown>[] {
 }
 
 /** Tests of heat, pain, hunger or lost sleep on people are not for a school project, whatever the model thinks. */
-const unsafe = (s: string) => /\b(heat|hot|cold|burn\w*|pain|ice|hunger|fasting|sleep depriv\w*|breath.?hold\w*)\b/i.test(s) && /\b(skin|finger\w*|touch|tactile|hands?|body|bodies|reaction|pulse|heart)\b/i.test(s);
+const unsafe = (s: string) => /\b(heat|hot|warm\w*|temperature|oven|tandoor|tandir|cold|burn\w*|pain|ice|hunger|fasting|sleep depriv\w*|breath.?hold\w*)\b/i.test(s) && /\b(skin|eyes?|pupils?|nervous|senses?|finger\w*|touch|tactile|hands?|body|bodies|reaction|pulse|heart)\b/i.test(s);
 
 /** One answer from the first provider that gives enough usable objects. */
 async function ask<T>(prompt: string, o: { userId: string; signal: AbortSignal; maxTokens: number; temperature: number }, read: (rows: Record<string, unknown>[]) => T[], enough: number): Promise<{ rows: T[]; provider: string }> {
