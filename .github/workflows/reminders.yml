@@ -13,7 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - run: curl --fail --silent --show-error --max-time 90 --retry 2 -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/reminders"
+      - run: |
+          curl --fail --silent --show-error --max-time 90 --retry 2 -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/reminders"
         env:
           SITE_URL: ${{ vars.SITE_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
