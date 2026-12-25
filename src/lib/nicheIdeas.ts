@@ -164,7 +164,10 @@ export function nicheBrief(answers: NicheState["answers"], profile: StudentProfi
   return [
     `Grade ${profile?.grade ?? "?"}, lives in ${place || "?"}. Intended major: ${majorNames(profile, "en") || "undecided"}. Hours a week for everything: ${profile?.hoursPerWeek ?? "?"}.`,
     `Fields: ${en(FIELDS, asArr(answers.field)) || "?"}. Topics: ${topics.join(", ") || "?"}.`,
-    ...asArr(answers.world).flatMap((w) => { const x = byId.get(w); return x ? [`Close by: ${x.label[1]}. ${text(answers[`detail.${w}`]) ? `In their words: "${cut(text(answers[`detail.${w}`]), 500)}"` : ""}`] : []; }),
+    ...asArr(answers.world).flatMap((w) => { const x = byId.get(w); return x ? [text(answers[`detail.${w}`])
+      // The label lists several things ("elders, family stories, a dialect"); the model took all of them for the student's own words.
+      ? `Asked about something close by (${w}) they said: "${cut(text(answers[`detail.${w}`]), 500)}"`
+      : `Ticked a place without details, so assume nothing about it: ${x.label[1]}.`] : []; }),
     text(answers.notice) && `Asked "${NOTICE[asArr(answers.field)[0] ?? "cs"]?.q[1] ?? "What is odd there?"}" they said: "${cut(text(answers.notice), 500)}"`,
     text(answers.story) && `Could talk for an hour about: "${cut(text(answers.story), 400)}"`,
     `Can already: ${en(SKILLS, asArr(answers.skills)) || "?"}. Wants it to become: ${en(TYPES, asArr(answers.type)) || "?"}.`,
