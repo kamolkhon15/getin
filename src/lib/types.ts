@@ -169,6 +169,30 @@ export interface NicheState {
 
 // ---------- essays ----------
 
+export type MarkCat = "spelling" | "grammar" | "punctuation" | "style" | "cliche" | "vague" | "logic";
+/** One highlighted place in the essay. `quote` is an exact excerpt; `before` (text right before it) tells repeats apart. */
+export interface EssayMark {
+  id: string;
+  cat: MarkCat;
+  quote: string;
+  before?: string;
+  /** Ready correction, only for language mistakes: ideas and style stay the student's own work. */
+  fix?: string;
+  why: string;
+}
+
+/** Why a sentence sounds machine-written. */
+export type AiReason = "contrast" | "words" | "connector" | "aphorism" | "triad" | "pattern";
+/** Likelihood that the text sounds AI-written: a hint with suspicious passages, never a verdict. */
+export interface AiCheck {
+  at: string;
+  level: "low" | "mid" | "high" | "unknown";
+  /** Why there is no estimate. */
+  why?: "language" | "short";
+  value: number; // 0..100
+  passages: { quote: string; reasons: AiReason[]; note?: string }[];
+}
+
 export interface EssayReview {
   at: string;
   source: "ai" | "local";
@@ -179,6 +203,10 @@ export interface EssayReview {
   rewrite?: { before: string; after: string };
   questions: string[];
   verdict: string;
+  /** Added later, so older saved reviews don't have them. */
+  marks?: EssayMark[];
+  ideas?: { title: string; text: string }[];
+  ai?: AiCheck;
 }
 
 export interface EssayDoc {
@@ -189,5 +217,7 @@ export interface EssayDoc {
   limit: number; // words for Common App, characters for UCAS
   updatedAt: string;
   review?: EssayReview;
+  /** The topic idea this essay grew from. */
+  idea?: string;
   history: { at: string; words: number; score: number }[];
 }
