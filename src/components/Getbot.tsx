@@ -118,7 +118,8 @@ export function Getbot({ size = 220, talking = false }: { size?: number; talking
 
         {/* arms */}
         <motion.g
-          style={{ transformOrigin: "40px 160px" }}
+          // The shoulder is in viewBox units; motion's default fill-box would put it far outside the arm.
+          style={{ transformOrigin: "40px 160px", transformBox: "view-box" }}
           animate={reduce ? undefined : { rotate: [0, -18, 0, -10, 0] }}
           transition={{ duration: 3.2, repeat: Infinity, repeatDelay: 1.5 }}
         >
@@ -149,8 +150,9 @@ export function Getbot({ size = 220, talking = false }: { size?: number; talking
         {/* mouth */}
         <motion.rect
           x="90" y="113" width="20" height="5" rx="2.5" fill="var(--mint)" opacity="0.8"
-          animate={talking && !reduce ? { height: [4, 9, 3, 7, 4], y: [113, 110, 114, 111, 113] } : undefined}
-          transition={{ duration: 0.6, repeat: Infinity }}
+          // Scale, not `y`: on SVG elements motion reads `y` as a translate and the mouth flies off the face.
+          animate={{ scaleY: talking && !reduce ? [0.8, 1.8, 0.6, 1.4, 0.8] : 1 }}
+          transition={talking && !reduce ? { duration: 0.6, repeat: Infinity } : { duration: 0.15 }}
         />
         {/* cheeks */}
         <circle cx="50" cy="118" r="7" fill="var(--hot)" opacity="0.35" />
