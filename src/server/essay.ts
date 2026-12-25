@@ -101,6 +101,29 @@ JSON:
 "generic": [{"quote": "excerpt", "note": "how to make it theirs"}]}`;
 }
 
+/**
+ * The same review for free models. They think before they answer whether we like it or not, and every rule and
+ * criterion makes them think longer, so this asks for less: our own engine already covers spelling and clichés.
+ */
+function shortReviewPrompt(x: EssayInput) {
+  const s = x.student;
+  return `A school student${s.country ? ` from ${s.country}` : ""}${s.major ? ` who wants to study ${s.major}` : ""} wrote this ${KIND_NAME[x.kind]}. Prompt: ${x.prompt}
+
+<essay>
+${x.text}
+</essay>
+
+Give your first honest impression as a coach. Answer right away: no drafts, no counting, no double-checking.
+Write in ${LANG[x.locale]}. Give advice only, never ready sentences for the essay, and invent no facts. Scores are rough, 0-100; a typical first draft gets 50.
+JSON:
+{"verdict": "main strength and main thing to do next, 2 sentences",
+"scores": {${Object.keys(RUBRIC[x.kind]).map((k) => `"${k}": number`).join(", ")}},
+"fixes": [{"issue": "short name", "how": "what to do, 1-2 sentences", "quote": "short exact excerpt"}] (3),
+"ideas": [{"title": "3-6 words", "text": "a new angle from the student's own story, 1-2 sentences"}] (3),
+"questions": ["question that makes them dig deeper"] (2),
+"marks": [{"cat": "grammar", "quote": "exact excerpt with a language mistake", "fix": "corrected excerpt", "why": "short reason"}] (0-4)}`;
+}
+
 function ideasPrompt(x: Omit<EssayInput, "text"> & { notes: string }) {
   const s = x.student;
   return `Help this student find a topic for a ${KIND_NAME[x.kind]}.
@@ -148,7 +171,7 @@ export function parseJson(text: string): Record<string, unknown> | null {
 }
 
 /** Asks the first provider that answers with usable JSON. Throws an Error whose message is a short code. */
-async function ask<T>(prompt: string, maxTokens: number, userId: string, signal: AbortSignal, read: (o: Record<string, unknown>) => T | null, onPart?: (d: T) => void): Promise<{ data: T; provider: string }> {
+async function ask<T>(prompt: string, shortPrompt: string, maxTokens: number, userId: string, signal: AbortSignal, read: (o: Record<string, unknown>) => T | null, onPart?: (d: T) => void): Promise<{ data: T; provider: string }> {
   let code = "upstream_error", why = "";
   const trace: string[] = [];
   for (const p of providers()) {
@@ -169,8 +192,8 @@ async function ask<T>(prompt: string, maxTokens: number, userId: string, signal:
         ).finalMessage();
         text = (msg.content as Anthropic.Beta.BetaContentBlock[]).map((b) => (b.type === "text" ? b.text : "")).join("");
       } else {
-        // No hidden thinking: with it a free model stays silent for a minute and gets cut off. The first model of the list (GLM) cannot turn it off, so start from the second.
-        const messages = [{ role: "system" as const, content: SYSTEM }, { role: "user" as const, content: prompt }];
+        // As little hidden thinking as the model allows. The first model of the list (GLM) is often overloaded, so start from the second.
+        const messages = [{ role: "system" as const, content: SYSTEM }, { role: "user" as const, content: p.thinks ? shortPrompt : prompt }];
         try {
           text = (await openaiChat(p, { messages, maxTokens, json: true, effort: "none", skip: 1, visibleMs: 150_000, trace, signal, onText: grow })).text;
         } catch (e) {
@@ -242,10 +265,10 @@ export function readReview(o: Record<string, unknown>, x: Pick<EssayInput, "kind
   };
 }
 
-export const aiReview = (x: EssayInput, userId: string, signal: AbortSignal, onPart?: (r: AiReview) => void) => ask(reviewPrompt(x), 4500, userId, signal, (o) => readReview(o, x), onPart);
+export const aiReview = (x: EssayInput, userId: string, signal: AbortSignal, onPart?: (r: AiReview) => void) => ask(reviewPrompt(x), shortReviewPrompt(x), 4500, userId, signal, (o) => readReview(o, x), onPart);
 
 export const aiTopics = (x: Omit<EssayInput, "text"> & { notes: string }, userId: string, signal: AbortSignal) =>
-  ask(ideasPrompt(x), 2000, userId, signal, (o) => {
+  ask(ideasPrompt(x), ideasPrompt(x), 2000, userId, signal, (o) => {
     const ideas: TopicIdea[] = arr(o.ideas).map(obj).map((i) => ({ title: str(i.title, 140), scene: str(i.scene), why: str(i.why), start: str(i.start, 300) })).filter((i) => i.title && i.scene).slice(0, 6);
     return ideas.length ? ideas : null;
   });
