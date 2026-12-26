@@ -1,40 +1,6 @@
 {
- "updatedAt": "2026-12-25T18:22:45.920Z",
+ "updatedAt": "2026-12-26T04:44:44.244Z",
  "events": [
-  {
-   "id": "tg-t-me-thinkstepp-557",
-   "via": "tg",
-   "source": "thinkstepp",
-   "postUrl": "https://t.me/thinkstepp/557",
-   "published": "2026-12-17T02:55:47+00:00",
-   "city": "online",
-   "kind": "volunteer",
-   "title": "Онлайн-волонтёрство в ООН",
-   "org": {
-    "ru": "Telegram · @thinkstepp",
-    "en": "Telegram · @thinkstepp"
-   },
-   "desc": {
-    "ru": "United Nations Development Coordination Office (DCO) ищет онлайн-волонтера для работы над коллекцией образовательных материалов по AI и цифровым технологиям для сотрудников ООН. Цель проекта — создать единую базу проверенных ресурсов, которая поможет…",
-    "en": "United Nations Development Coordination Office (DCO) ищет онлайн-волонтера для работы над коллекцией образовательных материалов по AI и цифровым технологиям для сотрудников ООН. Цель проекта — создать единую базу проверенных ресурсов, которая поможет…"
-   },
-   "date": "2026-12-25",
-   "ages": {
-    "ru": "Школьники и студенты",
-    "en": "Students"
-   },
-   "cost": "unknown",
-   "fields": [
-    "cs",
-    "law",
-    "art"
-   ],
-   "url": "https://app.unv.org/opportunities/1784888021274704",
-   "gives": {
-    "ru": "Часы волонтёрства и строка в Activities",
-    "en": "Volunteer hours and an Activities entry"
-   }
-  },
   {
    "id": "tg-t-me-thinkstepp-560",
    "via": "tg",
@@ -109,7 +75,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4057",
    "published": "2026-12-18T04:20:36+00:00",
-   "image": "https://cdn4.telesco.pe/file/Yxg7wA4i_UUsFbfmaGdUpGnbX1gbWHc8W2qqU9eiAPPtETWy87obcUR4hsJlKsLpa6FxfNC7da8oXaFeCTbzJ4rUQ8iK-OSoVZLkubfcDxhww3Wnv9sIkjVPPWV9ZOJygccA4_1w2AG1JQ6kZuEdAvg6LBKWNw-UjWwWlojGNeC7i_YQ49SmAh_h9gaC2sg5siWhv87-E8UQlhYxGMGKMnQSc5mSVfyZRl-4ZTbl3PX9CL5EzTbLPNHZ6PoFtmqP4AjkOvyRaPQbzg0o9VVPjn_wFbD_kEALT7f1xl-1RJ9DF6n5z5BW185d2Q_qR4v5hploSydSd7qvoyk9aLP7Fw.jpg",
+   "image": "https://cdn4.telesco.pe/file/qaZ5QDe0HqWqO0dWS-L4fc_CHrKhc20HM_EiV1ZKQhkqUS1XffRQWNOGPxy42Vynnq6SY7hIPy2a6mNauRBXHej-zBmlB-a7eH39V9WLEeyGcDMmWuARglGVtSXnCkKfkXxOgjyQwlZOSjCLzyZlzb4O5140ro1sp6pv85y3qfqUvHiYAIx_eNBHkyF7l26nKwegLecThATDy66o3fuwMj1ZGAo1DVZs7ijjdzQmM9r9Qciww7PZ0WwcwJ84ianSQds8kjkeW5BQGSVIaUizPxu5YbBmy1Nwz4xYL5oyhEmC-m5F24zPJr9DL263XMHRKYv-nB9JjQeMOmZmslLz3w.jpg",
    "city": "world",
    "kind": "program",
    "title": "Гранты на обучение менеджменту и HR от Alpha в честь Нового года",
@@ -248,7 +214,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4047",
    "published": "2026-12-15T08:30:57+00:00",
-   "image": "https://cdn4.telesco.pe/file/cN-uBpLjauxIrsC2zgtVAoQaEBCvkr0eNu1abMnmuSmCaGXEcW4uUy3IsLbwOsobORS2OfrZqQoi4EFpxeSnXTyb6AuPyneePPgIo8HOabosVVecz61xUeKn6SkhjHFegtsYxKQ8uq3hwuYYIAYmY3ji7ZOwCe-lWFcg3hUfRakSsH9kfcNpTXK5mqFrJpLWgjZHJi6yXx3Y_SCUnVdDeJdB-SsGzNU6Vba2iUBjDbCLBVTMmSjGC1h2RVQuTH-WXJ-MPr7F27OOSxSL3WWr2nGEcsK1G1IUJ3z-EyLnwa781Vgxs17UTMNsiAiP1sH4ycJQk9RTOm1XHXIG1SFaSA.jpg",
+   "image": "https://cdn4.telesco.pe/file/vPPzFygpAvysy6inCZd2Hs1XKuaSJlohXGp1N8Jfwn6VHyeRa-IcuBOOkLgedpUMKpeNk_cEMkOSgw3GIdnJ38FNZCZDN2d2hIlzm-HtiODFTu4qTOwDXt_eY0q4_d06qMPF0ujv9QFUA7BbXf1YxPPkRRMIPwpWVAFLiFwA2gluWSYap2hGwpx4uDqn0JNzZZhnPEJ0yiAhx1-EZtYR5Y_yXwsqxfwp4ZtuN9Y5MHlpyN3IpJrksTEVlpXXyvGd_sYGT2NTAw2K9FFoafxYz5w-g90bpyUBDwSZAFdmpN8JiOmzNKVwSi_6NNZB0t9eLLr4YCyhAX8IBIZf78SCCQ.jpg",
    "city": "tashkent",
    "kind": "program",
    "title": "Центробанк Узбекистана и Plug and Play запускают инкубатор для финтех-стартапов",
@@ -283,7 +249,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4054",
    "published": "2026-12-17T07:30:55+00:00",
-   "image": "https://cdn4.telesco.pe/file/QaeIrV6mW1Gl3xq9dgrDhOqcbQrkVgugcsJyMUomEqN7SMzEUrznYnodWv5LEFzFddsZZctJW3zKtYSIj4cnW77_elA8cGfqxAS9aCv3wiaOmBHWisMtuyxNWkmbL-1AsW53WqWuNvbnlQpDfSM8XtqrwODx_YN5DGGEHtHKi5i05wHDaEVtBUwD8IIqxhiYANMo6_mN7J5SzlENwHeMaQzVRcyW_9PMxDBIP6y_QbUsJ2aVOCfql6HVms1IFPHPG7Iyk_X22Q_R5s9CzBAxYgp6fyJbsuSpdjqKTs0OJRLSHgD1hX-Ve5md2ZCjuGLBuP8Qn7NIOez4nByFZ92c5w.jpg",
+   "image": "https://cdn4.telesco.pe/file/oUJYEd4PdmuggbJq_km637U3Qns4pglxa3kHylaz2TWK7703MT6BtH5nGf9YQ6NBihChn7Inn2AkyOJeNWrxhhnOFDzWr-p_nggshlksD56UP_kQp1Eszcwir80Gz_vZ5ZXcmMGDuG72gjdBluyCHroi9iZcd25MpPfX4GGlV0jfi6vTVKHPhQnpbBEVj_Ve9F8T37gLN2-ATiKiShgnvSRXIBoMUkn3DhlKsznsqPCvMhtjlP56uCEodzsY_U3hGp3pW-3b8_2PG2K8JdYcij2rSqsDiIyI3ubgfB-1qD2E2E_H-w6fJ9f2odN1ZFN3YeuBLQ87-BRjDrYxH7b7lQ.jpg",
    "city": "tashkent",
    "kind": "program",
    "title": "100 студентов из Узбекистана получат возможность пройти обучение в Сингапуре при поддержке Центрального банка",
@@ -644,7 +610,7 @@
    "url": "https://t.me/s/thinkstepp",
    "ok": true,
    "posts": 38,
-   "found": 5
+   "found": 4
   },
   {
    "name": "@jasa_project",
