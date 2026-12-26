@@ -3070,7 +3070,12 @@ export const UNI_EXTRA: Record<string, UniExtra> = {
 "reddit",
 "https://www.reddit.com/r/universityofauckland/"
 ]
-]
+],
+"ph": {
+"by": "Colin Rose from Montreal, Canada",
+"lic": "CC BY 2.0",
+"src": "https://commons.wikimedia.org/wiki/File:University_of_Auckland_Clock_Tower.jpg"
+}
 },
 "warwick": {
 "w": "https://warwick.ac.uk/",
@@ -4009,7 +4014,12 @@ export const UNI_EXTRA: Record<string, UniExtra> = {
 "reddit",
 "https://www.reddit.com/r/uts/"
 ]
-]
+],
+"ph": {
+"by": "J Bar",
+"lic": "CC BY 3.0",
+"src": "https://commons.wikimedia.org/wiki/File:Ultimo_UTS_Tower.JPG"
+}
 },
 "uppsala": {
 "w": "https://www.uu.se",
@@ -5240,7 +5250,12 @@ export const UNI_EXTRA: Record<string, UniExtra> = {
 "reddit",
 "https://www.reddit.com/r/standrews/"
 ]
-]
+],
+"ph": {
+"by": "Wikimedia Commons",
+"lic": "CC BY-SA 3.0",
+"src": "https://commons.wikimedia.org/wiki/File:St_Andrews_University_Classics_Building.jpg"
+}
 },
 "iitd": {
 "w": "http://www.iitd.ac.in",
@@ -5770,7 +5785,12 @@ export const UNI_EXTRA: Record<string, UniExtra> = {
 "facebook",
 "https://www.facebook.com/uniOslo"
 ]
-]
+],
+"ph": {
+"by": "hirotomo t from japan",
+"lic": "CC BY-SA 2.0",
+"src": "https://commons.wikimedia.org/wiki/File:The_University_of_Oslo.jpg"
+}
 },
 "wisconsin": {
 "w": "https://wisc.edu",
@@ -6621,7 +6641,12 @@ export const UNI_EXTRA: Record<string, UniExtra> = {
 "facebook",
 "https://www.facebook.com/TU.Eindhoven"
 ]
-]
+],
+"ph": {
+"by": "Arno van den Tillaart from Eindhoven, Netherlands",
+"lic": "CC BY 2.0",
+"src": "https://commons.wikimedia.org/wiki/File:TU_Eindhoven.jpg"
+}
 },
 "usc": {
 "w": "https://usc.edu",
@@ -9144,7 +9169,12 @@ export const UNI_EXTRA: Record<string, UniExtra> = {
 "facebook",
 "https://www.facebook.com/ChulalongkornUniversity"
 ]
-]
+],
+"ph": {
+"by": "Carnopus",
+"lic": "CC BY-SA 3.0",
+"src": "https://commons.wikimedia.org/wiki/File:Main_auditorium_of_Chulalongkorn_University_IMG_0338.jpg"
+}
 },
 "hamad-bin-khalifa": {
 "w": "http://hbku.edu.qa/",
@@ -9300,7 +9330,12 @@ export const UNI_EXTRA: Record<string, UniExtra> = {
 "facebook",
 "https://www.facebook.com/HongKongBaptistUniversity"
 ]
-]
+],
+"ph": {
+"by": "Chong Fat",
+"lic": "Public domain",
+"src": "https://commons.wikimedia.org/wiki/File:HK_BaptistUniversity_HoSinHangCampus.JPG"
+}
 },
 "united-arab-emirates": {
 "w": "http://www.uaeu.ac.ae/",
@@ -9507,7 +9542,12 @@ export const UNI_EXTRA: Record<string, UniExtra> = {
 "reddit",
 "https://www.reddit.com/r/IISc/"
 ]
-]
+],
+"ph": {
+"by": "Photo taken by Sheeju Chandran, Sheeju at en.wikipedia",
+"lic": "Public domain",
+"src": "https://commons.wikimedia.org/wiki/File:Sheeju_iisc.jpg"
+}
 },
 "indian-kanpur": {
 "w": "http://www.iitk.ac.in/",
@@ -9535,7 +9575,12 @@ export const UNI_EXTRA: Record<string, UniExtra> = {
 "reddit",
 "https://www.reddit.com/r/IITK/"
 ]
-]
+],
+"ph": {
+"by": "Wikimedia Commons",
+"lic": "CC BY-SA 3.0",
+"src": "https://commons.wikimedia.org/wiki/File:IITKLibrary.jpg"
+}
 },
 "aub": {
 "w": "https://www.aub.edu.lb",
@@ -10142,7 +10187,12 @@ export const UNI_EXTRA: Record<string, UniExtra> = {
 "facebook",
 "https://www.facebook.com/UniversidadedeLisboa"
 ]
-]
+],
+"ph": {
+"by": "Manuelvbotelho",
+"lic": "CC BY-SA 3.0",
+"src": "https://commons.wikimedia.org/wiki/File:Reitoria_Pardal_Monteiro_4330.jpg"
+}
 },
 "central-european": {
 "w": "https://www.ceu.edu",
@@ -10503,7 +10553,12 @@ export const UNI_EXTRA: Record<string, UniExtra> = {
 "youtube",
 "https://www.youtube.com/channel/UC3leA5MlC1SgQAbQj47fOvw"
 ]
-]
+],
+"ph": {
+"by": "Roby",
+"lic": "CC BY-SA 2.0 be",
+"src": "https://commons.wikimedia.org/wiki/File:ULB_20050712.jpg"
+}
 },
 "calgary": {
 "w": "https://www.ucalgary.ca/",
