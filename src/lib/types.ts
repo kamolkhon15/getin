@@ -197,6 +197,8 @@ export interface AiCheck {
   why?: "language" | "short";
   value: number; // 0..100
   passages: { quote: string; reasons: AiReason[]; note?: string }[];
+  /** First guess: the network on the server has not answered yet. */
+  early?: boolean;
 }
 
 export interface EssayReview {

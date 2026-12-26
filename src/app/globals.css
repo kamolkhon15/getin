@@ -1,4 +1,8 @@
 @import "tailwindcss";
+/* Model files are data: scanning them for class names stalls the build. */
+@source not "../server/essay-ai";
+@source not "../lib/essay-ai-model*.json";
+@source not "../../scripts";
 
 /*
  * Getin: ink navy, signature pink #fdbddf, lilac and mint only as signals. Change the whole site here.

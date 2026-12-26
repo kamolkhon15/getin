@@ -20,7 +20,7 @@ export const studentInfo = (p: StudentProfile | null, niche: NicheState | null) 
   activities: [...(p?.activities ?? []).map((a) => a.title), ...(p?.awards ?? []).map((a) => a.title)].filter((x) => x.trim()).slice(0, 10).join("; "),
 });
 
-type Line = { t: string; part?: boolean; code?: string; provider?: string; marks?: EssayMark[] | null; ideas?: TopicIdea[]; review?: Omit<EssayReview, "at" | "source" | "ai"> & { generic?: { quote: string; note: string }[] } };
+type Line = { t: string; part?: boolean; code?: string; provider?: string; marks?: EssayMark[] | null; ideas?: TopicIdea[]; z?: number; review?: Omit<EssayReview, "at" | "source" | "ai"> & { generic?: { quote: string; note: string }[] } };
 
 async function stream(body: object, signal: AbortSignal | undefined, on: (l: Line) => void) {
   const r = await fetch("/api/essay", { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify(body), signal });
@@ -72,8 +72,10 @@ export async function checkEssay(o: {
 }): Promise<{ review: EssayReview; error?: string }> {
   const { doc, locale, profile, niche } = o;
   const words = doc.text.split(/\s+/).filter(Boolean).length;
-  const { detectAi, looksEnglish } = await import("./essayDetect");
-  const ai = detectAi(doc.text);
+  const { detectAi, looksEnglish, prepare } = await import("./essayDetect");
+  await prepare(doc.text);
+  let ai = detectAi(doc.text);
+  if (looksEnglish(doc.text) && !o.sample) ai.early = true;
   const rules = looksEnglish(doc.text) ? ruleMarks(doc.text, locale) : [];
   const base: EssayReview = { ...localReview(doc, locale, profile), marks: rules, ideas: localIdeas(doc, locale, profile, niche), ai };
   let review = base, grammar: EssayMark[] = [], error: string | undefined;
@@ -93,6 +95,10 @@ export async function checkEssay(o: {
         if (l.t === "grammar" && l.marks) {
           grammar = looksEnglish(doc.text) ? l.marks : [];
           review = withMistakes({ ...base, marks: join(grammar, rules) }, words);
+          o.onStage?.("ai", review);
+        } else if (l.t === "net" && typeof l.z === "number") {
+          ai = detectAi(doc.text, l.z);
+          review = { ...review, ai };
           o.onStage?.("ai", review);
         } else if (l.t === "review" && l.review) {
           const { generic = [], ...r } = l.review;
@@ -115,6 +121,7 @@ export async function checkEssay(o: {
     if ((e as Error)?.name === "AbortError") throw e;
     error = (e as Error).message || "upstream_error";
   }
+  if (review.ai?.early) review = { ...review, ai: { ...review.ai, early: undefined } };
   if (review.source === "ai" && !error) {
     // Checked again in another language: new words, same numbers.
     const old = doc.review?.of?.key === essayKey(doc) ? doc.review : null;

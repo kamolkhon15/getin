@@ -2,7 +2,9 @@ import { bump, checkLimit, checkOrigin, clientIp, currentUser, handle, HttpError
 import { aiConfig } from "@/server/claude";
 import { dbConfigured } from "@/server/db";
 import { aiReview, aiTopics, type EssayInput } from "@/server/essay";
+import { aiScore } from "@/server/essayAi";
 import { grammarMarks } from "@/server/essayGrammar";
+import { cleanText, looksEnglish } from "@/lib/essayDetect";
 
 export const maxDuration = 300;
 
@@ -13,7 +15,7 @@ const pick = <T extends string>(v: unknown, all: readonly T[], or: T): T => (all
 
 /**
  * Essay checks. Answers with one JSON object per line as parts get ready:
- * {t:"grammar",marks} (our own engine, for everyone), then {t:"review",review,provider} or {t:"topics",ideas} (AI, signed-in),
+ * {t:"grammar",marks} and {t:"net",z} (our own engines, for everyone; z is how much it reads like AI), then {t:"review",review,provider} or {t:"topics",ideas} (AI, signed-in),
  * (the review repeats with part:true while it grows) or {t:"error",code,why} when the AI part is unavailable. Always ends with {t:"done"}.
  */
 export const POST = handle(async (req: Request) => {
@@ -40,6 +42,7 @@ export const POST = handle(async (req: Request) => {
       const send = (o: object) => { try { c.enqueue(enc.encode(`${JSON.stringify(o)}\n`)); } catch { /* the reader left */ } };
       if (!topics) {
         try { send({ t: "grammar", marks: await grammarMarks(x.text, x.locale) }); } catch (e) { console.error("essay grammar", e); send({ t: "grammar", marks: null }); }
+        if (looksEnglish(x.text)) try { send({ t: "net", z: await aiScore(cleanText(x.text)) }); } catch (e) { console.error("essay ai check", e); }
       }
       try {
         if (!cfg.enabled) throw new Error("ai_disabled");

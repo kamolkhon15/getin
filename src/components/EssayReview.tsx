@@ -135,7 +135,7 @@ export function AiPanel({ ai, locale: l }: { ai: AiCheck; locale: L }) {
     return (
       <section className="card p-4 sm:p-6">
         <h3 className="flex items-center gap-2 font-display text-lg font-bold"><ScanSearch size={18} className="text-lilac" /> {T(l, "Проверка на ИИ", "AIga tekshiruv", "AI check")}</h3>
-        <p className="mt-3 text-sm leading-relaxed text-muted">{ai.why === "short" ? T(l, "Нужно хотя бы 80 слов: на коротком тексте оценка случайна.", "Kamida 80 ta soʻz kerak: qisqa matnda baho tasodifiy chiqadi.", "Needs at least 80 words: on short text the estimate is a coin toss.") : T(l, "Проверка работает только с английским текстом.", "Tekshiruv faqat inglizcha matn bilan ishlaydi.", "This check works with English text only.")}</p>
+        <p className="mt-3 text-sm leading-relaxed text-muted">{ai.why === "short" ? T(l, "Нужно хотя бы 80 слов: на коротком тексте оценка случайна.", "Kamida 80 ta soʻz kerak: qisqa matnda baho tasodifiy chiqadi.", "Needs at least 80 words: on short text the estimate is a coin toss.") : T(l, "Проверка работает с английским и русским текстом.", "Tekshiruv ingliz va rus tilidagi matn bilan ishlaydi.", "This check works with English and Russian text.")}</p>
       </section>
     );
   const at = { low: 0, mid: 1, high: 2 }[ai.level];
@@ -185,7 +185,7 @@ export function ReviewPanel({ doc, locale: l, waiting, tab, setTab }: { doc: Ess
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`flex-1 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-bold transition sm:text-sm ${tab === k ? "bg-ink text-paper" : "text-muted hover:text-ink"}`}>{name}</button>
         ))}
       </div>
-      {r.ai?.level === "high" && <AiAlert ai={r.ai} text={doc.text} locale={l} onShow={tab === "ai" ? undefined : () => setTab("ai")} />}
+      {r.ai?.level === "high" && !r.ai.early && <AiAlert ai={r.ai} text={doc.text} locale={l} onShow={tab === "ai" ? undefined : () => setTab("ai")} />}
       {waiting && <p role="status" className="flex items-center gap-2 px-1 text-sm text-muted"><Loader2 size={15} className="shrink-0 animate-spin text-lilac" /> {r.source === "ai" ? T(l, "ИИ дописывает разбор…", "AI tahlilni yozib tugatmoqda…", "The AI is still writing the review…") : T(l, "Первые замечания готовы. Подробный разбор от ИИ обычно приходит меньше чем за минуту.", "Dastlabki izohlar tayyor. AI batafsil tahlili odatda bir daqiqadan kam vaqtda keladi.", "First remarks are ready. The detailed AI review usually takes less than a minute.")}</p>}
 
       <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
