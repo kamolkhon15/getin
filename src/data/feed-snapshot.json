@@ -1,46 +1,13 @@
 {
- "updatedAt": "2026-12-26T12:30:36.483Z",
+ "updatedAt": "2026-12-26T21:26:01.025Z",
  "events": [
-  {
-   "id": "tg-t-me-thinkstepp-560",
-   "via": "tg",
-   "source": "thinkstepp",
-   "postUrl": "https://t.me/thinkstepp/560",
-   "published": "2026-12-21T15:09:36+00:00",
-   "city": "world",
-   "kind": "program",
-   "title": "Elnadir из Казахстана поступил в Stanford с полным покрытием финансовой потребности: более $373,000.",
-   "org": {
-    "ru": "Telegram · @thinkstepp",
-    "en": "Telegram · @thinkstepp"
-   },
-   "desc": {
-    "ru": "Elnadir готовился в Agora AID, нашей бесплатной программе для сильных учеников, которым нужна полная финансовая помощь. До дедлайнов Regular Decision берём ещё 20 учеников. Что вы получаете: • Личного ментора 1 на 1 до самой подачи • Работу над эссе и всей…",
-    "en": "Elnadir готовился в Agora AID, нашей бесплатной программе для сильных учеников, которым нужна полная финансовая помощь. До дедлайнов Regular Decision берём ещё 20 учеников. Что вы получаете: • Личного ментора 1 на 1 до самой подачи • Работу над эссе и всей…"
-   },
-   "date": "2026-12-26",
-   "ages": {
-    "ru": "Школьники",
-    "en": "School students"
-   },
-   "cost": "free",
-   "fields": [
-    "econ",
-    "art"
-   ],
-   "url": "http://agorawriting.com/agora-aid",
-   "gives": {
-    "ru": "Программа или грант, который выделит заявку",
-    "en": "A program or grant that makes the application stand out"
-   }
-  },
   {
    "id": "tg-t-me-thinkstepp-561",
    "via": "tg",
    "source": "thinkstepp",
    "postUrl": "https://t.me/thinkstepp/561",
    "published": "2026-12-22T15:55:19+00:00",
-   "image": "https://cdn4.telesco.pe/file/Bhi_yqzoTsrfnt_nEsbJOnSkIpZnV2sc57Dfs-Tb16gZtioDw_vkNapvYLvJoo99oP7gC3VEeXL0EVZEs3REEf161sXIjvw2b8Iatv_J6mapI44MvGi3jpi2peUhgGC8C6CO-MDyfaIhCuecNtlt7zxXzIrnq5w4v0i3YxV5CfzfbZkLBt3P-JYIvzYZTJVqst3gLlsTbKfh3hxy4lEEAZezpcqd496NSLmVFjOPOQgD1OpBYCiWC8T7Tx_tPUzCVP6HItRBCJEWr_FC3B1uk4aWUNApxhZKB3rVPJOfS_YBHdqG6kXK-A2cRR_mv65jgn-TAXs2Sf1s2AQ6V6yQdQ.jpg",
+   "image": "https://cdn4.telesco.pe/file/LyDpPm663nS3rfjs66uH2EBplMhjn4Np-7UE6r6zqHKLVQa1clIApJOX5NyKUpV7oPYKoAQ-LR1bQiE4fyr64UuDmEYj1tGfmLBGraJ1ozVMS9Hh7XEhX6PkjEreflo4FaRp7659Jm0qPAKujRDq1xii8k5z9R1ISxmTQqdYglrMcDxtAeO8ixtut93NzVDy-poqWxkoa2lvNzj6Zysv-NUcF8Lsuu5VyJEKE345-s0ilkiDqMNI1V61fUawWQPgUUDV4G2Pm808H0LtnOfKfEzotQkldR5wkV9z6_CyADSrVLczo-qVef5o50IV1oju7KLUppy-e9Lkn0zUT3qRXw.jpg",
    "city": "online",
    "kind": "competition",
    "title": "Essay Prize от Yale Review of International Studies x Lumiere Education: конкурс эссе по международным…",
@@ -75,7 +42,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4057",
    "published": "2026-12-18T04:20:36+00:00",
-   "image": "https://cdn4.telesco.pe/file/qaZ5QDe0HqWqO0dWS-L4fc_CHrKhc20HM_EiV1ZKQhkqUS1XffRQWNOGPxy42Vynnq6SY7hIPy2a6mNauRBXHej-zBmlB-a7eH39V9WLEeyGcDMmWuARglGVtSXnCkKfkXxOgjyQwlZOSjCLzyZlzb4O5140ro1sp6pv85y3qfqUvHiYAIx_eNBHkyF7l26nKwegLecThATDy66o3fuwMj1ZGAo1DVZs7ijjdzQmM9r9Qciww7PZ0WwcwJ84ianSQds8kjkeW5BQGSVIaUizPxu5YbBmy1Nwz4xYL5oyhEmC-m5F24zPJr9DL263XMHRKYv-nB9JjQeMOmZmslLz3w.jpg",
+   "image": "https://cdn4.telesco.pe/file/rC03L4pCqYTEYEVcqTBggRLuy91ljHLocZCDW_nx6eclFUHmRKHnkHEHOFwSU2HYy-N-fHpy8SYz9MSFAl4OkLhWax6_--F_UfkZCS_YW134_Lkk14Va8-Z8zQxJG4yI5fE6p1QjVpffjePliPprzj1QJRLrIae4cB6afGEZ21N5Ent-XsqDb-62ScIaigB8NmHCpiXsZOsPgCtAWWNwKUE9hPrwR21IgaoncJNRMJTgfoGOygVMiPl8TdCiMWriZiGwY4E6oLtxhqrUCHe9ykRATxMK0247miS569JqoCnJplMLZ0OIx_NkY76U_d_MNLAVUAWljyP5_QzcyxzRNQ.jpg",
    "city": "world",
    "kind": "program",
    "title": "Гранты на обучение менеджменту и HR от Alpha в честь Нового года",
@@ -100,41 +67,6 @@
    "gives": {
     "ru": "Программа или грант, который выделит заявку",
     "en": "A program or grant that makes the application stand out"
-   }
-  },
-  {
-   "id": "tg-t-me-startupchoyxona-4029",
-   "via": "tg",
-   "source": "startupchoyxona",
-   "postUrl": "https://t.me/startupchoyxona/4029",
-   "published": "2026-12-09T14:32:02+00:00",
-   "city": "samarkand",
-   "kind": "competition",
-   "title": "Стартап-Чайхана стала информационным партнёром Samarkand Global Banking Forum 2027",
-   "org": {
-    "ru": "Telegram · @startupchoyxona",
-    "en": "Telegram · @startupchoyxona"
-   },
-   "desc": {
-    "ru": "11–12 марта 2027 года в комплексе Silk Road Samarkand состоится Samarkand Global Banking Forum — международный форум о будущем банков и финансовых технологий. Официальный партнёр — Ассоциация банков Узбекистана. Главная тема форума — «Больше, чем банкинг:…",
-    "en": "11–12 марта 2027 года в комплексе Silk Road Samarkand состоится Samarkand Global Banking Forum — международный форум о будущем банков и финансовых технологий. Официальный партнёр — Ассоциация банков Узбекистана. Главная тема форума — «Больше, чем банкинг:…"
-   },
-   "date": "2027-03-11",
-   "deadline": "2026-12-31",
-   "ages": {
-    "ru": "Школьники и студенты",
-    "en": "Students"
-   },
-   "cost": "paid",
-   "fields": [
-    "cs",
-    "econ",
-    "law"
-   ],
-   "url": "https://sgbf.uz/",
-   "gives": {
-    "ru": "Призовое место в Honors",
-    "en": "A placing for Honors"
    }
   },
   {
@@ -178,7 +110,7 @@
    "source": "jasa_project",
    "postUrl": "https://t.me/jasa_project/1836",
    "published": "2026-12-22T16:03:57+00:00",
-   "image": "https://cdn4.telesco.pe/file/ii72yrmMI-7NEm2fuIvv5pr-7jPsTT5ZoqwYI62oFfykhpcHXytK4mX0m4l-msKuwSwlcpVvSZEuOrtuct768_u8mPf69QTzL2gLA4R-lzzuA5vSA-OkUzXCKPNBbTgU0NFA4RR3RDxMD9dqDC0HZ33NsBsKqtdtjQBL0WvJTgONlfrMvCXLDqKAoRWFpI_6RW122TasbfXO8ugBk9S4chdiVbuxnxFZfFmCtq6M-gtGfFswtBLkpVrG7UyAmCI8nJbMGz2a1cjVVLJ3ut4Ba3NFxDijJacGkggA2-1wJIf4IVYXTISy81j7sFqtH_JteL4CjRRog4_k715w_NaG-Q.jpg",
+   "image": "https://cdn4.telesco.pe/file/PE9-H2N5o8lCHwO1G2QNoaRcMrIErSTwM2NESeemCx9q188LEZRRClvM5VmIjpz9rKyETmyHhyN5HM4oLByalz5MUsDSum50AmIZqyl6xFLttR3Gmmi21zUFApNfoS-VLOBQpMVfVOI1LsNl6KIj2IIjEQgBYBQ41erBmTIRiMsrzHmYSmUUAv75KdQAwBbC5j9K6rM4mdWg60RZaELBeaJ5R_B92qe2Z4K3hK-YFigTDeP2Ccr_MWWBxUwYjZzEQTVyClVOUyIJWwo0tbiddjKgRnMx5f2WuNc9i9Xlg5aa-bc8fnxBLRbH1QqeFXdSfNV4uSfJBUNc2oMCeQ7tOw.jpg",
    "city": "online",
    "kind": "program",
    "title": "Хочешь на YYGS, LaunchX, Summer Science Program или другую международную программу этим летом?",
@@ -250,7 +182,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4047",
    "published": "2026-12-15T08:30:57+00:00",
-   "image": "https://cdn4.telesco.pe/file/dGFI_v4DJzDkmkB7bdskqINInFTyUwbfBKzZoRDPqeT_oWAdBN-WJrn7xP4Fh_Lr6ztseOQDA9eenGLCYDp0PSmurBm0K0dh9tnCcM7xOrp0o1ljODIhnrf55zigVANg5lsjGAI1qoOTV1L4nd4aWNz7Fy5rvqsIQWvxP0BnB71t___ltxw2g6oN7AcbgEG164UXOMI9wcOBK3yj4tQNIgM9UMll0UHl599sTayWHX3fk0aDbFdoxWDSyXFJ3-yuGcCzoLMf96zgoLL1g1JLJOrzFASV87BYPxbLYbSzk3QCSnN8nVtkx0NskE8kkxydm1tGTrVTX7DbDNL53P9uJA.jpg",
+   "image": "https://cdn4.telesco.pe/file/pNPeDelrlC6u3J-wr-qeyuaxhRaix0hskhPSBXKo2l52MwiJDzaf4mke9hOlVzSRy8jswuu8rWmcGVNbbb3W0wM-_t03bpmdzkrb4_k75P3N4Zi7SW-uj8T4qEQXhhkquLKR6H8UQZHBQ69bG3QFV3xusHIibmoIzQ9laB08pvKVT7BkIO9gqhZHgIKN58zyAB69wzVEOm6NhXl_s1QQus9F2pLQ8gEQ0vU1mJsheUa7DIR3Qeb9_Iwgfn3px-tTR93Wl2D8umF6q9tYdd_v8p-LbYpnGEOPnx2khH_OBmhN7LxAVCBHS_377ORgoIJa7Gv-xlMheYV0s7ixg_F45w.jpg",
    "city": "tashkent",
    "kind": "program",
    "title": "Центробанк Узбекистана и Plug and Play запускают инкубатор для финтех-стартапов",
@@ -285,7 +217,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4054",
    "published": "2026-12-17T07:30:55+00:00",
-   "image": "https://cdn4.telesco.pe/file/oUJYEd4PdmuggbJq_km637U3Qns4pglxa3kHylaz2TWK7703MT6BtH5nGf9YQ6NBihChn7Inn2AkyOJeNWrxhhnOFDzWr-p_nggshlksD56UP_kQp1Eszcwir80Gz_vZ5ZXcmMGDuG72gjdBluyCHroi9iZcd25MpPfX4GGlV0jfi6vTVKHPhQnpbBEVj_Ve9F8T37gLN2-ATiKiShgnvSRXIBoMUkn3DhlKsznsqPCvMhtjlP56uCEodzsY_U3hGp3pW-3b8_2PG2K8JdYcij2rSqsDiIyI3ubgfB-1qD2E2E_H-w6fJ9f2odN1ZFN3YeuBLQ87-BRjDrYxH7b7lQ.jpg",
+   "image": "https://cdn4.telesco.pe/file/rlfNIMm8NxnM9FAjYm6L_foVBZy8xbUtwKyhZpC_oriA_I3D4-xCm3tT84zKbpVH2QvTbECyohHkoQus-nh9Z-gxECGKhBUOVT9oQYDglBGjtRkVPpHk5ezGkXa85AaDxLpVXDmG_3ddoxfpHUxL2p5XSrznzYgqkNV9J6kJF_IuGSDdKdUuQIfwH-dKYvKlP7Ydz6WYmBhFn4mk2aPpt1ZVP5p6CwiHnkKPRWykKkHUYcwIqWEeIuL2YckHcOX2SKXdldJfEkVTmiB3bggtmN0iU0_9B70kY6qNWYI82PRaVETs5HOqNCJ-T0vSqlHV_ua-6Zup_Jd-cQmGtzDwUA.jpg",
    "city": "tashkent",
    "kind": "program",
    "title": "100 студентов из Узбекистана получат возможность пройти обучение в Сингапуре при поддержке Центрального банка",
@@ -390,7 +322,7 @@
    "source": "muncentralasia",
    "postUrl": "https://t.me/muncentralasia/385",
    "published": "2026-12-04T16:49:16+00:00",
-   "image": "https://cdn4.telesco.pe/file/qZ5Dd2_uE9IYhCiABy9kS4vMhHN4IljOJ-ORzzy1Cbfo_gpYO1k9zX21P00KtAPdTgtJRKMr0s8KRVRec7FhaKAQRQA95reZqcHyvriABvgls1u8mtiXUdWqXlDOh4CCzGXAKs5glCbQdsyrL6CF1b4E4aCGEtKVgsuDEcj1QjG8oXYaL-Q7RGbcu3rZNQ9esay37EPZhq7JH3ZKfscqLkkZcrSUxilSh6-d6BoTl1PLr2_qylRl3vskf7afDqS5tKTCRQd7PXuKZEC4OOjWh4WAqVwSoc4UJ6-4ZoWfPwXBZptvwffdvLP8kpGgNhioSDTbBcH0BUApSrCuSj2Zpw.jpg",
+   "image": "https://cdn4.telesco.pe/file/ZeprMhVmV-SCwIZXAqiOmEHiwsqij76gyE7MZZ5ZzclRQuoyyWODxc8IiF-KDEC5Il6poYHFGsrnKdtwNvxNOxWdg2QBgbeBME3sfunvO1Xmae2EiWZxv8PZgeYV7vS92XnpXIXpynjud5gQ8Hey5PxMOmyXRPpJSJmT_H4Oy3OW1U12IQZdR_H4uGVMCuXLVTy_IvxoOpAZio9d64AExuWqSyVNsQNlv31pRrPuw92_J68ce-yQwfxgsSKO-gYFCG-IiYnPBWw8QyLz5DsIQYbuH7nak4yqMLHOcm_1p5hxQsqPZh6XC6zDjxHJ1LMXul4_Mx_DPWS5VLID6FujlQ.jpg",
    "city": "tashkent",
    "kind": "mun",
    "title": "SEHRIYO MUN ’27 — REGISTRATION IS OPEN!",
@@ -492,7 +424,7 @@
    "source": "thinkstepp",
    "postUrl": "https://t.me/thinkstepp/559",
    "published": "2026-12-21T14:55:48+00:00",
-   "image": "https://cdn4.telesco.pe/file/Sjof1toRNRVxH-kg74norF38EgyT6IDJa8OBuIgS2nDCWLbFggXEg5UQ2YcT3Op737FEV_KBwC_kpPDs7h308Cn_utLXcPD75aLv_deU7IO6V5w-RxFIyqenDeKeoCNNXjr5IWbbH7yNB0sOnXMFPxANrT834tRT45jH8CuEvD9TtdGQBSCcZux0AYpme_Uk6QPBxc_AQXHG4fUfw_aXZqPuje9kBAkJ_I1U9IOIISQO5tp74fdffDbl7n5dMsT_Ri1rD_t5wmEaKtd32atXALqJn7TXpfh_ZGvRTW4Su5BlgcfB-GzfoMGGOpKbJ1U88duZcJuT-bCuJ5jBwSpiRw.jpg",
+   "image": "https://cdn4.telesco.pe/file/b7snwntJR522kuBu1ZTQ_L4cRd9W7ZSsGvr-5Q1jsS-jUC6k0liYJnVLENyfotRXjTlbusep-YpVDdcMatz50A735uPlZSOCDfYb9iJBpPkfDOBvWCdJzjEtY6sLDWkQeyNcT33Wf73I6e0cZvrLf7uGMSLps9QOcTn6eG-oqy-v19SuWd4QlSJqbYD0_pnu95QzUlA959txd_9QfPKPNXVbkL8zm-O5yZVpDV9lev8jWxzvGPPltmGMHng25-ttbRAJsMuzHRaVypYx_pjkPv34ZTWFX9gM77U1c6_Dl6fOStA7xbK5hj2JmJuGnnOjOoBaM2_O5U4-Z25IizhsvQ.jpg",
    "city": "world",
    "kind": "program",
    "title": "Leaders of Tomorrow needs someone like YOU",
@@ -553,12 +485,47 @@
    }
   },
   {
+   "id": "tg-t-me-jasa-project-1842",
+   "via": "tg",
+   "source": "jasa_project",
+   "postUrl": "https://t.me/jasa_project/1842",
+   "published": "2026-12-26T16:05:28+00:00",
+   "city": "online",
+   "kind": "program",
+   "title": "Babson Academy Summer Study — Entrepreneurship Program with 4 College Credits",
+   "org": {
+    "ru": "Telegram · @jasa_project",
+    "en": "Telegram · @jasa_project"
+   },
+   "desc": {
+    "ru": "|ENG|  Babson Academy Summer Study — Entrepreneurship Program with 4 College Credits A 3-week pre-college program from Babson, the #1 college for entrepreneurship in the US: solve real-world problems through the UN Global Goals and earn 4 college credits.…",
+    "en": "|ENG|  Babson Academy Summer Study — Entrepreneurship Program with 4 College Credits A 3-week pre-college program from Babson, the #1 college for entrepreneurship in the US: solve real-world problems through the UN Global Goals and earn 4 college credits.…"
+   },
+   "date": "2027-07-12",
+   "deadline": "2027-02-12",
+   "ages": {
+    "ru": "Школьники",
+    "en": "School students"
+   },
+   "cost": "unknown",
+   "fields": [
+    "econ",
+    "eco",
+    "law"
+   ],
+   "url": "https://www.jasa.dev/opportunities/summer-study-program-for-high-school-students-at-babson-college",
+   "gives": {
+    "ru": "Программа или грант, который выделит заявку",
+    "en": "A program or grant that makes the application stand out"
+   }
+  },
+  {
    "id": "tg-t-me-muncentralasia-394",
    "via": "tg",
    "source": "muncentralasia",
    "postUrl": "https://t.me/muncentralasia/394",
    "published": "2026-12-23T17:35:18+00:00",
-   "image": "https://cdn4.telesco.pe/file/R8ZIAG3VBVdRozPwc9ZvKOXAgCPgFshkOcJyeUmk88z_y49nn83klgLsHYJmdg_oDleTvYvtEV2GvBG_na0wgtir7kb4jBQWJ9mmLWM0-J7pvdZc8KhlNzH3YC6j5C7FpfGTUWf9_-3kDktROVE1aIGWu9SmbGejfBc0UIKwL9x_Cz0-PiK37uNHmfnkjcPAcWodzdgN1izGOSc2K2qiT8esGoRqOvNiygftm1jIOR0Zm_0wJKXVS5xaTtMNxp_CqxZ4y-XKc8qqawgS9fV061VQ8hMaovhKw9PgTprGOy3i-X8_-r2FaocorRaxhxdAy9fntznjQijiJIM4EBO5qw.jpg",
+   "image": "https://cdn4.telesco.pe/file/YumxBtWkRqpiiG1hbUp6dVHV9oisBpbkruiD-IeJ3TZfAJMleCKDXPb9azXrI9B8CteGf0K5WkAqVKJioNRNSjxT6infGmTHVzEcScl2pJrMiponuE9nkye2KM35AzIwjqmRJsA_hsQqDt4H-rilLpoF0U3wWEZ0EYc37drc-Nq0T67UG9mFkfPwHTrcZbXEiCFD3ZK0L0oUrN0A-_3J7B1FZpV0HoA7LYLrEJUbhVBt3ChyMUfdgKvqxpSZl5qDdkTbFgjOjOMZ3ahYueX9AuHLGbs_ZbbRFIK2gep3t6J4e6vyGQ4dI2mbRZBrWfZUqzgZG1QpaB8btI1BxLK9Ug.jpg",
    "city": "world",
    "kind": "mun",
    "title": "MUS X AYA MUN | REFERRAL PROGRAM",
@@ -624,8 +591,8 @@
    "name": "@startupchoyxona",
    "url": "https://t.me/s/startupchoyxona",
    "ok": true,
-   "posts": 23,
-   "found": 10
+   "posts": 21,
+   "found": 9
   },
   {
    "name": "@muncentralasia",
@@ -646,14 +613,14 @@
    "url": "https://t.me/s/thinkstepp",
    "ok": true,
    "posts": 38,
-   "found": 4
+   "found": 3
   },
   {
    "name": "@jasa_project",
    "url": "https://t.me/s/jasa_project",
    "ok": true,
    "posts": 30,
-   "found": 1
+   "found": 2
   },
   {
    "name": "@wydaopportunities",
