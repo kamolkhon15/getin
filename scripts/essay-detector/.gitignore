@@ -1,4 +1,7 @@
-data
+data/
 *.pkl
-oof.json
+*.npy
+*.onnx
+base/
+final/
 __pycache__/

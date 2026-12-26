@@ -1,47 +1,53 @@
-import MODEL from "./essay-ai-model.json";
+import EN from "./essay-ai-model.json";
 import type { AiCheck, AiReason } from "./types";
 
 /**
- * "Does it sound AI-written?" Runs in the browser, free, without sending the text anywhere.
+ * "Does it sound AI-written?" Two models answer together.
  *
- * A linear model over words, word pairs and punctuation (essay-ai-model.json), trained on ~28,000 texts: human essays by
- * school students and English learners, blogs, books, posts and real admission essays, against text by GPT-4o, GPT-5.4 mini,
- * Claude 5.5 and 5.6, Gemini 3.8, Llama, Mistral and others. Plus rules for phrases typical of chatbots, which also explain the result.
+ * 1. A linear model over words, word pairs and punctuation (essay-ai-model.json). It runs in the browser and answers at once.
+ * 2. A small network on our server (src/server/essayAi.ts), English only. Its answer arrives a moment later as `net`.
+ * Plus rules for phrases typical of chatbots, which also explain the result. Russian has the first model only.
  *
- * It is a hint, never a verdict. Numbers on essays the model had not seen are in README.md ("Проверка на ИИ").
+ * It is a hint, never a verdict. Data, licences and numbers on unseen essays are in README.md ("Проверка на ИИ").
  */
 
 interface Model { v: string[]; w: number[]; s: number; b: number }
-const M = MODEL as Model;
-const INDEX = new Map(M.v.map((t, i) => [t, i]));
+interface Loaded { m: Model; index: Map<string, number> }
+const load = (m: Model): Loaded => ({ m, index: new Map(m.v.map((t, i) => [t, i])) });
+const english = load(EN as Model);
+let russian: Loaded | undefined;
 
 /** Below this the estimate is noise. */
 export const MIN_WORDS = 80;
-/** Score cut-offs: past HIGH only a few percent of real admission essays get by mistake. */
-const MID = 1, HIGH = 2.2;
+/** Cut-offs for "some" and "many" signs, chosen so that only a few of a hundred human essays get past them by mistake. */
+const CUT = { both: [1, 1.45], words: [0.4, 1.4], ru: [1.2, 2] } as const;
 
-const TOK = /[a-z]+(?:'[a-z]+)*|[0-9]+|[.,;:!?()"-]/g;
-const norm = (t: string) =>
-  t.replace(/[\u2019\u2018]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s*[\u2014\u2013]\s*|\s+-+\s+/g, " - ").toLowerCase();
-const tokens = (t: string) => (norm(t).match(TOK) ?? []).map((x) => (x[0] >= "0" && x[0] <= "9" ? "0" : x));
+/** The same cleaning as in training (scripts/essay-detector/build.py). */
+export const cleanText = (t: string) =>
+  t.normalize("NFKC").replace(/[\u2019\u2018\u02bb]/g, "'").replace(/[\u201c\u201d\u201e\u00ab\u00bb]/g, '"').replace(/[\u200b\u00ad]/g, "")
+    .replace(/^\s*(?:#{1,6}\s+.*|[-*_]{3,}\s*)$/gm, "").replace(/\*\*|__|`/g, "").replace(/^\s*[-*•]\s+/gm, "")
+    .replace(/\s*[\u2014\u2013]\s*|\s+-+\s+/g, " - ").replace(/\s+/g, " ").trim();
 
-function grams(t: string) {
+const TOK = /\p{L}+(?:'\p{L}+)*|[0-9]+|[.,;:!?()"-]/gu;
+const tokens = (t: string) => (cleanText(t).toLowerCase().match(TOK) ?? []).map((x) => (x[0] >= "0" && x[0] <= "9" ? "0" : x));
+
+function grams(t: string, { index }: Loaded) {
   const w = tokens(t);
   const n = new Map<number, number>();
-  const add = (g: string) => { const i = INDEX.get(g); if (i !== undefined) n.set(i, (n.get(i) ?? 0) + 1); };
+  const add = (g: string) => { const i = index.get(g); if (i !== undefined) n.set(i, (n.get(i) ?? 0) + 1); };
   w.forEach((x, i) => { add(x); if (i + 1 < w.length) add(`${x} ${w[i + 1]}`); });
   return n;
 }
 
 /** Raw model score of a text and the share each word (pair) adds to it. */
-export function modelScore(text: string) {
-  const n = grams(text);
+export function modelScore(text: string, l: Loaded = english) {
+  const n = grams(text, l);
   let len = 0;
   for (const c of n.values()) len += (1 + Math.log(c)) ** 2;
   len = Math.max(Math.sqrt(len), 1e-9);
   const part = new Map<number, number>();
-  let z = M.b;
-  for (const [i, c] of n) { const p = ((1 + Math.log(c)) / len) * M.w[i] * M.s; z += p; part.set(i, p / c); }
+  let z = l.m.b;
+  for (const [i, c] of n) { const p = ((1 + Math.log(c)) / len) * l.m.w[i] * l.m.s; z += p; part.set(i, p / c); }
   return { z, part };
 }
 
@@ -68,34 +74,40 @@ export function splitSentences(text: string) {
 const count = (s: string) => (s.match(/[\p{L}\p{N}'’-]+/gu) ?? []).length;
 export const rulesOf = (sentence: string) => [...new Set(RULES.filter((r) => r.re.test(sentence)).map((r) => r.reason))];
 
-/** English only: the model has not seen other languages. */
-export const looksEnglish = (text: string) => {
+/** The language the check can read, or null. */
+export function checkedLanguage(text: string): "en" | "ru" | null {
   const letters = text.match(/\p{L}/gu)?.length ?? 0;
-  if (!letters || (text.match(/[a-z]/gi)?.length ?? 0) / letters < 0.9) return false;
+  if (!letters) return null;
   const w = tokens(text);
-  return w.filter((x) => /^(the|and|to|of|i|a|in|my|was|that|it|is|for)$/.test(x)).length / Math.max(1, w.length) > 0.12;
-};
-
-export function combined(text: string) {
-  const { z, part } = modelScore(text);
-  const sents = splitSentences(text).map((x) => ({ ...x, rules: rulesOf(x.s) }));
-  const hits = sents.reduce((n, x) => n + x.rules.length, 0);
-  const rate = (hits / Math.max(1, count(text))) * 200;
-  return { z, part, sents, hits, score: z + 0.25 * Math.min(4, rate) };
+  const share = (re: RegExp) => w.filter((x) => re.test(x)).length / Math.max(1, w.length);
+  if ((text.match(/[a-z]/gi)?.length ?? 0) / letters >= 0.9) return share(/^(the|and|to|of|i|a|in|my|was|that|it|is|for)$/) > 0.12 ? "en" : null;
+  // Uzbek Cyrillic shares the script, so common Russian words decide.
+  if ((text.match(/[а-яё]/gi)?.length ?? 0) / letters >= 0.9 && !/[ўқғҳ]/i.test(text)) return share(/^(и|в|не|на|что|я|с|как|это|но|мне|по|к|мы|он|она|из|у|за|о|для)$/) > 0.08 ? "ru" : null;
+  return null;
 }
+export const looksEnglish = (text: string) => checkedLanguage(text) === "en";
 
-export function detectAi(text: string): AiCheck {
+/** `net` is the score of the network on the server. Without it the word model answers alone. */
+export function detectAi(text: string, net?: number): AiCheck {
   const at = new Date().toISOString();
-  if (!looksEnglish(text)) return { at, level: "unknown", why: "language", value: 0, passages: [] };
+  const lang = checkedLanguage(text);
+  if (!lang || (lang === "ru" && !russian)) return { at, level: "unknown", why: "language", value: 0, passages: [] };
   if (count(text) < MIN_WORDS) return { at, level: "unknown", why: "short", value: 0, passages: [] };
-  const { score, part, sents } = combined(text);
-  const level = score >= HIGH ? "high" : score >= MID ? "mid" : "low";
-  const value = Math.round(100 / (1 + Math.exp(-1.1 * (score - (MID + HIGH) / 2))));
+  const model = lang === "ru" ? russian! : english;
+  const { z, part } = modelScore(text, model);
+  const sents = splitSentences(text).map((x) => ({ ...x, rules: rulesOf(x.s) }));
+  const rate = (sents.reduce((n, x) => n + x.rules.length, 0) / Math.max(1, count(text))) * 200;
+  // Both scores are brought to one scale: means and spreads come from the held-out texts.
+  const both = lang === "en" && net !== undefined && Number.isFinite(net);
+  const score = both ? (z + 0.859) / 3.284 + (net + 0.088) / 3.44 + 0.0375 * Math.min(4, rate) : z;
+  const [mid, high] = both ? CUT.both : lang === "ru" ? CUT.ru : CUT.words;
+  const level = score >= high ? "high" : score >= mid ? "mid" : "low";
+  const value = Math.round(100 / (1 + Math.exp((-2.2 / (high - mid)) * 0.6 * (score - (mid + high) / 2))));
   const ranked = sents
     .filter((x) => count(x.s) >= 6)
     .map((x) => {
       let push = 0;
-      for (const [i, c] of grams(x.s)) push += (part.get(i) ?? 0) * c;
+      for (const [i, c] of grams(x.s, model)) push += (part.get(i) ?? 0) * c;
       const concrete = /\d/.test(x.s) || /[^.!?"“(]\s[A-Z][a-z]+/.test(x.s) || /["“”]/.test(x.s);
       const reasons: AiReason[] = [...x.rules];
       if (!reasons.length) reasons.push("pattern");
@@ -107,4 +119,9 @@ export function detectAi(text: string): AiCheck {
     .filter((x, i, all) => x.reasons[0] !== "pattern" || all.slice(0, i).filter((y) => y.reasons[0] === "pattern").length < 2)
     .slice(0, level === "high" ? 6 : level === "mid" ? 4 : 2);
   return { at, level, value: Math.min(95, Math.max(3, value)), passages: ranked.map((x) => ({ quote: x.s.slice(0, 400), reasons: x.reasons })) };
+}
+
+/** Russian has its own word list, loaded only when a text needs it. */
+export async function prepare(text: string) {
+  if (!russian && checkedLanguage(text) === "ru") russian = load((await import("./essay-ai-model-ru.json")).default as Model);
 }

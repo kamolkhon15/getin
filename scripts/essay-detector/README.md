@@ -1,7 +1,25 @@
-# Модель «похоже на текст ИИ»
+# Детектор «похоже на текст ИИ»
 
-1. `pip install scikit-learn pandas pyarrow`
-2. Скачать в `data/` с Hugging Face: `browndw/human-ai-parallel-corpus-2` (файлы `h2_hape2-text_*.parquet`), `dropslop/ai-tells-student-essays` (`ai_essays.csv` как `drop_ai.csv`), `author-ai-text-detect/human-ai-text-detector_final-generation` (`topic_writing_user/test.parquet` как `tw.parquet`), `ramensoft/daigt_v3` (`v3.csv`), `chillies/ielts-writing-task2-essays` (`ielts.parquet`), `WxWx/ChatGPT-Detector-Bias` (`liang.json`), `Atharva1244/college_essays` (`coll.csv`), `textsightai/ai-text-detection-benchmark-2026` (`ts_*.jsonl`).
-3. `python prep.py`, потом `python cv.py` (честная проверка) и `python train.py` (пишет `src/lib/essay-ai-model.json`).
+Две модели: слова и пары слов (`src/lib/essay-ai-model*.json`, браузер) и небольшая нейросеть MiniLM (`src/server/essay-ai/model.onnx`, наш сервер).
 
-Токены в `prep.py` и `src/lib/essayDetect.ts` должны совпадать.
+1. `pip install scikit-learn pandas pyarrow torch transformers onnx onnxruntime`
+2. Скачать в `data/` (имена файлов видны в `build.py`):
+
+| Набор | Лицензия | Зачем |
+|---|---|---|
+| PERSUADE 2.0 | CC BY 4.0 | школьные эссе людей |
+| `chillies/ielts-writing-task2-essays` | CC BY 4.0 | эссе на неродном английском |
+| `WxWx/ChatGPT-Detector-Bias` | MIT | настоящие эссе для поступления и TOEFL, версии от GPT |
+| `browndw/human-ai-parallel-corpus-2` | MIT | блоги, книги, новости и их версии от ИИ |
+| Ghostbuster | CC BY 3.0 | студенческие эссе |
+| `webis/tldr-17` | CC BY 4.0 | личные истории людей |
+| LLMTrace | Apache-2.0 | английские и русские тексты, десятки моделей |
+| `dropslop/ai-tells-student-essays` | CC BY 4.0 | эссе моделей конца 2026 года |
+| latkes stories (Opus 5.5, GPT-5.5, Qwen 3.8), Sonnet 4.6 stories, Gemini stories | CC BY 4.0, Apache-2.0, MIT | истории от новых моделей |
+| `wasitaigeneratedcom/ai-detector-benchmark-2026-09` | своя у каждого текста | только проверка, в обучение не брать |
+
+`Atharva1244/college_essays` не использовать: часть «настоящих» эссе там похожа на ответы ChatGPT, лицензия не указана.
+
+3. `build.py`, `base.py`, проверка `cv_words.py` и `cv_net.py`, итог `final_words.py` и `final_net.py`.
+
+Очистка текста в `build.py` и токены в `text.py` должны совпадать с `src/lib/essayDetect.ts`.
