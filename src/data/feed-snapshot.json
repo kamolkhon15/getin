@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-26T04:44:44.244Z",
+ "updatedAt": "2026-12-26T12:30:36.483Z",
  "events": [
   {
    "id": "tg-t-me-thinkstepp-560",
@@ -143,7 +143,7 @@
    "source": "joinyouthuz",
    "postUrl": "https://t.me/joinyouthuz/2535",
    "published": "2026-12-22T06:54:59+00:00",
-   "image": "https://cdn4.telesco.pe/file/K7k-Dw3dXoKfc2JmlrOS_J6b-3Il2qHXd6fyt4Q7zKGllQ7ZETZf_l1rObwZcAy1fSgIjII5qRxm5GnXN8i4u5YYn-Hx3wxx3yiUM_RAur6eoU9nsgSmDbQ4VeDRrWMQt1FnfgIyed8Sd2w2UMdg07BOBcWuYiyT9QWBMftg_UHWnlMdOUSboqM7Tu2wsX7wIDAt8ChKqm-LRo-kTFMnlzUEy_KboRc50pWa8CrJrQVSGHoHxLl8IEvzMdikF-fL3uXLCHqybifEkV4bl8dD7dYSa6jEPPivon2EAuBLgP5ZJVsyhmC2hJmPFYKrpqDKDNAppNDroXceNBWNEpN3dg.jpg",
+   "image": "https://cdn4.telesco.pe/file/RcGRYbj08nF9e7HKkUBbANlQJ5xInx3vgYo0BdS5tWfOf0GixEd8qRI0qOSMpJFNR9AOHjccZ80KfRqDoIluA-l-gmbIZKRYzvTM7wXRm6HpmUisDw9Fb2MqJ5ByVD90nM38zyC_DVTvo0UavqStrqpVMsHRvvsS7mhREUwSaHIH_akaTxMQa-6U9BkRfxNZkfR200RXsAIck9Ei7VUMhs3iLaH8_55AEC8WW8n5fbjB2v5XoeXpX4t-o0ml0MSnjYWIbixts8a-pwXd7TqKaWcCPBffuYvSYlQeRt6CfLsSnE_PQQzBOy2Ktiih7516rVfnd1vVst3c7TcZPHqnQw.jpg",
    "city": "world",
    "kind": "program",
    "title": "OECD Paid Internship Program",
@@ -209,12 +209,48 @@
    }
   },
   {
+   "id": "tg-t-me-startupchoyxona-4085",
+   "via": "tg",
+   "source": "startupchoyxona",
+   "postUrl": "https://t.me/startupchoyxona/4085",
+   "published": "2026-12-26T07:31:34+00:00",
+   "image": "https://cdn4.telesco.pe/file/hy_w99JEGJoiQb47buPQMAp6wtN7iQgENL8dyD_jBPymfrN5dGQvfBAOqr9q2fr_9AiGpCLugj2WVY78ksoKzNVlAo8Ih5kvNha2PN0sns10prUu0l0jOVrLsOx-sYWWvWKnVt7359UF2Y1SKOdPV--mSOXCpHmUb7a-pWal63W8mQ1F06eUlwO0r4qHA32LOVbT-AiYL9TskiEoNLCrnq5WKslGOrdeOoF7W-gZhCcw3RhRfL0cQp-sKlnpIfm85b_Ry80cEh_80a4_R06GN8vF5ohzDU2M9FYwHRemePeRmXtmHBRYgcn2V9jIwVrxJJS3U3bNv3ulMivTk_ZjoQ.jpg",
+   "city": "online",
+   "kind": "hackathon",
+   "title": "Открыта регистрация на международный онлайн-хакатон GENESIS 2027 с призовым фондом $4 000",
+   "org": {
+    "ru": "Telegram · @startupchoyxona",
+    "en": "Telegram · @startupchoyxona"
+   },
+   "desc": {
+    "ru": "Международная ассоциация разработчиков программного обеспечения SmartSNG проведёт онлайн-хакатон GENESIS 2027. За пять дней участникам предстоит разработать решения реальных задач, предоставленных партнёрами хакатона. Направления хакатона - Разработка и…",
+    "en": "Международная ассоциация разработчиков программного обеспечения SmartSNG проведёт онлайн-хакатон GENESIS 2027. За пять дней участникам предстоит разработать решения реальных задач, предоставленных партнёрами хакатона. Направления хакатона - Разработка и…"
+   },
+   "date": "2027-01-03",
+   "deadline": "2027-01-02",
+   "ages": {
+    "ru": "Школьники и студенты",
+    "en": "Students"
+   },
+   "cost": "free",
+   "fields": [
+    "cs",
+    "eng",
+    "econ"
+   ],
+   "url": "https://genesis.smartsng.dev/",
+   "gives": {
+    "ru": "Проект в портфолио, команда, иногда приз",
+    "en": "A portfolio project, a team, maybe a prize"
+   }
+  },
+  {
    "id": "tg-t-me-startupchoyxona-4047",
    "via": "tg",
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4047",
    "published": "2026-12-15T08:30:57+00:00",
-   "image": "https://cdn4.telesco.pe/file/vPPzFygpAvysy6inCZd2Hs1XKuaSJlohXGp1N8Jfwn6VHyeRa-IcuBOOkLgedpUMKpeNk_cEMkOSgw3GIdnJ38FNZCZDN2d2hIlzm-HtiODFTu4qTOwDXt_eY0q4_d06qMPF0ujv9QFUA7BbXf1YxPPkRRMIPwpWVAFLiFwA2gluWSYap2hGwpx4uDqn0JNzZZhnPEJ0yiAhx1-EZtYR5Y_yXwsqxfwp4ZtuN9Y5MHlpyN3IpJrksTEVlpXXyvGd_sYGT2NTAw2K9FFoafxYz5w-g90bpyUBDwSZAFdmpN8JiOmzNKVwSi_6NNZB0t9eLLr4YCyhAX8IBIZf78SCCQ.jpg",
+   "image": "https://cdn4.telesco.pe/file/dGFI_v4DJzDkmkB7bdskqINInFTyUwbfBKzZoRDPqeT_oWAdBN-WJrn7xP4Fh_Lr6ztseOQDA9eenGLCYDp0PSmurBm0K0dh9tnCcM7xOrp0o1ljODIhnrf55zigVANg5lsjGAI1qoOTV1L4nd4aWNz7Fy5rvqsIQWvxP0BnB71t___ltxw2g6oN7AcbgEG164UXOMI9wcOBK3yj4tQNIgM9UMll0UHl599sTayWHX3fk0aDbFdoxWDSyXFJ3-yuGcCzoLMf96zgoLL1g1JLJOrzFASV87BYPxbLYbSzk3QCSnN8nVtkx0NskE8kkxydm1tGTrVTX7DbDNL53P9uJA.jpg",
    "city": "tashkent",
    "kind": "program",
    "title": "Центробанк Узбекистана и Plug and Play запускают инкубатор для финтех-стартапов",
@@ -318,7 +354,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4071",
    "published": "2026-12-22T08:48:51+00:00",
-   "image": "https://cdn4.telesco.pe/file/rp4HAM_L5O5qyEMPf1opmDPMzKzuJedMrpIErGy-g8r5IbuXL5lrbCgOG7gjQfNpNRUwPtBoSY5jcoFTKjsF7dE0AV5o7tjkgVE10Qx3uqG18BTScnZUqy3xwJoHregJ3DjC4QgxDbC0D1Xv-Ft5QApuzBGE3D1XppCLfWeuDIuqFQ6_3H3S5cCYZCGe4CAWa1sKxOLic05Ruo-k0ago7iXrpfb5RD2RJPtiNov1BLGgNzizIQUa8-Bq0aTYjPU7zn8t1F4BIbb19gTXWmq7hdyPOq_kMRBR1z8D2tR-BrZ8KonQ8oYPtb-RS6mVwukdy09UnK1VfOyac3_EQk_atg.jpg",
+   "image": "https://cdn4.telesco.pe/file/jUdw-dRikZ1AKB65xg237gcO2E9z-MOOwSI2UQpQXO1P7_Z7PxqE5tdXKw29dnWbtqlxyOhF_I3FIQhxvfdCIUXEHFllRCax-nJA2-u3Op5--zqdKVgY0UvkaYvG7akbhRyaQcO_z67mziQj5NZnxXs3BLXy4cpZw73D9h2O2faK3zF1cyy-XiHv__cdvrWpdMvQk34D0VnTFsLvA4zJvvKxkZhBevlN2WU0O0R9a41NoRmuRnZZABcnhZqxfYvgk1jUkbo6gCykbHKPI8Om_tALLVHsZ5yFACgzA3EUp-puGHXnaOiqAM1KZTfCiYnbLgwtOlKQM-smZsLxYzdVMw.jpg",
    "city": "world",
    "kind": "competition",
    "title": "В Казахстане открыт приём заявок на конкурс женских стартапов с призовым фондом 10 млн тенге",
@@ -387,7 +423,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4064",
    "published": "2026-12-20T06:18:24+00:00",
-   "image": "https://cdn4.telesco.pe/file/h-B2p5nUWPJJa4SbPjDN1zNZ4OniTtmfBYaFJs24knT8awkoTZdFRJ2dZbw26lJldTX8sjtLaPoz91ZwaGg1l-VXLzeYkfoIdb1ZoTw1aW6W1bOCAbvjBhcSshuoHNNXW9RJr9_O5XXLTuN4khkR7hVHtQerenVzNd5yTo_7VpGdzCovY-R-y5uJzz2JmZgBFmUMObU86tolOqIkpG69YMSiVqh0HPKmH6SUXf28BvxdOgxzMVLdAYz9FufytPLgHsKewluYOC9hsZZ2kxYC3tgWeCdq3sqd4FVTM1FDsNBXq7gVsp7bhYQk-M3EO-062HI0Zl98GASyIGmaA7hTNg.jpg",
+   "image": "https://cdn4.telesco.pe/file/K9mABGb9NOrYNRekPt_b3LAieHe-hELUo0ZQHLtmuIuowz6nHAMMyHDrpSNl1-YGf1zqTlTHpqu3p-pTdOQVSAck7PZUZ8K0atIf1g1R9M0OCv1G1ZWwbylUWNhtdilD2SQehC1QBCHPGS7sw9jB4ecPt3jSKQdNQFDcRtwBGCQ4vKW8c9h8HHl4GC2tjOydf4ux0jJMEQBxbac-NtNzGLBjhAzspXoi0ewCZswVuLun846BYNpYNs6bdkTonPT8g8A0P_F7PWHLz-ZXx6VUE7Qj55w57c1_0NKZcMoanzWWPHfrR0eSs3nZKhbFLAbHr1S4u_eY2-keLt9Mw8tkHg.jpg",
    "city": "world",
    "kind": "hackathon",
    "title": "хакатон «Общественная безопасность 2026» с призовым фондом 45 млн сумов",
@@ -489,7 +525,7 @@
    "source": "muncentralasia",
    "postUrl": "https://t.me/muncentralasia/392",
    "published": "2026-12-22T11:34:08+00:00",
-   "image": "https://cdn4.telesco.pe/file/vNEwTghSi6O6046ei_u-c2dR1fSVjEiMzqs2LE4dBRXvTQnO-G670b2ZR5Gu1QYd1vMVY0Np_ezs9uSmiFAHURZy2cvhW7hTZBM8leklMa_scIMQwBriS6YyvyU_N6p1CV9OBvL1y6xKxyP6tQ9F-HBpjjxOgTQX7uX2gKwQDlNf7r0uP5oKuDHpKfV7ibG1G5Hc3UClFCUNqrm9T6biQF8_EyyHi7sC8amnH629lZlw-gNPB0v3TI-x56wYgwi9rVCiud63QdqKlAsvIr-1i0lN-C_p-3OrBN01pNQQPdKD8ny-kDLT1aH2rfl0iQTd_XGpNit1eSeIY8WhZRK8gQ.jpg",
+   "image": "https://cdn4.telesco.pe/file/fQwZ5N-xX5pIi_KUCMmVi9ESkgFQDF6QaSbV1-M9Iva8goNQeY-s-ST1QS_TJHZDfx7y11v_q4dU3Jr5GWPoYX--kHx6mSM3fkPWkH6ZJwZRKaxQb9GxRWwC63dSKaJcS3Rbghfh6cDYUczQenDupRGBtAYLsKxhGvlLoGo-mwtVD1qCpZoR2MSYQegL2mf_k4SbZTJ3JpAhMmnl15VJxv9elcP_Ym67DB3lUIq_PvYkzyjl_YiWjF4LkLvaem2fzHiSdY7zXRg4rhc90xWMy43z6fj8nCnoNNVvF70QOiH-xvGawaS8RtNRAFQYdEo71XfQoRNFvzc3Wa2c1yrPWA.jpg",
    "city": "tashkent",
    "kind": "mun",
    "title": "TS MUN REGISTRATION IS NOW OPEN!",
@@ -555,7 +591,7 @@
    "source": "thinkstepp",
    "postUrl": "https://t.me/thinkstepp/550",
    "published": "2026-11-21T14:00:18+00:00",
-   "image": "https://cdn4.telesco.pe/file/i0CCWqWXAF9KBUlg95H8YN7IEtBe0VUxY9I7hFF0tlaFs95N16swTywewIwHa-Rh8_R8aPHHTSuLNGvpwvbl1NOXVZHkkelOS2utdeKKtd35QerkS7G8e437H3G4MHT2NiF0n3XipoXeMcyuzFQR5uQl7tobamjlKJD-gXysP-ye1dqF0FhLbvKpAOg-UNGlMwM0WSVXhcKxRAntzxdHzJPOODyg74ezcNDlWCWnKKqAKJrduHMx2vfM8kO1NPQKq9rHCwwh0_fFNNMGWJWbVURg2wcZCxhicmdDl81otscQMyd3Dv961WtuT8JO2T5JNp43512nyEO5p7FC2jOZFg.jpg",
+   "image": "https://cdn4.telesco.pe/file/EscGUWwHEaKS3wwRBMijmJLKp23ub-rjNifeoBRzCjCtQSQuFlyE8QRzxzndXEMPKxheLEBmLUpwucA_MwZxMTrXUZKuw5z-eKJ2yfSd5r93BAkPpPtkChRl2i7nmhz1jBIwOfKhouiCHUOs_z5YH15ncE9rAwdGKJ3h50qUz23uZiIFrbNF0udBcM_34HUyU2k_gGl-kvqLSHw54TKPnBGt4Nd46fjwSLCXJJ9DaRCH8pBnpVSMy5_tqp7b32_XtW42q7uLgS_jMqsCXzfKjiAd6wyjYy4QReDHqH7H0qdPhky9BkrMGcOKBqIKZsvCdKXuVunVVloSPvI5eSecQQ.jpg",
    "city": "world",
    "kind": "talk",
    "title": "Youth Policy Board 2027–2028: открыт набор в молодежный совет World Food Forum",
@@ -588,8 +624,8 @@
    "name": "@startupchoyxona",
    "url": "https://t.me/s/startupchoyxona",
    "ok": true,
-   "posts": 22,
-   "found": 9
+   "posts": 23,
+   "found": 10
   },
   {
    "name": "@muncentralasia",
