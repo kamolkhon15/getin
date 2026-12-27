@@ -68,6 +68,9 @@ const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice
 /** Free models invent statistics; an idea that leans on a percentage or a year is not shown. */
 const invented = (s: string) => /\d\s?%|\b(19|20)\d\d\b/.test(s);
 
+/** Between the draft and the title of the finished card in a saved idea. */
+const CARD = " || ";
+
 export async function givenIdeas(userId: string, field: string) {
   const [keys, sigs, angles] = await Promise.all([
     q<{ key: string; n: number }>("select key, count(distinct user_id)::int as n from niche_ideas where key <> 'ai' and user_id <> $1 group by key", [userId]),
@@ -75,7 +78,7 @@ export async function givenIdeas(userId: string, field: string) {
     // Saved as "field.angle": what counts is what other students of this field got.
     q<{ angle: string; n: number }>("select angle, count(*)::int as n from (select angle from niche_ideas where key = 'ai' and split_part(angle, '.', 1) = $1 order by id desc limit 600) as t group by angle", [field]),
   ]);
-  return { used: Object.fromEntries(keys.map((k) => [k.key, k.n])), sigs: sigs.map((s) => stems(s.sig)), angles: Object.fromEntries(angles.map((a) => [a.angle.split(".")[1] ?? "", a.n])) };
+  return { used: Object.fromEntries(keys.map((k) => [k.key, k.n])), sigs: sigs.map((s) => stems(s.sig.split(CARD)[0])), titles: sigs.flatMap((s) => (s.sig.includes(CARD) ? [stems(s.sig.split(CARD)[1])] : [])), angles: Object.fromEntries(angles.map((a) => [a.angle.split(".")[1] ?? "", a.n])) };
 }
 
 const sigOf = (c: Pick<Concept, "title" | "question">) => `${c.title}. ${c.question}`;
@@ -83,6 +86,8 @@ const bank = CORES.map((c) => stems(`${c.title[1]}. ${c.hook[1]}`));
 
 /** Stricter than between ideas of one set: two students must not end up with the same question. */
 const GIVEN = 0.5;
+/** Different drafts can end up as the same card, so finished titles are compared too. */
+const SAME_TITLE = 0.75;
 
 /** Concepts that are neither ordinary, nor already given to anyone, nor copies of the bank or of each other. */
 export function freshConcepts(all: Concept[], given: Set<string>[]) {
@@ -200,7 +205,7 @@ async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdea
       const first = !typed && !!want;
       if (first) typed = true;
       const p: Promise<void> = develop(c, first ? want : undefined, late ? 1 : 0).then(
-        (r) => { if (rows.some((o) => twins(o.idea, r.idea, own))) lost.push("twin"); else if (rows.length < 3) rows.push(r); },
+        (r) => { if (rows.some((o) => twins(o.idea, r.idea, own))) lost.push("twin"); else if (given.titles.some((t) => similarity(stems(r.idea.title), t) >= SAME_TITLE)) lost.push("given"); else if (rows.length < 3) rows.push(r); },
         (e) => { lost.push((e as Error).message); if (first) typed = false; },
       ).finally(() => { running.delete(p); });
       running.set(p, { at: Date.now() });
@@ -245,7 +250,7 @@ export async function makeIdeas(x: NicheInput, userId: string, signal: AbortSign
   const local = ai.length < 3 ? localIdeas(x.answers, x.profile, x.unis, x.locale, { seen: [...x.seen, ...taken], used: given.used, feedback: x.feedback, n: 3 - ai.length }) : [];
   await q(
     "insert into niche_ideas (user_id, key, sig, angle) select $1::text, r->>'key', r->>'sig', r->>'angle' from jsonb_array_elements($2::jsonb) as r",
-    [userId, JSON.stringify([...ai.map((r) => ({ key: "ai", sig: sigOf(r.concept), angle: r.concept.angle ? `${field}.${r.concept.angle}` : "" })), ...local.map((i) => ({ key: i.key ?? "", sig: "", angle: "" }))])],
+    [userId, JSON.stringify([...ai.map((r) => ({ key: "ai", sig: `${sigOf(r.concept)}${CARD}${r.idea.title}`, angle: r.concept.angle ? `${field}.${r.concept.angle}` : "" })), ...local.map((i) => ({ key: i.key ?? "", sig: "", angle: "" }))])],
   ).catch((e) => console.error("niche save", e));
   return { ideas: [...ai.map((r) => r.idea), ...local], source: ai.length ? "ai" : "local", provider: made?.provider, why: why ?? made?.trace };
 }
