@@ -9,7 +9,7 @@ import { dropDevice } from "./push";
 import { isLocale, setCurrentLocale, enOn, uzOn } from "./lang";
 import { READINESS_VERSION } from "./readiness";
 import type { Opportunity } from "@/data/events";
-import { emptyExtra, emptyProfile, hasProgress, mergeSnapshots, normExtra, normProfile, normSnapshot } from "./snapshot";
+import { emptyExtra, emptyProfile, hasProgress, mergeSnapshots, normExtra, normProfile, normSnapshot, editedSince, rebaseSnapshot } from "./snapshot";
 
 export { emptyProfile };
 
@@ -230,6 +230,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const latest = useRef<Snapshot | null>(null);
   const account = useRef<AccountUser | null>(null);
   const lastPull = useRef(0);
+  /** What the page opened with, until the account's state arrives. Null when this browser already had unsent edits. */
+  const opened = useRef<Snapshot | null>(null);
   const [stamp, setStamp] = useState(0);
 
   const mark = useCallback(() => {
@@ -263,8 +265,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const read = (k: string): unknown => { try { return JSON.parse(store.get(k) ?? "null"); } catch { return null; } };
     const l = store.get(LOCALE_KEY);
     const ex = read(EXTRA_KEY);
+    const snap = normSnapshot({ profile: read(PROFILE_KEY), done: read(DONE_KEY), compare: read(COMPARE_KEY), extra: ex, demo: !!(ex as { demo?: boolean } | null)?.demo, locale: isLocale(l) ? l : undefined });
+    if (!readMark()?.dirty) opened.current = { ...snap, locale: snap.locale ?? "ru" };
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    show(normSnapshot({ profile: read(PROFILE_KEY), done: read(DONE_KEY), compare: read(COMPARE_KEY), extra: ex, demo: !!(ex as { demo?: boolean } | null)?.demo, locale: isLocale(l) ? l : undefined }));
+    show(snap);
     setReady(true);
   }, [show]);
 
@@ -335,8 +339,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const server = st.data.data ? normSnapshot(st.data.data) : null;
     // Guest data joins the account; the sample student and another account's data never do.
     const guest = !m && !!local && !local.demo && hasProgress(local);
+    const base = how === "open" ? opened.current : null;
+    opened.current = null;
     setAccount(u);
-    if (server && mine && m.dirty && local && !local.demo) {
+    if (server && mine && base && local && !local.demo) {
+      // Edits made while the answer was on its way go on top of the server's state.
+      const next = rebaseSnapshot(base, local, server);
+      dirty.current = JSON.stringify(next) !== JSON.stringify(server);
+      if (dirty.current) show(next); else adopt(server);
+    } else if (server && mine && m.dirty && local && !local.demo) {
       dirty.current = true;
       show(m.rev === rev.current ? local : mergeSnapshots(server, local));
     } else if (server && how === "sign-in" && guest && !hasProgress(server)) {
@@ -369,11 +380,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setGoogleOn(!!me.data.google);
         setServerAi(me.data.ai ?? { enabled: false, search: false });
         if (me.data.user) {
-          if (!(await pull(me.data.user, "open")) && known?.user.id === me.data.user.id) offline(known);
+          if (!(await pull(me.data.user, "open")) && known?.user.id === me.data.user.id) offline(readMark() ?? known);
         }
       } else {
         setHasServer(realSite());
-        if (known && realSite()) offline(known);
+        if (known && realSite()) offline(readMark() ?? known);
       }
       if (alive) setAuthReady(true);
     })();
@@ -392,7 +403,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!ready) return;
     latest.current = { profile, done, compare, extra, locale, demo: isDemo };
     if (applying.current) { applying.current = false; return; }
-    if (!authReady) return;
+    if (!authReady) {
+      // The account isn't loaded yet. Remember that there is something to send, even if the page closes now.
+      const m = opened.current && editedSince(opened.current, latest.current) ? readMark() : null;
+      if (m && !m.dirty) store.set(SYNC_KEY, JSON.stringify({ ...m, dirty: true }));
+      return;
+    }
     if (!user) {
       // The session ended but the student keeps working: remember to send this after the next sign-in.
       const m = readMark();
