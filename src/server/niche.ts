@@ -86,6 +86,8 @@ const bank = CORES.map((c) => stems(`${c.title[1]}. ${c.hook[1]}`));
 
 /** Stricter than between ideas of one set: two students must not end up with the same question. */
 const GIVEN = 0.5;
+/** A draft this close to an example from the prompt was copied from it. */
+const COPIED = 0.3;
 /** Different drafts can end up as the same card, so finished titles are compared too. */
 const SAME_TITLE = 0.75;
 
@@ -149,12 +151,16 @@ async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdea
   const draft = async (skip = 0) => {
     const angles = pickAngles(given.angles, 6, triedAngles);
     triedAngles.push(...angles);
+    // Examples come from places the student did not name: a model that copies one is easy to catch, and its details do not get mixed up with theirs.
+    const sparks = pickCores(x.answers, x.profile, 3, { seen: [...x.seen, ...CORES.filter((c) => places.includes(c.w)).map(coreKey)], used: given.used });
+    const examples = sparks.map((c) => stems(`${c.title[1]}. ${c.hook[1]}`));
     let sent = 0;
     const release = (all: Concept[]) => {
       const next = all.slice(sent);
       if (!next.length) return;
       sent = all.length;
-      const good = varied(freshConcepts(next, [...given.sigs, ...drafts.map((c) => stems(sigOf(c)))]));
+      const own = next.filter((c) => !examples.some((e) => similarity(stems(sigOf(c)), e) >= COPIED));
+      const good = varied(freshConcepts(own, [...given.sigs, ...drafts.map((c) => stems(sigOf(c)))]));
       drafts.push(...next);
       if (good.length) t1 ||= Date.now();
       queue.push(...good);
@@ -163,7 +169,7 @@ async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdea
     let text = "";
     const trace: Trace = [];
     try {
-      const raw = await ask(conceptsPrompt(brief, places, pickCores(x.answers, x.profile, 3, { seen: x.seen, used: given.used }), [...shown, ...drafts.map((c) => c.title)], angles, x.feedback), {
+      const raw = await ask(conceptsPrompt(brief, places, sparks, [...shown, ...drafts.map((c) => c.title)], angles, x.feedback), {
         userId, signal: until(LIMIT.drafts), maxTokens: 1800, temperature: 0.9, skip, trace,
         // Four are enough to choose three that differ.
         onText: (t) => { const grown = t.length > text.length && t.slice(text.length).includes("}"); text = t; if (grown && !sent) { const c = readConcepts(looseArray(t)); if (c.length >= 4) release(c); } },
