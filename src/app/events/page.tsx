@@ -7,7 +7,7 @@ import { Bookmark, BookmarkCheck, CalendarDays, ExternalLink, Globe2, Loader2, M
 import { useApp, today } from "@/lib/store";
 import { usePlan } from "@/lib/usePlan";
 import { useAI, aiErrorText } from "@/lib/ai";
-import { examPlans } from "@/lib/brain";
+import { examPlans } from "@/lib/plan/exams";
 import { studentFields } from "@/lib/niche";
 import { homeName } from "@/lib/countries";
 import { majorNames } from "@/lib/fields";

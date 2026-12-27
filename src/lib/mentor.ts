@@ -1,6 +1,8 @@
 import { tx, uzOn } from "@/lib/lang";
 /** The all-in-one mentor: strategist, consultant and coach. Prompt for Claude + offline answers for new topics. */
-import { brainSummary, examPlans } from "./brain";
+import { brainSummary } from "./brain";
+import { dayTasks } from "./plan";
+import { examPlans } from "./plan/exams";
 import { fieldReply, mentorReply } from "./coach";
 import { homeName, isHomeCode } from "./countries";
 import { majorNames, testMajorsOf, trackOf, tracksOf, ukTests, UNDECIDED } from "./fields";
@@ -112,18 +114,18 @@ export function agentReply(q: string, profile: StudentProfile, unis: University[
     const ev = EVENTS.filter((e) => eventOpen(e, eventCity(extra.city, profile.country), profile.country) && (!e.date || daysUntil(e.date, date) >= 0)).sort((a, b) => fits(b) - fits(a) || (a.date ?? "9").localeCompare(b.date ?? "9")).slice(0, 4);
     return (ru ? "Ближайшее, что тебе стоит посмотреть:\n" : uzOn() ? "Koʻrib chiqishga arziydigan eng yaqin tadbirlar:\n" : "Closest things worth a look:\n") + ev.map((e) => `• ${evTitle(e, l)}${e.date ? ` · ${e.approx ? "≈" : ""}${e.date.slice(8, 10)}.${e.date.slice(5, 7)}` : ""}: ${tx(e.gives, l).toLowerCase()}`).join("\n") + (ru ? "\n\nСохрани закладкой в разделе «Рядом», и я напомню о регистрации." : uzOn() ? "\n\nUlarni «Yaqin atrofda» boʻlimida xatchoʻpga qoʻsh, men roʻyxatdan oʻtishni eslataman." : "\n\nBookmark them in Near me and I'll remind you about registration.");
   }
-  if (/план на сегодня|plan my day|сегодня|today/.test(s)) {
-    const ex = examPlans(profile, unis, extra, date)[0];
+  if (/план на сегодня|plan my day|сегодня|today|bugun/.test(s)) {
+    const list = dayTasks(profile, unis, extra, done, date).map((x) => `• ${x.title[l]} (${x.minutes} ${ru ? "мин" : uzOn() ? "daq" : "min"})`).join("\n");
     return ru
-      ? `На сегодня:\n${ex ? `• ${ex.test}: ${ex.minutesPerDay} мин (до экзамена ${ex.daysLeft} дн.)\n` : ""}${n?.chosen ? `• Проект: ${activeMilestone(n)?.tasks[0]?.title ?? "шаг из плана"}\n` : "• Пройди консультацию по нише (10 мин)\n"}• ${open[0]?.title.ru ?? "Обнови профиль"}\nВсё это уже стоит в «Задачах», отмечай там.`
-      : uzOn() ? `Bugun:\n${ex ? `• ${ex.test}: ${ex.minutesPerDay} daqiqa (testgacha ${ex.daysLeft} kun)\n` : ""}${n?.chosen ? `• Loyiha: ${activeMilestone(n)?.tasks[0]?.title ?? "keyingi qadam"}\n` : "• Nisha konsultatsiyasidan oʻt (10 daqiqa)\n"}• ${open[0] ? tx(open[0].title, "uz") : "Profilingni yangila"}\nHammasi allaqachon Vazifalarda.` : `Today:\n${ex ? `• ${ex.test}: ${ex.minutesPerDay} min (${ex.daysLeft} days to the test)\n` : ""}${n?.chosen ? `• Project: ${activeMilestone(n)?.tasks[0]?.title ?? "next step"}\n` : "• Take the niche consultation (10 min)\n"}• ${open[0]?.title.en ?? "Update your profile"}\nIt's all in Tasks already.`;
+      ? `На сегодня:\n${list || "• День отдыха"}\n\nЭто страница из твоего плана до поступления: отмечай в «Задачах», вся дорога в разделе «План».`
+      : uzOn() ? `Bugun:\n${list || "• Dam olish kuni"}\n\nBu kirishgacha boʻlgan rejangning bir sahifasi: «Vazifalar»da belgilab bor, butun yoʻl «Reja» boʻlimida.` : `Today:\n${list || "• A rest day"}\n\nThis is one page of your plan up to university: tick it off in Tasks, the whole road is in Plan.`;
   }
   if (/sat|сат/.test(s) && /успе|дат|date|target|цел/.test(s)) {
     const ex = examPlans(profile, unis, extra, date).find((e) => e.test === "SAT");
     if (ex && ex.daysLeft !== null)
       return ru
-        ? `SAT ${ex.date?.slice(8, 10)}.${ex.date?.slice(5, 7)}: осталось ${ex.daysLeft} дн. ${ex.current ? `С ${ex.current} до ${ex.target}` : `Цель ${ex.target}`} ≈ ${ex.hoursNeeded} ч.\n• ${ex.minutesPerDay} мин в день, чередуй Math и Reading & Writing\n• Раз в 2 недели полный пробник в Bluebook\n• Каждую ошибку в тетрадь ошибок: повторяй её через 3 дня\n${ex.onTrack === false ? "Это больше твоего бюджета времени: подними часы в настройках или возьми следующую дату." : "Темп реальный, я уже ставлю сессии в задачи."}`
-        : uzOn() ? `SAT ${ex.date} kuni: ${ex.daysLeft} kun. ${ex.current ? `${ex.current} dan ${ex.target} gacha` : `Maqsad ${ex.target}`} ≈ ${ex.hoursNeeded} soat.\n• Kuniga ${ex.minutesPerDay} daqiqa, Math va Reading & Writingni almashtirib\n• Har 2 haftada toʻliq Bluebook sinov testi\n• Har bir xatoni yozib qoʻy va 3 kundan keyin qayta ishla\n${ex.onTrack === false ? "Bu vaqt byudjetingdan koʻp: soatlarni oshir yoki keyingi sanani tanla." : "Surʼat real; mashgʻulotlarni allaqachon vazifalaringga qoʻyyapman."}` : `SAT on ${ex.date}: ${ex.daysLeft} days. ${ex.current ? `From ${ex.current} to ${ex.target}` : `Target ${ex.target}`} ≈ ${ex.hoursNeeded} h.\n• ${ex.minutesPerDay} min a day, alternate Math and Reading & Writing\n• A full Bluebook practice test every 2 weeks\n• Log every mistake and redo it 3 days later\n${ex.onTrack === false ? "That's above your time budget: raise your hours or take the next date." : "The pace is realistic; I'm already putting sessions in your tasks."}`;
+        ? `SAT ${ex.date?.slice(8, 10)}.${ex.date?.slice(5, 7)}: осталось ${ex.daysLeft} дн. ${ex.current ? `С ${ex.current} до ${ex.target}` : `Цель ${ex.target}`} ≈ ${ex.hoursNeeded} ч.\n• Занятия стоят в плане 3–4 раза в неделю, Math и Reading & Writing по очереди\n• Раз в 2 недели полный пробник в Bluebook\n• Каждую ошибку в тетрадь ошибок: повторяй её через 3 дня\n${ex.onTrack === false ? "Это больше твоего бюджета времени: подними часы в настройках или возьми следующую дату." : "Темп реальный, я уже ставлю сессии в задачи."}`
+        : uzOn() ? `SAT ${ex.date} kuni: ${ex.daysLeft} kun. ${ex.current ? `${ex.current} dan ${ex.target} gacha` : `Maqsad ${ex.target}`} ≈ ${ex.hoursNeeded} soat.\n• Mashgʻulotlar rejada haftasiga 3–4 marta, Math va Reading & Writing navbat bilan\n• Har 2 haftada toʻliq Bluebook sinov testi\n• Har bir xatoni yozib qoʻy va 3 kundan keyin qayta ishla\n${ex.onTrack === false ? "Bu vaqt byudjetingdan koʻp: soatlarni oshir yoki keyingi sanani tanla." : "Surʼat real; mashgʻulotlarni allaqachon vazifalaringga qoʻyyapman."}` : `SAT on ${ex.date}: ${ex.daysLeft} days. ${ex.current ? `From ${ex.current} to ${ex.target}` : `Target ${ex.target}`} ≈ ${ex.hoursNeeded} h.\n• Your plan has sessions 3–4 times a week, Math and Reading & Writing in turns\n• A full Bluebook practice test every 2 weeks\n• Log every mistake and redo it 3 days later\n${ex.onTrack === false ? "That's above your time budget: raise your hours or take the next date." : "The pace is realistic; I'm already putting sessions in your tasks."}`;
   }
   if (/эссе|essay/.test(s) && n?.chosen)
     return ru

@@ -2,13 +2,13 @@
  * What the mentor can do without any AI: profile review, university list check, week plan, university cards, comparison,
  * a mock interview, and kind words when it is hard. Everything is computed from the student's own data, in three languages.
  */
-import { examPlans } from "./brain";
+import { buildPlan } from "./plan";
+import { weekday } from "./plan/dates";
 import { countryName } from "./countries";
 import { seasonDeadlines } from "./engine";
 import { majorName, shortUni } from "./fields";
 import { KB, localCard } from "./kb";
 import { trapsFor } from "./kb/insider";
-import { activeMilestone } from "./niche";
 import { assess, summarize } from "./readiness";
 import { subjectName, subjectPlace, subjectsOf, suggestUnis } from "./subjects";
 import { tx } from "./lang";
@@ -227,40 +227,18 @@ function listCheck(c: Ctx, L: Say) {
 
 function weekPlan(c: Ctx, L: Say) {
   const { profile, unis, extra, date, l } = c;
-  const exams = examPlans(profile, unis, extra, date).slice(0, 2);
-  const total = Math.max(3, profile.hoursPerWeek || 8) * 60;
-  const n = extra.niche?.chosen ? activeMilestone(extra.niche) : undefined;
-  const examMin = exams.length ? Math.min(90, Math.max(30, Math.round((total * (n || c.open.length ? 0.5 : 0.8)) / 4 / 5) * 5)) : 0;
-  const deepMin = Math.min(120, Math.max(30, Math.round((total * 0.3) / 2 / 5) * 5));
-  const deep = [
-    ...(n?.tasks ?? []).slice(0, 2).map((t) => `${L("проект", "project", "loyiha")}: ${lower(t.title)}`),
-    ...c.open.filter((s) => s.kind !== "standardized_test" && s.kind !== "english_test").slice(0, 3).map((s) => lower(s.title[l])),
-  ];
-  const start = new Date(`${date}T12:00:00`);
-  const names = [L("Вс", "Sun", "Yak"), L("Пн", "Mon", "Dush"), L("Вт", "Tue", "Sesh"), L("Ср", "Wed", "Chor"), L("Чт", "Thu", "Pay"), L("Пт", "Fri", "Jum"), L("Сб", "Sat", "Shan")];
+  const plan = buildPlan(profile, unis, extra, c.done, date);
+  const names = [L("Пн", "Mon", "Dush"), L("Вт", "Tue", "Sesh"), L("Ср", "Wed", "Chor"), L("Чт", "Thu", "Pay"), L("Пт", "Fri", "Jum"), L("Сб", "Sat", "Shan"), L("Вс", "Sun", "Yak")];
   const min = L("мин", "min", "daq");
-  const kinds: Record<string, string[]> = {
-    SAT: [L("SAT Math, слабая тема и разбор ошибок", "SAT Math: weakest topic and error review", "SAT Math: zaif mavzu va xatolar tahlili"), L("SAT Reading & Writing на время", "SAT Reading & Writing, timed", "SAT Reading & Writing, vaqtga")],
-    IELTS: [L("IELTS Writing Task 2, одно эссе", "IELTS Writing Task 2, one essay", "IELTS Writing Task 2, bitta esse"), L("IELTS Reading и Listening на время", "IELTS Reading and Listening, timed", "IELTS Reading va Listening, vaqtga")],
-  };
-  let e = 0, d = 0, used = 0;
-  const lines: string[] = [];
-  for (let i = 1; i <= 7; i++) {
-    const day = new Date(start); day.setDate(start.getDate() + i);
-    const label = `${names[day.getDay()]} ${String(day.getDate()).padStart(2, "0")}.${String(day.getMonth() + 1).padStart(2, "0")}`;
-    if (day.getDay() === 0) { lines.push(`• ${label}: ${L("отдых, без учёбы", "rest, no study", "dam olish, oʻqishsiz")}`); continue; }
-    const isDeep = (day.getDay() === 3 || day.getDay() === 6) && deep.length > 0;
-    if (isDeep || !exams.length) {
-      const x = deep.length ? deep[d++ % deep.length] : L("английский: чтение и 20 новых слов", "English: reading and 20 new words", "ingliz tili: oʻqish va 20 ta yangi soʻz");
-      lines.push(`• ${label}: ${x} (${deepMin} ${min})`); used += deepMin;
-    } else {
-      const ex = exams[e % exams.length];
-      const set = kinds[ex.test] ?? [`${ex.test}`];
-      lines.push(`• ${label}: ${set[Math.floor(e / exams.length) % set.length]} (${examMin} ${min})`); e++; used += examMin;
-    }
-  }
-  const goal = exams[0] ? L(`Главная цель недели: ${exams[0].test}${exams[0].current ? `, сейчас ${exams[0].current}` : ""}, нужно ${exams[0].target}${exams[0].daysLeft ? `, осталось ${exams[0].daysLeft} дн.${exams[0].dateIsSuggested ? " до ближайшей удобной даты" : ""}` : ""}.`, `Main goal this week: ${exams[0].test}${exams[0].current ? `, now ${exams[0].current}` : ""}, target ${exams[0].target}${exams[0].daysLeft ? `, ${exams[0].daysLeft} days left${exams[0].dateIsSuggested ? " to the next good date" : ""}` : ""}.`, `Haftaning asosiy maqsadi: ${exams[0].test}${exams[0].current ? `, hozir ${exams[0].current}` : ""}, kerak ${exams[0].target}${exams[0].daysLeft ? `, ${exams[0].daysLeft} kun qoldi${exams[0].dateIsSuggested ? " (eng yaqin qulay sanagacha)" : ""}` : ""}.`) : "";
-  return [goal, lines.join("\n"), L(`Всего около ${Math.round(used / 60)} ч, у тебя в анкете ${profile.hoursPerWeek} ч в неделю. Пропустишь день, не догоняй: просто иди дальше.`, `About ${Math.round(used / 60)} h in total; your profile says ${profile.hoursPerWeek} h a week. If you miss a day, don't catch up, just go on.`, `Jami taxminan ${Math.round(used / 60)} soat, anketangda haftasiga ${profile.hoursPerWeek} soat. Bir kun oʻtkazib yuborsang, quvib yetma, davom et.`)].filter(Boolean).join("\n\n");
+  const days = plan.weeks.flatMap((w) => w.days).slice(0, 7);
+  const used = days.reduce((s, d) => s + d.tasks.reduce((a, t) => a + t.minutes, 0), 0);
+  const lines = days.map((d) => `• ${names[weekday(d.date)]} ${d.date.slice(8)}.${d.date.slice(5, 7)}: ${d.tasks.map((t) => `${t.title[l]} (${t.minutes} ${min})`).join("; ") || L("отдых", "rest", "dam olish")}`);
+  const mark = plan.marks.find((m) => m.date >= date);
+  return [
+    mark ? L(`Ближайшая веха: ${mark.title.ru}, ${mark.date.slice(8)}.${mark.date.slice(5, 7)}.`, `Next milestone: ${mark.title.en}, ${mark.date.slice(8)}.${mark.date.slice(5, 7)}.`, `Eng yaqin marra: ${mark.title.uz}, ${mark.date.slice(8)}.${mark.date.slice(5, 7)}.`) : "",
+    lines.join("\n"),
+    L(`Всего около ${Math.round(used / 60)} ч, у тебя в анкете ${profile.hoursPerWeek} ч в неделю. Пропустишь день, не догоняй: план сдвинется сам. Все недели до поступления в разделе «План».`, `About ${Math.round(used / 60)} h in total; your profile says ${profile.hoursPerWeek} h a week. If you miss a day, don't catch up: the plan moves by itself. Every week up to university is in Plan.`, `Jami taxminan ${Math.round(used / 60)} soat, anketangda haftasiga ${profile.hoursPerWeek} soat. Bir kun oʻtkazib yuborsang, quvib yetma: reja oʻzi suriladi. Kirishgacha barcha haftalar «Reja» boʻlimida.`),
+  ].filter(Boolean).join("\n\n");
 }
 
 // ---------- universities ----------

@@ -12,33 +12,18 @@ import { fmtDateL, tx, uzOn } from "@/lib/lang";
  */
 import { analyse } from "./engine";
 import { assess } from "./readiness";
-import { AREA_OF, POOLS, allGaps, poolFor, type Area, type DailyTask } from "./coach";
+import type { Area, DailyTask } from "./coach";
 import { activeMilestone, currentWeek, nicheProgress, studentFields } from "./niche";
-import { tracksOf } from "./fields";
+import { buildPlan, dayTasks } from "./plan";
+import { addDays } from "./plan/dates";
+import { examPlans } from "./plan/exams";
 import { EVENTS, daysUntil, eventCity, eventFit, eventOpen, evTitle, type Opportunity } from "@/data/events";
 import { seasonDeadlines } from "./engine";
 import type { Extra } from "./store";
-import type { Locale, RoadmapStep, StudentProfile, TestType, University } from "./types";
+import type { Locale, RoadmapStep, StudentProfile, University } from "./types";
 
 type Text = Record<Locale, string>;
-type PoolArea = keyof typeof POOLS;
 
-export const SAT_DATES = [
-  { date: "2027-03-06", reg: "2027-02-19" },
-  { date: "2027-05-01", reg: "2027-04-16" },
-  { date: "2027-06-05", reg: "2027-05-21" },
-  { date: "2027-08-28", reg: "2027-08-13", approx: true },
-  { date: "2027-10-02", reg: "2027-09-17", approx: true },
-  { date: "2027-11-06", reg: "2027-10-22", approx: true },
-  { date: "2027-12-04", reg: "2027-11-19", approx: true },
-];
-
-const addDays = (date: string, n: number) => {
-  const d = new Date(`${date}T12:00:00`);
-  d.setDate(d.getDate() + n);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-const dayNum = (date: string) => Math.floor(new Date(`${date}T12:00:00`).getTime() / 864e5);
 const fmt = (date: string, l: Locale) => fmtDateL(new Date(`${date}T12:00:00`), l, { day: "numeric", month: "long" });
 
 // ---------- adherence ----------
@@ -76,190 +61,33 @@ export function adherence(extra: Extra, date: string, days = 14): AreaStat[] {
   return [...by.entries()].map(([area, s]) => ({ area, ...s, rate: s.offered ? s.done / s.offered : 0 }));
 }
 
-// ---------- exams ----------
-
-export interface ExamPlan {
-  test: TestType;
-  current: number | null;
-  target: number;
-  date: string | null;
-  regDeadline?: string;
-  daysLeft: number | null;
-  hoursNeeded: number;
-  minutesPerDay: number;
-  dateIsSuggested: boolean;
-  onTrack: boolean | null;
-}
-
-export function examPlans(profile: StudentProfile, unis: University[], extra: Extra, date: string): ExamPlan[] {
-  const gaps = allGaps(profile, unis).filter((g) => (g.requirement.kind === "standardized_test" || g.requirement.kind === "english_test") && g.status !== "met" && g.status !== "not_applicable" && g.requirement.importance !== "not_used" && g.requirement.importance !== "optional");
-  const byTest = new Map<TestType, number>();
-  for (const g of gaps) {
-    const [t, v] = (g.target ?? "").split(" ");
-    const test = t as TestType;
-    if (!["SAT", "IELTS", "ACT", "TOEFL"].includes(test)) continue;
-    byTest.set(test, Math.max(byTest.get(test) ?? 0, Number(v)));
-  }
-  const out: ExamPlan[] = [];
-  for (const [test, target] of byTest) {
-    const current = profile.tests.find((x) => x.type === test)?.score ?? null;
-    let d = extra.examDates?.[test] ?? null;
-    let reg: string | undefined;
-    let suggested = false;
-    if (test === "SAT") {
-      const next = SAT_DATES.find((x) => x.date === d) ?? (!d ? SAT_DATES.find((x) => daysUntil(x.reg, date) >= 7) : undefined);
-      if (!d && next) { d = next.date; suggested = true; }
-      reg = next?.reg;
-    } else if (!d && test === "IELTS") {
-      d = addDays(date, 56);
-      suggested = true;
-    }
-    const daysLeft = d ? daysUntil(d, date) : null;
-    const gap = current === null ? (test === "SAT" ? Math.max(100, target - 1100) : test === "IELTS" ? Math.max(1, target - 5.5) : 6) : Math.max(0, target - current);
-    const hours = test === "SAT" ? Math.round(gap / 1.6) : test === "ACT" ? gap * 8 : test === "IELTS" ? Math.round(gap * 90) : Math.round(gap * 3);
-    const perDay = daysLeft && daysLeft > 0 ? Math.min(180, Math.max(20, Math.round(((hours * 60) / daysLeft) / 5) * 5)) : 45;
-    const weeklyBudget = profile.hoursPerWeek * 60;
-    out.push({ test, current, target, date: d, regDeadline: reg, daysLeft, hoursNeeded: hours, minutesPerDay: perDay, dateIsSuggested: suggested, onTrack: daysLeft === null ? null : perDay * 7 <= weeklyBudget * 0.7 });
-  }
-  return out.sort((a, b) => (a.daysLeft ?? 999) - (b.daysLeft ?? 999));
-}
-
 /** Project steps closed from the daily list since the current project started. */
 export const projectStepsDone = (extra: Extra) =>
   Object.entries(extra.tasksDone).filter(([d]) => !extra.niche?.startedAt || d >= extra.niche.startedAt).flatMap(([, ids]) => ids).filter((x) => x.includes(":project:")).map((x) => x.split(":project:")[1]);
 
 // ---------- today's tasks ----------
 
-const SESSION: Record<string, [Text, Text]> = {
-  SAT: [{ ru: "SAT Math: блок задач на время + разбор ошибок", en: "SAT Math: timed set + review mistakes", uz: "SAT Math: vaqtga masala yechish + xatolar tahlili" }, { ru: "SAT Reading & Writing: модуль на время + разбор", en: "SAT Reading & Writing: timed module + review", uz: "SAT Reading & Writing: modulni vaqtga ishlash + tahlil" }],
-  IELTS: [{ ru: "IELTS Writing Task 2 + проверка по критериям", en: "IELTS Writing Task 2 + check against criteria", uz: "IELTS Writing Task 2 + mezonlar boʻyicha tekshiruv" }, { ru: "IELTS Listening + Reading на время", en: "IELTS Listening + Reading, timed", uz: "IELTS Listening + Reading vaqtga" }],
-  ACT: [{ ru: "ACT Math + Science на время", en: "ACT Math + Science, timed", uz: "ACT Math + Science vaqtga" }, { ru: "ACT English + Reading на время", en: "ACT English + Reading, timed", uz: "ACT English + Reading vaqtga" }],
-  TOEFL: [{ ru: "TOEFL Reading + Listening", en: "TOEFL Reading + Listening", uz: "TOEFL Reading + Listening" }, { ru: "TOEFL Speaking + Writing", en: "TOEFL Speaking + Writing", uz: "TOEFL Speaking + Writing" }],
-};
-
-const AREA_FOR_TEST: Record<string, PoolArea> = { SAT: "sat", ACT: "sat", IELTS: "english", TOEFL: "english" };
-
+/** Today's page of the plan (lib/plan) plus saved events and the student's own tasks. */
 export function smartTasks(profile: StudentProfile, unis: University[], extra: Extra, date: string, done: string[]): DailyTask[] {
-  const n = dayNum(date);
   const stats = adherence(extra, date);
-  const rate = (a: string) => stats.find((s) => s.area === a);
-  const exams = examPlans(profile, unis, extra, date);
-  const list: DailyTask[] = [];
-  let budget = Math.max(45, Math.round((profile.hoursPerWeek * 60) / 7));
-  const covered = new Set<string>();
+  const list: DailyTask[] = dayTasks(profile, unis, extra, done, date).map((t) => {
+    const r = stats.find((s) => s.area === t.area);
+    // An area the student keeps skipping comes back in small pieces instead of piling up.
+    if (!r || r.offered < 3 || r.rate >= 0.34 || t.minutes <= 20 || t.fixed) return t;
+    return {
+      ...t, minutes: 20,
+      why: { ru: `За 2 недели сделано ${r.done} из ${r.offered}. Начни с 20 минут, остальное перенеси на следующий раз.`, en: `${r.done} of ${r.offered} done in 2 weeks. Start with 20 minutes and leave the rest for next time.`, uz: `2 haftada ${r.offered} tadan ${r.done} tasi bajarildi. 20 daqiqadan boshla, qolganini keyingi safarga qoldir.` },
+    };
+  });
 
-  // 1. Exam session sized by the exam pace.
-  for (const ex of exams.slice(0, 2)) {
-    if (ex.daysLeft === null || ex.daysLeft < 0 || ex.daysLeft > 150) continue;
-    const area = AREA_FOR_TEST[ex.test];
-    // The day has to fit the hours the student said they have, even when the exam pace asks for more.
-    const minutes = Math.min(ex.minutesPerDay, list.length ? 60 : 150, Math.max(15, Math.round((budget * (list.length ? 0.7 : 0.6)) / 5) * 5));
-    const cut = minutes < ex.minutesPerDay;
-    const title = SESSION[ex.test][n % 2];
-    list.push({
-      id: `${date}:${area}:x${n % 2}`, area, priority: "high", minutes,
-      title,
-      why: {
-        ru: `До ${ex.test} ${fmt(ex.date!, "ru")} ${ex.daysLeft} дн. ${ex.current !== null ? `С ${ex.current} до ${ex.target}` : `Цель ${ex.target}`}: нужно ~${ex.hoursNeeded} ч, это ${ex.minutesPerDay} мин в день.${cut ? ` Сегодня ${minutes} мин: столько помещается в твои часы.` : ""}`,
-        en: `${ex.daysLeft} days to the ${ex.test} on ${fmt(ex.date!, "en")}. ${ex.current !== null ? `From ${ex.current} to ${ex.target}` : `Target ${ex.target}`}: ~${ex.hoursNeeded} h, ${ex.minutesPerDay} min a day.${cut ? ` ${minutes} min today: that's what fits your hours.` : ""}`, uz: `${ex.test} gacha (${fmt(ex.date!, "uz")}) ${ex.daysLeft} kun. ${ex.current !== null ? `${ex.current} dan ${ex.target} gacha` : `Maqsad ${ex.target}`}: ~${ex.hoursNeeded} soat kerak, bu kuniga ${ex.minutesPerDay} daqiqa.${cut ? ` Bugun ${minutes} daqiqa: vaqtingga shunchasi sigʻadi.` : ""}`,
-      },
-    });
-    budget -= minutes;
-    covered.add(area);
-  }
-
-  // 2. The next step of the niche project.
-  const niche = extra.niche;
-  if (niche?.chosen) {
-    // Steps ticked in the daily list count too. A step finished today stays in today's list as done.
-    const viaTasks = projectStepsDone(extra);
-    const doneNow = new Set((extra.tasksDone[date] ?? []).filter((x) => x.includes(":project:")).map((x) => x.split(":project:")[1]));
-    const doneTasks = [...new Set([...niche.doneTasks, ...viaTasks])].filter((x) => !doneNow.has(x));
-    const ms = activeMilestone({ ...niche, doneTasks });
-    const next = ms?.tasks.find((t) => !doneTasks.includes(t.id));
-    if (ms && next) {
-      const r = rate("project");
-      const stalled = !!r && r.offered >= 4 && r.rate < 0.3 && next.minutes > 25;
-      const minutes = Math.min(next.minutes, stalled ? 25 : Math.max(20, budget));
-      list.push({
-        id: `${date}:project:${next.id}`, area: "project", priority: "high", minutes, href: "/niche",
-        title: { ru: `${niche.chosen.title.slice(0, 48)}${niche.chosen.title.length > 48 ? "…" : ""}: ${next.title}`, en: `${niche.chosen.title.slice(0, 48)}${niche.chosen.title.length > 48 ? "…" : ""}: ${next.title}`, uz: `${niche.chosen.title.slice(0, 48)}${niche.chosen.title.length > 48 ? "…" : ""}: ${next.title}` },
-        why: stalled
-          ? { ru: `Проект буксует, поэтому сегодня только ${minutes} мин. Маленький шаг лучше, чем ничего.`, en: `The project has stalled, so only ${minutes} min today. A small step beats none.`, uz: `Loyiha toʻxtab qoldi, shuning uchun bugun atigi ${minutes} daqiqa. Kichik qadam ham hech narsa qilmagandan yaxshi.` }
-          : { ru: `Этап «${ms.title}». Ниша отличает тебя от тысяч людей с таким же SAT.`, en: `Stage "${ms.title}". Your niche is what sets you apart from thousands with the same SAT.`, uz: `"${ms.title}" bosqichi. Nisha seni SAT bali bir xil minglab abituriyentdan ajratib turadi.` },
-      });
-      budget -= minutes;
-    }
-  }
-
-  // 2b. One step in the student's own field every day. The main field gets at least half of the days, extra ones take turns.
-  const tracks = tracksOf(profile);
-  const turn = [[0], [0, 1, 0], [0, 1, 0, 2]][tracks.length - 1];
-  if (turn) {
-    const { track, major } = tracks[turn[n % turn.length]];
-    const round = tracks.length > 1 ? n + Math.floor(n / turn.length) : n;
-    const r = rate("subject");
-    const skipping = !!r && r.offered >= 3 && r.rate < 0.34;
-    const idx = skipping ? track.tasks.reduce((best, x, i) => (x[1] < track.tasks[best][1] ? i : best), 0) : round % track.tasks.length;
-    const [title, base] = track.tasks[idx];
-    const minutes = Math.min(base, skipping ? 15 : Math.max(15, Math.floor(budget / 5) * 5));
-    if (list.length < 3 || minutes <= budget) {
-      list.push({
-        id: `${date}:subject:${track.id}${idx}`, title, area: "subject", priority: "medium", minutes,
-        why: { ru: `Твоё направление: ${major.label.ru}. Немного каждый день, и к подаче у тебя будет что показать.`, en: `Your field: ${major.label.en}. A little every day, and you'll have something to show when you apply.`, uz: `Yoʻnalishing: ${major.label.uz}. Har kuni ozgina, ariza vaqtida koʻrsatadigan narsang boʻladi.` },
-      });
-      budget -= minutes;
-    }
-  }
-
-  // 3. Gap areas, adapted to what the student actually does.
-  const gaps = allGaps(profile, unis).filter((g) => g.status !== "met" && g.status !== "not_applicable");
-  const areas = new Map<PoolArea, "high" | "medium">();
-  for (const g of gaps) {
-    const a = AREA_OF[g.requirement.kind];
-    if (!a) continue;
-    const p = g.requirement.importance === "required" && g.status !== "todo" ? "high" : "medium";
-    if (areas.get(a) !== "high") areas.set(a, p);
-  }
-  if (!areas.size) (["activities", "essays"] as const).forEach((a) => areas.set(a, "medium"));
-  // Essays get pushed up once application season is close.
-  const months = unis.flatMap((u) => seasonDeadlines(u, profile.graduationYear)).map((d) => d.days).filter((d) => d >= 0).sort((a, b) => a - b)[0];
-  if (months !== undefined && months < 300 && areas.has("essays")) areas.set("essays", "high");
-  const ordered = [...areas.entries()].sort((a, b) => (a[1] === b[1] ? 0 : a[1] === "high" ? -1 : 1));
-  for (const [area, prio] of ordered) {
-    if (list.length >= 6) break;
-    if (covered.has(area)) continue;
-    const pool = poolFor(area, profile, unis);
-    const r = rate(area);
-    const skipping = r && r.offered >= 3 && r.rate < 0.34;
-    const flying = r && r.offered >= 4 && r.rate >= 0.8;
-    let idx = n % pool.length;
-    if (skipping) idx = pool.reduce((best, x, i) => (x[1] < pool[best][1] ? i : best), 0); // shortest task in the pool
-    if (flying) idx = pool.reduce((best, x, i) => (x[1] > pool[best][1] ? i : best), 0); // the meatiest one
-    const [title, base] = pool[idx];
-    const minutes = skipping ? Math.min(base, 15) : list.length < 3 ? Math.min(base, Math.max(15, budget)) : base;
-    if (list.length >= 3 && minutes > budget) continue;
-    list.push({
-      id: `${date}:${area}:${idx}`, title, area, priority: prio, minutes,
-      why: skipping
-        ? { ru: `За 2 недели сделано ${r!.done} из ${r!.offered}. Сократил до ${minutes} мин, чтобы было легко начать.`, en: `${r!.done} of ${r!.offered} done in 2 weeks. Cut to ${minutes} min so it's easy to start.`, uz: `2 haftada ${r!.offered} tadan ${r!.done} tasi bajarildi. Boshlash oson boʻlishi uchun ${minutes} daqiqagacha qisqartirdim.` }
-        : flying
-          ? { ru: `${r!.done} из ${r!.offered} за 2 недели, отличный темп. Поднимаю сложность.`, en: `${r!.done} of ${r!.offered} in 2 weeks, great pace. Raising the bar.`, uz: `2 haftada ${r!.offered} tadan ${r!.done} tasi, zoʻr surʼat. Qiyinlikni oshiryapman.` }
-          : undefined,
-    });
-    budget -= minutes;
-  }
-
-  // 4. An event this week that fits them.
   const soon = [...EVENTS, ...(extra.savedFeed ?? [])].filter((e) => e.date && e.kind !== "exam" && extra.savedEvents?.includes(e.id) && (() => { const d = daysUntil(e.deadline ?? e.date!, date); return d >= 0 && d <= 14; })())[0];
-  if (soon && list.length < 7) list.push({ id: `${date}:event:${soon.id}`, area: "event", priority: "medium", minutes: 20, href: "/events", title: { ru: `Подать заявку: ${soon.title}`, en: `Apply: ${evTitle(soon, "en")}`, uz: `Ariza topshirish: ${evTitle(soon, "uz")}` }, why: { ru: "Ты сохранил это событие, до него меньше двух недель.", en: "You saved this event and it's under two weeks away.", uz: "Bu tadbirni saqlagansan, unga ikki haftadan kam qoldi." } });
+  if (soon) list.push({ id: `${date}:event:${soon.id}`, area: "event", priority: "medium", minutes: 20, href: "/events", title: { ru: `Подать заявку: ${soon.title}`, en: `Apply: ${evTitle(soon, "en")}`, uz: `Ariza topshirish: ${evTitle(soon, "uz")}` }, why: { ru: "Ты сохранил это событие, до него меньше двух недель.", en: "You saved this event and it's under two weeks away.", uz: "Bu tadbirni saqlagansan, unga ikki haftadan kam qoldi." } });
 
   // The student's own tasks don't vanish at midnight: an unfinished one moves on with them for a week.
   const weekAgo = addDays(date, -7);
   const doneBefore = new Set(Object.entries(extra.tasksDone).filter(([d]) => d !== date).flatMap(([, ids]) => ids));
   for (const c of extra.customTasks.filter((c) => c.date === date || (c.date < date && c.date >= weekAgo && !doneBefore.has(c.id))))
     list.push({ id: c.id, title: { ru: c.title, en: c.title, uz: c.title }, area: "custom", priority: "medium", minutes: c.minutes, custom: true });
-  void done;
   return list;
 }
 
@@ -293,9 +121,9 @@ export function nudges(profile: StudentProfile, unis: University[], extra: Extra
       out.push({ w: 80, id: `pace-${ex.test}`, tone: ex.onTrack === false ? "warn" : "idea", icon: "target",
         title: ru ? `${ex.test}: ${ex.daysLeft} дн. до экзамена` : uzOn() ? `${ex.test}: ${ex.daysLeft} kun qoldi` : `${ex.test}: ${ex.daysLeft} days to go`,
         text: ru
-          ? `${ex.current !== null ? `С ${ex.current} до ${ex.target}` : `Цель ${ex.target}`} ≈ ${ex.hoursNeeded} ч подготовки. Это ${ex.minutesPerDay} мин в день${ex.onTrack === false ? ", больше твоего бюджета: подними часы в настройках или выбери дату позже" : ""}. Сегодняшняя сессия уже в задачах.${ex.dateIsSuggested ? " Дату я выбрал сам, поменяй в «Прогрессе»." : ""}`
-          : uzOn() ? `${ex.current !== null ? `${ex.current} dan ${ex.target} gacha` : `Maqsad ${ex.target}`} ≈ ${ex.hoursNeeded} soat tayyorgarlik, kuniga ${ex.minutesPerDay} daqiqa${ex.onTrack === false ? ", bu byudjetingdan koʻp: soatlarni oshir yoki kechroq sanani tanla" : ""}. Bugungi mashgʻulot vazifalaringda.${ex.dateIsSuggested ? " Sanani men tanladim; uni Natijalar boʻlimida oʻzgartir." : ""}` : `${ex.current !== null ? `From ${ex.current} to ${ex.target}` : `Target ${ex.target}`} ≈ ${ex.hoursNeeded} h of prep, ${ex.minutesPerDay} min a day${ex.onTrack === false ? ", more than your budget: raise your hours or pick a later date" : ""}. Today's session is in your tasks.${ex.dateIsSuggested ? " I picked the date; change it in Progress." : ""}`,
-        action: { label: ru ? "К задачам" : uzOn() ? "Vazifalarni ochish" : "Open tasks", href: "/tasks" } });
+          ? `${ex.current !== null ? `С ${ex.current} до ${ex.target}` : `Цель ${ex.target}`} ≈ ${ex.hoursNeeded} ч подготовки. Занятия стоят в плане 3–4 раза в неделю, между ними проект, учёба и заявка.${ex.onTrack === false ? " Часов из анкеты на этот балл мало: добавь время или выбери дату позже." : ""}${ex.dateIsSuggested ? " Дату я выбрал сам, поменяй в «Прогрессе»." : ""}`
+          : uzOn() ? `${ex.current !== null ? `${ex.current} dan ${ex.target} gacha` : `Maqsad ${ex.target}`} ≈ ${ex.hoursNeeded} soat tayyorgarlik. Mashgʻulotlar rejada haftasiga 3–4 marta, orasida loyiha, oʻqish va ariza.${ex.onTrack === false ? " Bu ball uchun anketadagi soatlar kam: vaqt qoʻsh yoki kechroq sanani tanla." : ""}${ex.dateIsSuggested ? " Sanani men tanladim; uni Natijalar boʻlimida oʻzgartir." : ""}` : `${ex.current !== null ? `From ${ex.current} to ${ex.target}` : `Target ${ex.target}`} ≈ ${ex.hoursNeeded} h of prep. Your plan has sessions 3–4 times a week, with your project, school and application in between.${ex.onTrack === false ? " The hours in your profile are too few for this score: add time or pick a later date." : ""}${ex.dateIsSuggested ? " I picked the date; change it in Progress." : ""}`,
+        action: { label: ru ? "Открыть план" : uzOn() ? "Rejani ochish" : "Open the plan", href: "/roadmap" } });
   }
 
   // adherence
@@ -400,6 +228,7 @@ const AREA_NAME: Record<string, Text> = {
   sat: { ru: "SAT", en: "SAT", uz: "SAT" }, english: { ru: "Английский", en: "English", uz: "Ingliz tili" }, grades: { ru: "Оценки", en: "Grades", uz: "Baholar" },
   activities: { ru: "Активности", en: "Activities", uz: "Faoliyat" }, essays: { ru: "Эссе", en: "Essays", uz: "Esse" }, recs: { ru: "Рекомендации", en: "Recommendations", uz: "Tavsiyanomalar" },
   subject: { ru: "Своё направление", en: "Your field", uz: "Oʻz yoʻnalishing" }, interview: { ru: "Собеседование", en: "Interview", uz: "Suhbat" }, admission: { ru: "Вступительный тест", en: "Admissions test", uz: "Kirish testi" },
+  unis: { ru: "Вузы", en: "Universities", uz: "Universitetlar" }, docs: { ru: "Документы", en: "Documents", uz: "Hujjatlar" }, apply: { ru: "Заявки", en: "Applications", uz: "Arizalar" }, review: { ru: "Итоги недели", en: "Weekly review", uz: "Hafta yakuni" },
   language: { ru: "Второй язык", en: "Second language", uz: "Ikkinchi til" }, project: { ru: "Проект", en: "Project", uz: "Loyiha" },
 };
 
@@ -408,8 +237,15 @@ export function brainSummary(profile: StudentProfile, unis: University[], extra:
   const ex = examPlans(profile, unis, extra, date);
   const st = adherence(extra, date);
   const n = extra.niche;
+  const plan = buildPlan(profile, unis, extra, done, date);
   return {
     today: date,
+    plan: {
+      stage: plan.weeks[0]?.stage, firstDeadline: plan.apply, planEnds: plan.end,
+      today: plan.weeks[0]?.days[0]?.tasks.map((t) => `${t.title.en} (${t.minutes} min)`),
+      nextWeeks: plan.weeks.slice(0, 5).map((w) => ({ from: w.from, focus: w.focus.map((f) => f.en) })),
+      milestones: plan.marks.slice(0, 10).map((m) => `${m.date}: ${m.title.en}${m.approx ? " (approx.)" : ""}`),
+    },
     exams: ex.map((e) => ({ test: e.test, current: e.current, target: e.target, date: e.date, daysLeft: e.daysLeft, minutesPerDay: e.minutesPerDay })),
     adherence14d: st.map((s) => `${s.area}: ${s.done}/${s.offered}`),
     niche: n?.chosen ? { title: n.chosen.title, type: n.chosen.type, hook: n.chosen.hook, progress: `${nicheProgress(n)}%`, currentStage: activeMilestone(n)?.title, log: n.log.slice(-3) } : null,

@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Award, Check, Flame, Heart, Languages, Lock, Map, Plus, Target, Trash2, Trophy, User } from "lucide-react";
 import { useApp, today } from "@/lib/store";
-import { SAT_DATES, examPlans } from "@/lib/brain";
+import { examPlans, satDates, seasonYear } from "@/lib/plan/exams";
 import { CalendarClock } from "lucide-react";
 import { usePlan } from "@/lib/usePlan";
 import { achievements, areaStrength } from "@/lib/coach";
@@ -188,9 +188,12 @@ export default function Progress() {
 }
 
 function ExamDates({ plans, set }: { plans: ReturnType<typeof examPlans>; set: (t: TestType, d: string) => void }) {
-  const { locale } = useApp();
+  const { locale, profile } = useApp();
   const ru = locale === "ru";
-  if (!plans.length) return null;
+  if (!plans.length || !profile) return null;
+  // Sittings still ahead; a date that is no longer open for registration stays visible while it is the chosen one.
+  const now = today();
+  const sats = satDates(seasonYear(profile, now)).filter((d) => d.reg >= now || plans.some((p) => p.date === d.date));
   return (
     <section className="card mt-6 p-4 sm:p-6">
       <h2 className="flex items-center gap-2 font-display text-lg font-bold leading-tight sm:text-xl"><CalendarClock size={20} className="shrink-0 text-pink" /> {ru ? "Даты экзаменов и темп" : uzOn() ? "Imtihon sanalari va surʼat" : "Exam dates & pace"}</h2>
@@ -202,7 +205,8 @@ function ExamDates({ plans, set }: { plans: ReturnType<typeof examPlans>; set: (
               <p className="font-display text-lg font-bold">{p.test} <span className="text-sm font-semibold text-muted">{p.current ?? "—"} → {p.target}</span></p>
               {p.test === "SAT" ? (
                 <select value={p.date ?? ""} onChange={(e) => set(p.test, e.target.value)} className="chip cursor-pointer bg-paper !py-1.5 text-sm outline-none">
-                  {SAT_DATES.map((d) => <option key={d.date} value={d.date}>{fmtDateL(new Date(`${d.date}T12:00:00`), locale, { day: "numeric", month: "long", year: "numeric" })}{d.approx ? " ≈" : ""}</option>)}
+                  {!p.date && <option value="" disabled>—</option>}
+                  {sats.map((d) => <option key={d.date} value={d.date}>{fmtDateL(new Date(`${d.date}T12:00:00`), locale, { day: "numeric", month: "long", year: "numeric" })}{d.approx ? " ≈" : ""}</option>)}
                 </select>
               ) : (
                 <input type="date" value={p.date ?? ""} onChange={(e) => e.target.value && set(p.test, e.target.value)} className="chip bg-paper !py-1.5 text-sm outline-none" />

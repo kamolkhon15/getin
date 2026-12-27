@@ -18,7 +18,7 @@ export const appText = {
       title: "Задачи дня", lead: "Собраны из того, чего тебе не хватает. Каждый день новые.", progress: "Выполнено", focus: "Время фокуса", min: "мин",
       streak: "Серия", add: "Своя задача", addPh: "Что сделать?", addBtn: "Добавить", minutes: "мин",
       prio: { high: "важно", medium: "средне", low: "по желанию" },
-      area: { sat: "SAT", english: "Английский", grades: "Оценки", activities: "Активности", essays: "Эссе", recs: "Рекомендации", interview: "Собеседование", subject: "Направление", admission: "Вступит. тест", language: "Язык", project: "Проект", event: "Событие", custom: "Своя" },
+      area: { sat: "SAT", english: "Английский", grades: "Оценки", activities: "Активности", essays: "Эссе", recs: "Рекомендации", interview: "Собеседование", subject: "Направление", admission: "Вступит. тест", language: "Язык", project: "Проект", event: "Событие", custom: "Своя", unis: "Вузы", docs: "Документы", apply: "Заявка", review: "Итоги недели" },
       allDone: "Всё на сегодня сделано. Красавчик.",
     },
     progress: {
@@ -40,7 +40,7 @@ export const appText = {
       copy: "Скопировать данные", copied: "Скопировано", importPh: "Вставь сюда скопированные данные", importBtn: "Восстановить", imported: "Готово, данные загружены", importErr: "Не похоже на данные Getin",
       reset: "Стереть всё", resetConfirm: "Точно? Нажми ещё раз", demo: "Загрузить пример",
     },
-    stage: { stages: "По классам", grade: "класс", week: "На этой неделе", steps: "Все шаги", stageDone: "пройдено", now: "сейчас" },
+    stage: { stages: "По классам", grade: "класс", week: "На этой неделе", steps: "Контрольные шаги", stageDone: "пройдено", now: "сейчас" },
   },
   en: {
     shell: {
@@ -60,7 +60,7 @@ export const appText = {
       title: "Daily tasks", lead: "Built from what you're missing. New every day.", progress: "Done", focus: "Focus time", min: "min",
       streak: "Streak", add: "Your own task", addPh: "What to do?", addBtn: "Add", minutes: "min",
       prio: { high: "high", medium: "medium", low: "optional" },
-      area: { sat: "SAT", english: "English", grades: "Grades", activities: "Activities", essays: "Essays", recs: "Recommendations", interview: "Interview", subject: "Your field", admission: "Admissions test", language: "Language", project: "Project", event: "Event", custom: "Own" },
+      area: { sat: "SAT", english: "English", grades: "Grades", activities: "Activities", essays: "Essays", recs: "Recommendations", interview: "Interview", subject: "Your field", admission: "Admissions test", language: "Language", project: "Project", event: "Event", custom: "Own", unis: "Universities", docs: "Documents", apply: "Application", review: "Weekly review" },
       allDone: "All done for today. Nice.",
     },
     progress: {
@@ -82,7 +82,7 @@ export const appText = {
       copy: "Copy my data", copied: "Copied", importPh: "Paste copied data here", importBtn: "Restore", imported: "Done, data loaded", importErr: "That doesn't look like Getin data",
       reset: "Erase everything", resetConfirm: "Sure? Click again", demo: "Load the example",
     },
-    stage: { stages: "By grade", grade: "grade", week: "This week", steps: "All steps", stageDone: "done", now: "now" },
+    stage: { stages: "By grade", grade: "grade", week: "This week", steps: "Checkpoints", stageDone: "done", now: "now" },
   },
   uz: {
     shell: {
@@ -102,7 +102,7 @@ export const appText = {
       title: "Kunlik vazifalar", lead: "Aynan senga yetishmayotgan narsalar asosida tuzilgan. Har kuni yangi.", progress: "Bajarildi", focus: "Fokus vaqti", min: "daq",
       streak: "Ketma-ket", add: "Oʻz vazifam", addPh: "Nima qilish kerak?", addBtn: "Qoʻshish", minutes: "daq",
       prio: { high: "muhim", medium: "oʻrtacha", low: "ixtiyoriy" },
-      area: { sat: "SAT", english: "Ingliz tili", grades: "Baholar", activities: "Faoliyat", essays: "Esse", recs: "Tavsiyanomalar", interview: "Suhbat", subject: "Yoʻnalish", admission: "Kirish testi", language: "Til", project: "Loyiha", event: "Tadbir", custom: "Oʻziniki" },
+      area: { sat: "SAT", english: "Ingliz tili", grades: "Baholar", activities: "Faoliyat", essays: "Esse", recs: "Tavsiyanomalar", interview: "Suhbat", subject: "Yoʻnalish", admission: "Kirish testi", language: "Til", project: "Loyiha", event: "Tadbir", custom: "Oʻziniki", unis: "Universitetlar", docs: "Hujjatlar", apply: "Ariza", review: "Hafta yakuni" },
       allDone: "Bugungi vazifalarning hammasi bajarildi. Barakalla!",
     },
     progress: {
@@ -124,6 +124,6 @@ export const appText = {
       copy: "Maʼlumotlarimni nusxalash", copied: "Nusxalandi", importPh: "Nusxalangan maʼlumotlarni shu yerga qoʻy", importBtn: "Tiklash", imported: "Tayyor, maʼlumotlar yuklandi", importErr: "Bu Getin maʼlumotlariga oʻxshamaydi",
       reset: "Hammasini oʻchirish", resetConfirm: "Ishonchingmi? Yana bos", demo: "Namunani yuklash",
     },
-    stage: { stages: "Sinflar boʻyicha", grade: "sinf", week: "Bu hafta", steps: "Barcha qadamlar", stageDone: "bajarildi", now: "hozir" },
+    stage: { stages: "Sinflar boʻyicha", grade: "sinf", week: "Bu hafta", steps: "Nazorat qadamlari", stageDone: "bajarildi", now: "hozir" },
   },
 } as const;

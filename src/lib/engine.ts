@@ -261,14 +261,6 @@ function personalSteps(profile: StudentProfile, unis: University[], tests: Retur
 
 const priorityRank = (s: RoadmapStep) => ({ high: 0, medium: 1, low: 2 })[s.priority];
 
-/** Steps due in the next `months` months: the focus for this week. */
-export function currentFocus(steps: RoadmapStep[], now = new Date(), months = 3) {
-  const nowYm = ym(now.getFullYear(), now.getMonth() + 1);
-  const until = addMonths(nowYm, months);
-  const open = steps.filter((s) => s.kind !== "application");
-  const soon = open.filter((s) => s.dueMonth <= until);
-  return (soon.length >= 3 ? soon : open.slice(0, 3)).slice(0, 5);
-}
 
 // ---------- catalog helpers ----------
 
