@@ -2459,7 +2459,12 @@ export const UNI_EXTRA: Record<string, UniExtra> = {
 "facebook",
 "https://www.facebook.com/ku1905"
 ]
-]
+],
+"ph": {
+"by": "Cho's",
+"lic": "CC BY-SA 3.0",
+"src": "https://commons.wikimedia.org/wiki/File:Aegineung_Park_in_Science_Campus_of_Korea_University_-_panoramio.jpg"
+}
 },
 "national-taiwan": {
 "w": "https://www.ntu.edu.tw",
@@ -5747,7 +5752,12 @@ export const UNI_EXTRA: Record<string, UniExtra> = {
 "en": "https://en.wikipedia.org/wiki/National_University_of_Malaysia",
 "ru": "https://ru.wikipedia.org/wiki/%D0%9D%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9_%D1%83%D0%BD%D0%B8%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%82%D0%B5%D1%82_%D0%9C%D0%B0%D0%BB%D0%B0%D0%B9%D0%B7%D0%B8%D0%B8"
 },
-"q": "Q1444125"
+"q": "Q1444125",
+"ph": {
+"by": "پوویا",
+"lic": "CC BY-SA 3.0",
+"src": "https://commons.wikimedia.org/wiki/File:Ukm2.jpg"
+}
 },
 "oslo": {
 "w": "https://www.uio.no",
@@ -7310,7 +7320,12 @@ export const UNI_EXTRA: Record<string, UniExtra> = {
 "facebook",
 "https://www.facebook.com/stockholmuniversity"
 ]
-]
+],
+"ph": {
+"by": "Jan Norrman",
+"lic": "CC BY 2.5",
+"src": "https://commons.wikimedia.org/wiki/File:Stockholms_universitet_-_KMB_-_16000300026090.jpg"
+}
 },
 "geneva": {
 "w": "https://www.unige.ch",
@@ -8168,7 +8183,12 @@ export const UNI_EXTRA: Record<string, UniExtra> = {
 "facebook",
 "https://www.facebook.com/vuamsterdam"
 ]
-]
+],
+"ph": {
+"by": "Scientist-100 at English Wikipedia",
+"lic": "Public domain",
+"src": "https://commons.wikimedia.org/wiki/File:VU-campus-02.jpg"
+}
 },
 "tecnologico-monterrey": {
 "w": "https://tec.mx/es",
@@ -8321,7 +8341,12 @@ export const UNI_EXTRA: Record<string, UniExtra> = {
 "facebook",
 "https://www.facebook.com/ncku.edu.tw"
 ]
-]
+],
+"ph": {
+"by": "子祺",
+"lic": "CC BY 3.0",
+"src": "https://commons.wikimedia.org/wiki/File:%E6%88%90%E5%8A%9F%E5%A4%A7%E5%AD%B8_026.jpg"
+}
 },
 "tu-wien": {
 "w": "https://www.tuwien.at/",
@@ -9055,7 +9080,12 @@ export const UNI_EXTRA: Record<string, UniExtra> = {
 "facebook",
 "https://www.facebook.com/unibonn"
 ]
-]
+],
+"ph": {
+"by": "Daniel Tibi (Dti) | daniel-tibi.de",
+"lic": "Public domain",
+"src": "https://commons.wikimedia.org/wiki/File:University-bonn_2005-11-18.jpg"
+}
 },
 "hamburg": {
 "w": "https://www.uni-hamburg.de/",
@@ -9979,7 +10009,12 @@ export const UNI_EXTRA: Record<string, UniExtra> = {
 "reddit",
 "https://www.reddit.com/r/strathclyde/"
 ]
-]
+],
+"ph": {
+"by": "Flickr User StrathclydeGuy",
+"lic": "CC BY 2.0",
+"src": "https://commons.wikimedia.org/wiki/File:University_of_Strathclyde_Campus.jpg"
+}
 },
 "los-andes": {
 "w": "https://uniandes.edu.co/",
