@@ -162,6 +162,7 @@ const privacy: LegalDoc = {
         "Aloqa maʼlumotlari (agar koʻrsatsang): elektron pochta manzili, telefon raqami, Telegram, qonuniy vakil maʼlumotlari.",
         "Xizmat haqidagi fikrlar: matn, baho, fikr yuborilgan sahifa, interfeys tili va qoldirgan boʻlsang, aloqa maʼlumoting.",
         "Texnik maʼlumotlar: IP-manzil, qurilma va brauzer turi, til, harakatlar sanasi va vaqti, brauzerning lokal xotirasi (localStorage) va cookie fayllari maʼlumotlari; bildirishnomalarni yoqsang, qurilmangning obuna manzili.",
+        "Tashriflar: akkauntga kirgan holda Xizmatning qaysi boʻlimlarini, necha marta va qachon ochganing. Akkauntsiz faqat tashriflarning umumiy sonini hisoblaymiz va ularni sen bilan bogʻlamaymiz.",
       ],
         "Biz biometrik, genetik maʼlumotlar, salomatlik, din haqidagi maʼlumotlar va boshqa maxsus toifadagi maʼlumotlarni yigʻmaymiz. Iltimos, ularni Xizmatga, jumladan AI mentorga xabarlarda kiritma.",
       ],
@@ -174,7 +175,7 @@ const privacy: LegalDoc = {
         "vazifalar, loyihalar, tadbirlar va eslatmalarni tanlash uchun;",
         "sen bilan bogʻlanish uchun: xizmat xabarlari, fikrlaringga javoblar hamda oʻqish va qabulga oid foydali takliflar, shu jumladan hamkorlar, masalan repetitorlar, kurslar va oʻquv markazlarining takliflari;",
         "xavfsizlikni taʼminlash, suiisteʼmollarning oldini olish va xatolarni tuzatish uchun;",
-        "shaxssizlashtirilgan statistika asosida Xizmatni yaxshilash uchun;",
+        "oʻquvchilar qaysi boʻlimlardan foydalanishini koʻrish va Xizmatni yaxshilash uchun. Akkauntlar boʻyicha tashriflarni faqat Operator koʻradi, ularni reklama beruvchilar va hamkorlarga bermaymiz;",
         "OʻzR qonunchiligi talablarini bajarish uchun.",
       ]],
     },
@@ -241,7 +242,7 @@ const privacy: LegalDoc = {
     {
       h: "10. Cookie va lokal xotira",
       p: [
-        "Profiling, tiling va sozlamalaringni saqlash hamda akkauntda qolishing uchun localStorage va cookie fayllaridan foydalanamiz. Reklama trekerlaridan foydalanmaymiz. Bu maʼlumotlarni brauzer sozlamalarida oʻchirishing mumkin, lekin unda brauzerda saqlangan natijalar yoʻqoladi.",
+        "Profiling, tiling va sozlamalaringni saqlash hamda akkauntda qolishing uchun localStorage va cookie fayllaridan foydalanamiz. Bir mehmon bir kunda ikki marta hisoblanmasligi uchun brauzerda oxirgi tashrif sanasi ham saqlanadi. Reklama trekerlaridan foydalanmaymiz. Bu maʼlumotlarni brauzer sozlamalarida oʻchirishing mumkin, lekin unda brauzerda saqlangan natijalar yoʻqoladi.",
       ],
     },
     {
@@ -268,13 +269,13 @@ const consent: LegalDoc = {
     {
       h: "1. Maʼlumotlar roʻyxati",
       p: [
-        "Ism; mamlakat; sinf va maktabni bitirish yili; oʻquv dasturi; oʻrtacha baho; imtihon natijalari; faoliyat va yutuqlar; tanlangan universitetlar va maqsadlar; esselar, qaydlar va AI mentor bilan yozishmalar; Xizmat haqidagi fikrlar; elektron pochta manzili, telefon raqami va Telegram (agar koʻrsatilgan boʻlsa); texnik maʼlumotlar (IP-manzil, qurilma va brauzer haqidagi maʼlumotlar, cookie, localStorage).",
+        "Ism; mamlakat; sinf va maktabni bitirish yili; oʻquv dasturi; oʻrtacha baho; imtihon natijalari; faoliyat va yutuqlar; tanlangan universitetlar va maqsadlar; esselar, qaydlar va AI mentor bilan yozishmalar; Xizmat haqidagi fikrlar; elektron pochta manzili, telefon raqami va Telegram (agar koʻrsatilgan boʻlsa); texnik maʼlumotlar (IP-manzil, qurilma va brauzer haqidagi maʼlumotlar, cookie, localStorage); Xizmatning ochilgan boʻlimlari va tashriflar vaqti.",
       ],
     },
     {
       h: "2. Maqsadlar",
       p: [
-        "Xizmat funksiyalarini taqdim etish: qabul yoʻl xaritasini tuzish, shaxsiy tavsiyalar, kontekstni saqlagan holda AI mentor ishi, eslatmalar; xizmat xabarlari hamda oʻqish va qabulga oid foydali takliflarni, shu jumladan hamkorlar (masalan, repetitorlar va oʻquv markazlari) takliflarini yuborish; shaxssizlashtirilgan statistika asosida Xizmatni yaxshilash; qonunchilik talablarini bajarish.",
+        "Xizmat funksiyalarini taqdim etish: qabul yoʻl xaritasini tuzish, shaxsiy tavsiyalar, kontekstni saqlagan holda AI mentor ishi, eslatmalar; xizmat xabarlari hamda oʻqish va qabulga oid foydali takliflarni, shu jumladan hamkorlar (masalan, repetitorlar va oʻquv markazlari) takliflarini yuborish; tashriflar statistikasi asosida Xizmatni yaxshilash; qonunchilik talablarini bajarish.",
       ],
     },
     {

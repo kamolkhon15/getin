@@ -14,6 +14,7 @@ import { LandingHeader, LangButton, Logo } from "./Header";
 import { FeedbackDialog, openFeedback } from "./Feedback";
 import { LocaleScope } from "./LocaleScope";
 import { Sheet } from "./Sheet";
+import { Track } from "./Track";
 import { ThemeSwitch } from "./Theme";
 import { feedbackCopy } from "@/lib/i18n-feedback";
 import { LOCALES, LOCALE_NAMES } from "@/lib/lang";
@@ -39,6 +40,8 @@ const MOBILE = ["/dashboard", "/tasks", "/niche", "/mentor"];
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const lang = landingLocale(path);
+  // The owner's page is not part of the student app.
+  if (path === "/admin") return <main className="flex-1">{children}</main>;
   if (path === "/" || lang || path.startsWith("/legal")) {
     return (
       <LocaleScope locale={lang}>
@@ -46,6 +49,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <main className="flex-1">{children}</main>
         <Footer />
         <FeedbackDialog />
+        <Track />
       </LocaleScope>
     );
   }
@@ -53,6 +57,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <>
       <AppFrame>{children}</AppFrame>
       <FeedbackDialog />
+      <Track />
     </>
   );
 }

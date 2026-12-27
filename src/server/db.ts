@@ -76,6 +76,16 @@ create table if not exists feedback (
   created_at timestamptz not null default now()
 );
 create index if not exists feedback_user on feedback(user_id);
+-- Which sections a signed-in student opened, per day (days in Tashkent time). Only names of sections, never their content. Read by the owner's page /admin.
+create table if not exists activity (
+  user_id text not null references users(id) on delete cascade,
+  day date not null,
+  section text not null,
+  opens integer not null default 1,
+  last_at timestamptz not null default now(),
+  primary key (user_id, day, section)
+);
+create index if not exists activity_day on activity(day);
 create table if not exists app_config (
   key text primary key,
   value text not null,

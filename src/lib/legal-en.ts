@@ -162,6 +162,7 @@ const privacy: LegalDoc = {
         "Contacts (if you provide them): email address, phone number, Telegram, details of your legal representative.",
         "Feedback: the text, your rating, the page you sent it from, the interface language and a contact, if you leave one.",
         "Technical data: IP address, device and browser type, language, date and time of actions, browser local storage (localStorage) and cookies; if you turn on notifications, your device's subscription address.",
+        "Visits: which sections of the Service you open while signed in, how many times and when. Without an account we only count the total number of visits and do not link them to you.",
       ],
         "We do not collect biometric or genetic data, information about health or religion, or other special categories of data. Please do not enter them in the Service, including in messages to the AI mentor.",
       ],
@@ -174,7 +175,7 @@ const privacy: LegalDoc = {
         "to select tasks, projects, events and reminders;",
         "to contact you: service messages, replies to feedback and useful offers about studying and admissions, including from partners such as tutors, courses and learning centres;",
         "to keep the Service secure, prevent abuse and fix errors;",
-        "to improve the Service using anonymised statistics;",
+        "to see which sections students use and to improve the Service. Only the Operator sees visits by account; we do not pass them to advertisers or partners;",
         "to comply with the laws of the Republic of Uzbekistan.",
       ]],
     },
@@ -241,7 +242,7 @@ const privacy: LegalDoc = {
     {
       h: "10. Cookies and local storage",
       p: [
-        "We use localStorage and cookies to save your profile, language and settings and to keep you signed in. We do not use advertising trackers. You can delete this data in your browser settings, but then progress saved in the browser will be lost.",
+        "We use localStorage and cookies to save your profile, language and settings and to keep you signed in. The browser also stores the date of your last visit, so that one guest is not counted twice in a day. We do not use advertising trackers. You can delete this data in your browser settings, but then progress saved in the browser will be lost.",
       ],
     },
     {
@@ -268,13 +269,13 @@ const consent: LegalDoc = {
     {
       h: "1. Data covered",
       p: [
-        "Name; country; grade and graduation year; curriculum; average grade; exam results; activities and achievements; chosen universities and goals; essays, notes and conversations with the AI mentor; feedback about the Service; email address, phone number and Telegram (if provided); technical data (IP address, device and browser information, cookies, localStorage).",
+        "Name; country; grade and graduation year; curriculum; average grade; exam results; activities and achievements; chosen universities and goals; essays, notes and conversations with the AI mentor; feedback about the Service; email address, phone number and Telegram (if provided); technical data (IP address, device and browser information, cookies, localStorage); sections of the Service visited and the time of visits.",
       ],
     },
     {
       h: "2. Purposes",
       p: [
-        "Providing the features of the Service: building an admissions roadmap, personal recommendations, the AI mentor with saved context, reminders; sending service messages and useful offers about studying and admissions, including from partners (for example, tutors and learning centres); improving the Service using anonymised statistics; complying with the law.",
+        "Providing the features of the Service: building an admissions roadmap, personal recommendations, the AI mentor with saved context, reminders; sending service messages and useful offers about studying and admissions, including from partners (for example, tutors and learning centres); improving the Service using visit statistics; complying with the law.",
       ],
     },
     {
