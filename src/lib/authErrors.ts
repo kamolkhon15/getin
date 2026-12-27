@@ -13,7 +13,7 @@ const ERRORS: Record<string, Record<Locale, string>> = {
   wrong_email: { ru: "Это не email твоего аккаунта.", en: "That isn't this account's email.", uz: "Bu hisobingdagi email emas." },
   google_expired: { ru: "Время вышло. Нажми «Войти через Google» ещё раз.", en: "That took too long. Press \"Continue with Google\" again.", uz: "Vaqt tugadi. «Google orqali kirish»ni yana bos." },
   google_error: { ru: "Вход через Google не получился. Попробуй ещё раз или войди по почте.", en: "Google sign-in didn't work. Try again or use your email.", uz: "Google orqali kirib boʻlmadi. Yana urinib koʻr yoki email bilan kir." },
-  no_email: { ru: "Восстановление по почте пока не подключено. Напиши в поддержку, контакты внизу страницы.", en: "Email recovery isn't available yet. Contact support, details are at the bottom of the page.", uz: "Pochta orqali tiklash hali ulanmagan. Yordam xizmatiga yoz, aloqa maʼlumotlari sahifa pastida." },
+  no_email: { ru: "Восстановление по почте пока не подключено. Нажми «Оставить отзыв» внизу страницы, напиши нам и оставь контакт.", en: "Email recovery isn't available yet. Tap \"Leave feedback\" at the bottom of the page, write to us and leave a contact.", uz: "Pochta orqali tiklash hali ulanmagan. Sahifa pastidagi «Fikr qoldirish»ni bos, bizga yoz va aloqa uchun kontakt qoldir." },
   network: { ru: "Нет связи с сервером. Попробуй ещё раз.", en: "Can't reach the server. Try again.", uz: "Server bilan aloqa yoʻq. Yana urinib koʻr." },
 };
 

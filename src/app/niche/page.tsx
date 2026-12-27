@@ -146,7 +146,7 @@ export default function NichePage() {
                 {([
                   ["common", ru ? "слишком обычные" : uzOn() ? "juda oddiy" : "too ordinary"],
                   ["hard", ru ? "слишком сложные" : uzOn() ? "juda qiyin" : "too hard"],
-                  ["notme", ru ? "не про меня" : uzOn() ? "men haqimda emas" : "not about me"],
+                  ["notme", ru ? "не про меня" : uzOn() ? "menga aloqasi yoʻq" : "not about me"],
                 ] as [Feedback, string][]).map(([id, label]) => (
                   <button key={id} onClick={() => void generate(niche.answers, id)} className="chip min-h-10 hover:border-pink/60 hover:text-ink">{label}</button>
                 ))}
