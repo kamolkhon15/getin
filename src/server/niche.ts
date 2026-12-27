@@ -108,9 +108,11 @@ export function varied(all: Concept[]) {
   }
   return out.map((x) => x.c);
 }
-/** What an idea is about, with its steps: titles alone can hide that two ideas do the same thing. */
-const gist = (x: NicheIdea) => stems([x.title, x.hook, ...x.firstSteps].join(" "));
-export const twins = (a: NicheIdea, b: NicheIdea) => similarity(stems(`${a.title}. ${a.hook}`), stems(`${b.title}. ${b.hook}`)) >= 0.35 || similarity(gist(a), gist(b)) >= 0.3;
+/** Two ideas do the same thing; titles alone can hide it, so the steps count too. The student's own words (own) are in every idea and prove nothing. */
+export function twins(a: NicheIdea, b: NicheIdea, own: Set<string> = new Set()) {
+  const about = (...parts: string[]) => new Set([...stems(parts.join(" "))].filter((w) => !own.has(w)));
+  return similarity(about(a.title, a.hook), about(b.title, b.hook)) >= 0.35 || similarity(about(a.title, a.hook, ...a.firstSteps), about(b.title, b.hook, ...b.firstSteps)) >= 0.3;
+}
 
 const readConcepts = (rows: Record<string, unknown>[]): Concept[] =>
   rows.map((r) => ({ title: str(r.title, 120), question: str(r.question, 260), uses: str(r.uses, 160), place: str(r.place, 20), how: str(r.how, 260), angle: Object.hasOwn(ANGLES, str(r.angle, 20)) ? str(r.angle, 20) : "" })).filter((c) => c.title && c.question && c.how);
@@ -124,6 +126,7 @@ async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdea
   const brief = nicheBrief(x.answers, x.profile, x.unis, x.city);
   const shown = x.seen.filter((s) => /\s/.test(s));
   const places = [x.answers.world ?? []].flat();
+  const own = stems(Object.entries(x.answers).flatMap(([k, v]) => (typeof v === "string" && (k.startsWith("detail.") || k === "notice" || k === "story") ? [v] : [])).join(" "));
   const drafts: Concept[] = [];
   const triedAngles: string[] = [];
   const end = new AbortController();
@@ -146,11 +149,11 @@ async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdea
       if (isCliche(`${idea.title}. ${idea.hook}`)) bad = "ordinary"; else if (invented(all)) bad = "numbers";
       return bad ? [] : [idea];
     });
-    const own = until(LIMIT.card);
+    const limit = until(LIMIT.card);
     try {
-      const r = await ask(developPrompt(brief, x.locale, concept, [], shown, x.feedback, type), { userId, signal: own, maxTokens: 1300, temperature: 0.5, once: true }, read, 1);
+      const r = await ask(developPrompt(brief, x.locale, concept, [], shown, x.feedback, type), { userId, signal: limit, maxTokens: 1300, temperature: 0.5, once: true }, read, 1);
       return { idea: r.rows[0], concept, provider: r.provider };
-    } catch (e) { throw new Error(bad || (own.aborted ? "slow" : e instanceof Error ? e.message.slice(0, 60) : "error")); }
+    } catch (e) { throw new Error(bad || (limit.aborted ? "slow" : e instanceof Error ? e.message.slice(0, 60) : "error")); }
   };
 
   const queue = await draft();
@@ -168,7 +171,7 @@ async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdea
       const first = !typed && !!want;
       if (first) typed = true;
       const p: Promise<void> = develop(c, first ? want : undefined).then(
-        (r) => { if (rows.some((o) => twins(o.idea, r.idea))) lost.push("twin"); else if (rows.length < 3) rows.push(r); },
+        (r) => { if (rows.some((o) => twins(o.idea, r.idea, own))) lost.push("twin"); else if (rows.length < 3) rows.push(r); },
         (e) => { lost.push((e as Error).message); if (first) typed = false; },
       ).finally(() => { running.delete(p); });
       running.set(p, { at: Date.now() });
