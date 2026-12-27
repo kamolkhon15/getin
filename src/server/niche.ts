@@ -4,6 +4,7 @@ import { one, q } from "./db";
 import { openaiChat, providers } from "./llm";
 import { sanitizeIdeas } from "@/lib/niche";
 import { CORES, NICHE_RULES, conceptsPrompt, coreKey, developPrompt, localIdeas, nicheBrief, pickCores, type Concept, type Feedback } from "@/lib/nicheIdeas";
+import { ANGLES, pickAngles } from "@/lib/niche-bank/angles";
 import { TOO_CLOSE, isCliche, similarity, stems } from "@/lib/niche-bank/novelty";
 import type { Locale, NicheIdea, NicheState, ProjectType, StudentProfile, University } from "@/lib/types";
 
@@ -29,7 +30,7 @@ export function looseArray(text: string): Record<string, unknown>[] {
 const unsafe = (s: string) => /\b(heat|hot|warm\w*|temperature|oven|tandoor|tandir|cold|burn\w*|pain|ice|hunger|fasting|sleep depriv\w*|breath.?hold\w*)\b/i.test(s) && /\b(skin|eyes?|pupils?|nervous|senses?|finger\w*|touch|tactile|hands?|body|bodies|reaction|pulse|heart)\b/i.test(s);
 
 /** One answer from the first provider that gives enough usable objects. */
-async function ask<T>(prompt: string, o: { userId: string; signal: AbortSignal; maxTokens: number; temperature: number }, read: (rows: Record<string, unknown>[]) => T[], enough: number): Promise<{ rows: T[]; provider: string }> {
+async function ask<T>(prompt: string, o: { userId: string; signal: AbortSignal; maxTokens: number; temperature: number; /** An answer that came but is no good ends the search: the caller has something better to try than the next provider. */ once?: boolean }, read: (rows: Record<string, unknown>[]) => T[], enough: number): Promise<{ rows: T[]; provider: string }> {
   let last: unknown = new Error("ai_disabled");
   let best: { rows: T[]; provider: string } | null = null;
   for (const p of providers()) {
@@ -48,6 +49,7 @@ async function ask<T>(prompt: string, o: { userId: string; signal: AbortSignal; 
       if (rows.length >= enough) return { rows, provider: p.label };
       if (rows.length > (best?.rows.length ?? 0)) best = { rows, provider: p.label };
       last = new Error(`${p.id}: ${rows.length} usable of ${enough}, ${text.length} characters`);
+      if (o.once) break;
     } catch (e) {
       if (o.signal.aborted) throw e;
       last = e;
@@ -62,16 +64,21 @@ const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice
 /** Free models invent statistics; an idea that leans on a percentage or a year is not shown. */
 const invented = (s: string) => /\d\s?%|\b(19|20)\d\d\b/.test(s);
 
-export async function givenIdeas(userId: string) {
-  const [keys, sigs] = await Promise.all([
+export async function givenIdeas(userId: string, field: string) {
+  const [keys, sigs, angles] = await Promise.all([
     q<{ key: string; n: number }>("select key, count(distinct user_id)::int as n from niche_ideas where key <> 'ai' and user_id <> $1 group by key", [userId]),
     q<{ sig: string }>("select sig from niche_ideas where key = 'ai' order by id desc limit 2000", []),
+    // Saved as "field.angle": what counts is what other students of this field got.
+    q<{ angle: string; n: number }>("select angle, count(*)::int as n from (select angle from niche_ideas where key = 'ai' and split_part(angle, '.', 1) = $1 order by id desc limit 600) as t group by angle", [field]),
   ]);
-  return { used: Object.fromEntries(keys.map((k) => [k.key, k.n])), sigs: sigs.map((s) => stems(s.sig)) };
+  return { used: Object.fromEntries(keys.map((k) => [k.key, k.n])), sigs: sigs.map((s) => stems(s.sig)), angles: Object.fromEntries(angles.map((a) => [a.angle.split(".")[1] ?? "", a.n])) };
 }
 
 const sigOf = (c: Pick<Concept, "title" | "question">) => `${c.title}. ${c.question}`;
 const bank = CORES.map((c) => stems(`${c.title[1]}. ${c.hook[1]}`));
+
+/** Stricter than between ideas of one set: two students must not end up with the same question. */
+const GIVEN = 0.5;
 
 /** Concepts that are neither ordinary, nor already given to anyone, nor copies of the bank or of each other. */
 export function freshConcepts(all: Concept[], given: Set<string>[]) {
@@ -79,7 +86,7 @@ export function freshConcepts(all: Concept[], given: Set<string>[]) {
   for (const c of all) {
     if (isCliche(`${c.title}. ${c.question} ${c.how}`) || invented(c.question) || unsafe(`${c.title} ${c.question} ${c.how}`)) continue;
     const s = stems(sigOf(c));
-    if ([...given, ...bank, ...kept.map((k) => k.s)].some((x) => similarity(s, x) >= TOO_CLOSE)) continue;
+    if (given.some((x) => similarity(s, x) >= GIVEN) || [...bank, ...kept.map((k) => k.s)].some((x) => similarity(s, x) >= TOO_CLOSE)) continue;
     kept.push({ c, s });
   }
   return kept.map((k) => k.c);
@@ -106,43 +113,87 @@ const gist = (x: NicheIdea) => stems([x.title, x.hook, ...x.firstSteps].join(" "
 export const twins = (a: NicheIdea, b: NicheIdea) => similarity(stems(`${a.title}. ${a.hook}`), stems(`${b.title}. ${b.hook}`)) >= 0.35 || similarity(gist(a), gist(b)) >= 0.3;
 
 const readConcepts = (rows: Record<string, unknown>[]): Concept[] =>
-  rows.map((r) => ({ title: str(r.title, 120), question: str(r.question, 260), uses: str(r.uses, 160), place: str(r.place, 20), how: str(r.how, 260) })).filter((c) => c.title && c.question && c.how);
+  rows.map((r) => ({ title: str(r.title, 120), question: str(r.question, 260), uses: str(r.uses, 160), place: str(r.place, 20), how: str(r.how, 260), angle: Object.hasOwn(ANGLES, str(r.angle, 20)) ? str(r.angle, 20) : "" })).filter((c) => c.title && c.question && c.how);
+
+/** Three cards are written at once. A failed or slow one is replaced from the queue of drafts at once, and new drafts are asked for when the queue runs dry. */
+const LIMIT = { drafts: 45_000, card: 40_000, /** A card this late gets a rival. */ slow: 16_000, all: 80_000 };
 
 async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdeas>>, userId: string, signal: AbortSignal) {
   const t0 = Date.now();
+  const left = () => LIMIT.all - (Date.now() - t0);
   const brief = nicheBrief(x.answers, x.profile, x.unis, x.city);
-  const sparks = pickCores(x.answers, x.profile, 3, { seen: x.seen, used: given.used });
   const shown = x.seen.filter((s) => /\s/.test(s));
-  const raw = await ask(conceptsPrompt(brief, [x.answers.world ?? []].flat(), sparks, shown, x.feedback), { userId, signal: AbortSignal.any([signal, AbortSignal.timeout(45_000)]), maxTokens: 1700, temperature: 0.9 }, readConcepts, 3);
-  const fresh = varied(freshConcepts(raw.rows, given.sigs));
-  if (!fresh.length) throw new Error(`no fresh concepts of ${raw.rows.length}`);
-  const t1 = Date.now();
+  const places = [x.answers.world ?? []].flat();
+  const drafts: Concept[] = [];
+  const triedAngles: string[] = [];
+  const end = new AbortController();
+  const until = (ms: number) => AbortSignal.any([signal, end.signal, AbortSignal.timeout(Math.max(1, Math.min(ms, left())))]);
+  /** One round of drafts, without what was drafted before. */
+  const draft = async () => {
+    const angles = pickAngles(given.angles, 6, triedAngles);
+    triedAngles.push(...angles);
+    const old = [...drafts];
+    const raw = await ask(conceptsPrompt(brief, places, pickCores(x.answers, x.profile, 3, { seen: x.seen, used: given.used }), [...shown, ...old.map((c) => c.title)], angles, x.feedback), { userId, signal: until(LIMIT.drafts), maxTokens: 1800, temperature: 0.9 }, readConcepts, 3);
+    drafts.push(...raw.rows);
+    return varied(freshConcepts(raw.rows, [...given.sigs, ...old.map((c) => stems(sigOf(c)))]));
+  };
   const develop = async (concept: Concept, type?: ProjectType) => {
-    // A free model can go silent; a card from the bank now is better than an AI card in two minutes.
-    const limit = AbortSignal.any([signal, AbortSignal.timeout(40_000)]);
+    let bad = "";
     const read = (rows: Record<string, unknown>[]) => rows.slice(0, 1).flatMap((r) => {
       const idea = sanitizeIdeas([r])[0];
-      if (!idea || !idea.why || !idea.outcome || idea.firstSteps.length < 2) return [];
+      if (!idea || !idea.why || !idea.outcome || idea.firstSteps.length < 2) { bad = "unfinished"; return []; }
       const all = [idea.title, idea.hook, idea.why, idea.edge, idea.uniFit, idea.outcome, ...idea.firstSteps].join(" ");
-      return isCliche(`${idea.title}. ${idea.hook}`) || invented(all) ? [] : [idea];
+      if (isCliche(`${idea.title}. ${idea.hook}`)) bad = "ordinary"; else if (invented(all)) bad = "numbers";
+      return bad ? [] : [idea];
     });
-    const r = await ask(developPrompt(brief, x.locale, concept, [], shown, x.feedback, type), { userId, signal: limit, maxTokens: 1300, temperature: 0.5 }, read, 1);
-    return { idea: r.rows[0], concept, provider: r.provider };
+    const own = until(LIMIT.card);
+    try {
+      const r = await ask(developPrompt(brief, x.locale, concept, [], shown, x.feedback, type), { userId, signal: own, maxTokens: 1300, temperature: 0.5, once: true }, read, 1);
+      return { idea: r.rows[0], concept, provider: r.provider };
+    } catch (e) { throw new Error(bad || (own.aborted ? "slow" : e instanceof Error ? e.message.slice(0, 60) : "error")); }
   };
-  const want = (Array.isArray(x.answers.type) ? x.answers.type[0] : x.answers.type) as ProjectType | undefined;
-  const done = await Promise.allSettled(fresh.slice(0, 3).map((c, i) => develop(c, i ? undefined : want)));
+
+  const queue = await draft();
+  const t1 = Date.now();
+  const want = [x.answers.type].flat()[0] as ProjectType | undefined;
   const rows: Awaited<ReturnType<typeof develop>>[] = [];
-  const add = (all: typeof done) => { for (const d of all) if (d.status === "fulfilled" && d.value.idea && !rows.some((r) => twins(r.idea, d.value.idea))) rows.push(d.value); };
-  add(done);
-  // One more try with the next concepts when some did not work out.
-  if (rows.length < 3 && fresh.length > 3 && Date.now() - t0 < 30_000) add(await Promise.allSettled(fresh.slice(3, 6 - rows.length).map((c) => develop(c))));
-  if (!rows.length) throw new Error(`nothing usable from ${fresh.length} concepts`);
-  const trace = `drafts ${raw.rows.length}, fresh ${fresh.length}, ideas ${rows.length}, ${((t1 - t0) / 1000).toFixed(0)}+${((Date.now() - t1) / 1000).toFixed(0)}s`;
-  return { rows: rows.slice(0, 3).map((r, i) => ({ ...r, idea: { ...r.idea, id: `${r.idea.id}${i}` } })), provider: rows[0].provider, trace };
+  const lost: string[] = [];
+  const running = new Map<Promise<void>, { at: number }>();
+  let typed = false, more: Promise<void> | null = null, rounds = 1;
+  while (rows.length < 3 && left() > 0) {
+    const late = [...running.values()].filter((r) => Date.now() - r.at >= LIMIT.slow).length;
+    // Late cards keep running, but no more than two rivals for them.
+    while (queue.length && left() > 8_000 && running.size - Math.min(late, 2) < 3 - rows.length) {
+      const c = queue.shift()!;
+      const first = !typed && !!want;
+      if (first) typed = true;
+      const p: Promise<void> = develop(c, first ? want : undefined).then(
+        (r) => { if (rows.some((o) => twins(o.idea, r.idea))) lost.push("twin"); else if (rows.length < 3) rows.push(r); },
+        (e) => { lost.push((e as Error).message); if (first) typed = false; },
+      ).finally(() => { running.delete(p); });
+      running.set(p, { at: Date.now() });
+    }
+    if (!more && rounds < 2 && queue.length + running.size < 3 - rows.length && left() > 25_000) {
+      rounds++;
+      more = draft().then((c) => { queue.push(...c); }, (e) => { lost.push(`drafts: ${(e as Error).message.slice(0, 60)}`); }).finally(() => { more = null; });
+    }
+    if (!running.size && !more) break;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const next = Math.min(left(), ...[...running.values()].map((r) => r.at + LIMIT.slow - Date.now()).filter((ms) => ms > 0));
+    await Promise.race([...running.keys(), ...(more ? [more] : []), new Promise<void>((ok) => { timer = setTimeout(ok, Math.max(50, next)); })]);
+    clearTimeout(timer);
+    if (signal.aborted) break;
+  }
+  end.abort();
+  signal.throwIfAborted();
+  const trace = `drafts ${drafts.length} in ${rounds}, ideas ${rows.length}, ${((t1 - t0) / 1000).toFixed(0)}+${((Date.now() - t1) / 1000).toFixed(0)}s${lost.length ? `, lost: ${lost.join("; ")}` : ""}`;
+  if (!rows.length) throw new Error(`nothing usable, ${trace}`);
+  return { rows: rows.map((r, i) => ({ ...r, idea: { ...r.idea, id: `${r.idea.id}${i}` } })), provider: rows[0].provider, trace };
 }
 
 export async function makeIdeas(x: NicheInput, userId: string, signal: AbortSignal, useAi: boolean): Promise<{ ideas: NicheIdea[]; source: NicheState["source"]; provider?: string; why?: string }> {
-  const given = await givenIdeas(userId);
+  const field = ([x.answers.field ?? []].flat()[0] ?? "").slice(0, 20);
+  const given = await givenIdeas(userId, field);
   let made: Awaited<ReturnType<typeof aiIdeas>> | null = null;
   let why: string | undefined;
   if (useAi) {
@@ -157,8 +208,8 @@ export async function makeIdeas(x: NicheInput, userId: string, signal: AbortSign
   const taken = ai.flatMap((r) => (r.concept.place ? CORES.filter((c) => c.w === r.concept.place).map(coreKey) : []));
   const local = ai.length < 3 ? localIdeas(x.answers, x.profile, x.unis, x.locale, { seen: [...x.seen, ...taken], used: given.used, feedback: x.feedback, n: 3 - ai.length }) : [];
   await q(
-    "insert into niche_ideas (user_id, key, sig) select $1::text, r->>'key', r->>'sig' from jsonb_array_elements($2::jsonb) as r",
-    [userId, JSON.stringify([...ai.map((r) => ({ key: "ai", sig: sigOf(r.concept) })), ...local.map((i) => ({ key: i.key ?? "", sig: "" }))])],
+    "insert into niche_ideas (user_id, key, sig, angle) select $1::text, r->>'key', r->>'sig', r->>'angle' from jsonb_array_elements($2::jsonb) as r",
+    [userId, JSON.stringify([...ai.map((r) => ({ key: "ai", sig: sigOf(r.concept), angle: r.concept.angle ? `${field}.${r.concept.angle}` : "" })), ...local.map((i) => ({ key: i.key ?? "", sig: "", angle: "" }))])],
   ).catch((e) => console.error("niche save", e));
   return { ideas: [...ai.map((r) => r.idea), ...local], source: ai.length ? "ai" : "local", provider: made?.provider, why: why ?? made?.trace };
 }

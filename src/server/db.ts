@@ -106,6 +106,7 @@ create table if not exists niche_ideas (
   sig text not null default '',
   created_at timestamptz not null default now()
 );
+alter table niche_ideas add column if not exists angle text not null default '';
 create index if not exists niche_ideas_user on niche_ideas(user_id);
 create index if not exists niche_ideas_key on niche_ideas(key, id);
 -- Early builds stored some JSON double-encoded (a JSON string holding JSON). Unwrap it so nobody loses progress.
