@@ -76,7 +76,7 @@ export const dict = {
       target: "Цель",
       noTargets: "Пока нет вузов в списке.",
     },
-    roadmap: { title: "Дорожная карта", lead: "Шаги до подачи, по полугодиям.", due: "Срок", forUnis: "Для", h1: "январь–июнь", h2: "июль–декабрь" },
+    roadmap: { title: "Дорожная карта", lead: "Каждый день от сегодня до первого дня в университете.", due: "Срок", forUnis: "Для", h1: "январь–июнь", h2: "июль–декабрь" },
     unis: {
       title: "Вузы",
       lead: "250 лучших вузов мира · QS 2027",
@@ -167,7 +167,7 @@ export const dict = {
       target: "Target",
       noTargets: "No universities on your list yet.",
     },
-    roadmap: { title: "Roadmap", lead: "Steps until you apply, by half-year.", due: "Due", forUnis: "For", h1: "January–June", h2: "July–December" },
+    roadmap: { title: "Roadmap", lead: "Every day from today to your first day at university.", due: "Due", forUnis: "For", h1: "January–June", h2: "July–December" },
     unis: {
       title: "Universities",
       lead: "The world's top 250 · QS 2027",
@@ -258,7 +258,7 @@ export const dict = {
       target: "Maqsad",
       noTargets: "Roʻyxatda hali universitet yoʻq.",
     },
-    roadmap: { title: "Yoʻl xaritasi", lead: "Hujjat topshirishgacha boʻlgan qadamlar, yarim yillar boʻyicha.", due: "Muddat", forUnis: "Universitetlar", h1: "yanvar–iyun", h2: "iyul–dekabr" },
+    roadmap: { title: "Yoʻl xaritasi", lead: "Bugundan universitetdagi birinchi kungacha har bir kun.", due: "Muddat", forUnis: "Universitetlar", h1: "yanvar–iyun", h2: "iyul–dekabr" },
     unis: {
       title: "Universitetlar",
       lead: "Dunyoning eng yaxshi 250 ta universiteti · QS 2027",

@@ -9,15 +9,13 @@ import { today, useApp } from "@/lib/store";
 import { usePlan } from "@/lib/usePlan";
 import { Bar, Page, PageHead, Tick } from "@/components/kit";
 import { ReminderPrompt } from "@/components/Reminders";
+import { AREA_COLOR } from "@/components/plan/copy";
+import { WeekAhead } from "@/components/plan/WeekAhead";
 import { PlanEmpty } from "@/components/PlanEmpty";
 import { Sheet } from "@/components/Sheet";
 import { Head } from "@/components/phone/parts";
 import { PhoneDay } from "@/components/phone/PhoneTasks";
 import { usePhone } from "@/lib/usePhone";
-
-const AREA_COLOR: Record<string, string> = {
-  sat: "bg-pink", english: "bg-lilac", grades: "bg-warn", activities: "bg-mint", subject: "bg-pink", essays: "bg-hot", recs: "bg-lilac", interview: "bg-lilac", admission: "bg-warn", language: "bg-mint", project: "bg-lilac", event: "bg-mint", custom: "bg-ink",
-};
 
 export default function Tasks() {
   const { t, locale, profile, ready, extra, toggleTask, addCustomTask, removeCustomTask } = useApp();
@@ -70,7 +68,7 @@ export default function Tasks() {
         </>
       ) : (
       <>
-      <PageHead title={T.title} lead={locale === "ru" ? "Getin собирает день сам: из твоих пробелов, даты экзамена, проекта и того, что ты реально делаешь." : locale === "uz" ? "Getin kuningni tuzadi: kamchiliklaring, imtihon sanang, loyihang va aslida nima qilayotganingdan kelib chiqib." : "Getin builds your day: from your gaps, exam date, project and what you actually do."}>
+      <PageHead title={T.title} lead={locale === "ru" ? "Сегодняшняя страница твоего плана до поступления." : locale === "uz" ? "Kirishgacha boʻlgan rejangning bugungi sahifasi." : "Today's page of your plan up to university."}>
         <span className="chip text-muted">{dateLabel}</span>
       </PageHead>
 
@@ -121,11 +119,13 @@ export default function Tasks() {
           })}
         </AnimatePresence>
       </ul>
+      {!plan.tasks.length && <p className="card mt-4 p-5 text-muted">{locale === "ru" ? "Сегодня по плану отдых. Ближайшие дни ниже." : locale === "uz" ? "Bugun rejada dam olish. Yaqin kunlar pastda." : "Today is a rest day in your plan. The next days are below."}</p>}
       {pct === 100 && <p className="mt-4 text-center font-display text-lg font-bold text-mint">{T.allDone}</p>}
 
       {phone
         ? <Sheet open={adding} onClose={() => setAdding(false)} title={T.add} closeLabel={locale === "ru" ? "Закрыть" : locale === "uz" ? "Yopish" : "Close"}>{form}</Sheet>
         : form}
+      <WeekAhead plan={plan} />
     </Page>
   );
 }

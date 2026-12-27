@@ -12,7 +12,7 @@ import type { Extra } from "./store";
 import type { GapItem, Locale, RequirementKind, RoadmapStep, StudentProfile, University } from "./types";
 
 type Text = Record<Locale, string>;
-export type Area = "sat" | "english" | "grades" | "activities" | "essays" | "recs" | "interview" | "admission" | "language" | "subject" | "project" | "event" | "custom";
+export type Area = "sat" | "english" | "grades" | "activities" | "essays" | "recs" | "interview" | "admission" | "language" | "subject" | "project" | "event" | "custom" | "unis" | "docs" | "apply" | "review";
 
 export interface DailyTask {
   id: string;
@@ -24,118 +24,11 @@ export interface DailyTask {
   /** Why the coach picked it today (shown under the task). */
   why?: Text;
   href?: string;
+  /** Tied to a date: never shortened. */
+  fixed?: boolean;
 }
-
-export const POOLS: Record<Exclude<Area, "custom" | "project" | "event" | "subject">, [Text, number][]> = {
-  sat: [
-    [{ ru: "SAT Math: 25 задач + разбор ошибок", en: "SAT Math: 25 problems + review mistakes", uz: "SAT Math: 25 ta masala + xatolar tahlili" }, 45],
-    [{ ru: "SAT Reading: 2 текста на время", en: "SAT Reading: 2 timed passages", uz: "SAT Reading: vaqtga 2 ta matn" }, 35],
-    [{ ru: "SAT: словарь, 30 слов в контексте", en: "SAT: 30 words in context", uz: "SAT: kontekst ichida 30 ta soʻz" }, 20],
-    [{ ru: "SAT Writing: правила пунктуации, 20 вопросов", en: "SAT Writing: punctuation rules, 20 questions", uz: "SAT Writing: tinish belgilari qoidalari, 20 ta savol" }, 30],
-    [{ ru: "Пробный модуль SAT и разбор", en: "One SAT practice module + review", uz: "SAT sinov moduli va tahlil" }, 60],
-  ],
-  english: [
-    [{ ru: "IELTS Listening: секция 3 и 4", en: "IELTS Listening: sections 3 and 4", uz: "IELTS Listening: 3- va 4-boʻlimlar" }, 30],
-    [{ ru: "IELTS Writing Task 2: одно эссе", en: "IELTS Writing Task 2: one essay", uz: "IELTS Writing Task 2: bitta esse" }, 45],
-    [{ ru: "IELTS Speaking: 3 темы вслух на запись", en: "IELTS Speaking: record 3 topics", uz: "IELTS Speaking: 3 ta mavzuda gapirib, ovozingni yozib ol" }, 20],
-    [{ ru: "IELTS Reading: один тест на время", en: "IELTS Reading: one timed test", uz: "IELTS Reading: vaqtga bitta test" }, 60],
-  ],
-  grades: [
-    [{ ru: "Подтянуть самый слабый предмет: 1 тема", en: "Weakest subject: master one topic", uz: "Eng zaif fan: 1 ta mavzuni oʻzlashtirish" }, 40],
-    [{ ru: "Повторить конспект к ближайшей контрольной", en: "Review notes for the next test", uz: "Yaqin nazorat ishi uchun konspektni takrorlash" }, 30],
-  ],
-  activities: [
-    [{ ru: "Найти 2 олимпиады или конкурса уровня страны", en: "Find 2 national-level olympiads or contests", uz: "Respublika darajasidagi 2 ta olimpiada yoki tanlov topish" }, 25],
-    [{ ru: "Проект: один ощутимый шаг (код, текст, прототип)", en: "Project: one tangible step (code, text, prototype)", uz: "Loyiha: bitta aniq qadam (kod, matn, prototip)" }, 45],
-    [{ ru: "Олимпиада: 3 задачи прошлых лет", en: "Olympiad: 3 past problems", uz: "Olimpiada: oʻtgan yillardan 3 ta masala" }, 50],
-    [{ ru: "Написать результат активности в цифрах", en: "Write your activity's impact in numbers", uz: "Faoliyating natijasini raqamlarda yozish" }, 15],
-  ],
-  essays: [
-    [{ ru: "Эссе: 10 минут свободного письма о себе", en: "Essay: 10 minutes of free writing about you", uz: "Esse: oʻzing haqingda 10 daqiqa erkin yozish" }, 15],
-    [{ ru: "Эссе: выбрать тему и набросать план", en: "Essay: pick a topic and outline it", uz: "Esse: mavzu tanlash va reja tuzish" }, 30],
-    [{ ru: "Прочитать 2 сильных эссе и разобрать, почему они работают", en: "Read 2 strong essays and note why they work", uz: "2 ta kuchli esseni oʻqib, nega ish berishini tahlil qilish" }, 25],
-  ],
-  recs: [[{ ru: "Составить список учителей для рекомендаций", en: "List teachers who could recommend you", uz: "Tavsiyanoma bera oladigan oʻqituvchilar roʻyxatini tuzish" }, 15]],
-  interview: [[{ ru: "Ответить вслух: «Почему этот вуз?»", en: "Answer out loud: “Why this university?”", uz: "Ovoz chiqarib javob ber: «Nega aynan shu universitet?»" }, 15]],
-  admission: [[{ ru: "Вступительный тест: один раздел из примера", en: "Admissions test: one sample section", uz: "Kirish testi: namunadan bitta boʻlim" }, 45]],
-  language: [[{ ru: "Второй язык: 30 минут грамматики и слов", en: "Second language: 30 minutes of grammar and words", uz: "Ikkinchi til: 30 daqiqa grammatika va soʻzlar" }, 30]],
-};
-
-export const AREA_OF: Partial<Record<RequirementKind, Exclude<Area, "custom" | "project" | "event" | "subject">>> = {
-  standardized_test: "sat",
-  english_test: "english",
-  grades: "grades",
-  extracurricular: "activities",
-  essays: "essays",
-  recommendations: "recs",
-  interview: "interview",
-  admission_test: "admission",
-  language_other: "language",
-};
-
-/** Tasks for one area, adjusted to the student's field: its olympiads, its tests, its essays. */
-export function poolFor(area: keyof typeof POOLS, profile: StudentProfile, unis: University[]): [Text, number][] {
-  const track = trackOf(profile);
-  if (!track) return POOLS[area];
-  const m = (l: Locale) => majorName(profile, l);
-  if (area === "activities") {
-    const c = track.contest.title;
-    return [
-      [{ ru: `Шаг к конкурсу. ${c.ru}: узнать дату и условия`, en: `A step towards a contest. ${c.en}: find the date and rules`, uz: `Tanlov sari qadam. ${c.uz}: sana va shartlarni bilish` }, 25],
-      [{ ru: `Свой проект (${m("ru")}): один ощутимый шаг`, en: `Your project (${m("en")}): one tangible step`, uz: `Oʻz loyihang (${m("uz")}): bitta aniq qadam` }, 45],
-      POOLS.activities[3],
-    ];
-  }
-  if (area === "essays")
-    return [
-      ...POOLS.essays,
-      [{ ru: `Эссе: 5 честных причин, почему «${m("ru")}», и по одному случаю на каждую`, en: `Essay: 5 honest reasons for ${m("en")}, with one real moment for each`, uz: `Esse: nega aynan «${m("uz")}»: 5 ta halol sabab va har biriga bitta voqea` }, 25],
-    ];
-  if (area === "interview")
-    return [...POOLS.interview, [{ ru: `Ответить вслух: «Почему ${m("ru")}?» и записать себя`, en: `Answer out loud: “Why ${m("en")}?” and record yourself`, uz: `Ovoz chiqarib javob ber: «Nega ${m("uz")}?» va oʻzingni yozib ol` }, 15]];
-  if (area === "admission") {
-    const names = [...new Set(ukTests(profile, unis).map((x) => x.test))].filter((x) => x === x.toUpperCase());
-    if (names.length) return names.map((x) => [{ ru: `${x}: один раздел из официального примера на время`, en: `${x}: one section of an official sample, timed`, uz: `${x}: rasmiy namunadan bitta boʻlim, vaqtga` }, 45] as [Text, number]);
-  }
-  return POOLS[area];
-}
-
-const dayNumber = (date: string) => Math.floor(new Date(`${date}T12:00:00`).getTime() / 864e5);
 
 export const allGaps = (profile: StudentProfile, unis: University[]) => unis.flatMap((u) => analyse(profile, u));
-
-/** Today's tasks: from the gaps, rotating daily, fitted to the time the student said they have. */
-export function dailyTasks(profile: StudentProfile, unis: University[], date: string, custom: Extra["customTasks"]): DailyTask[] {
-  const gaps = allGaps(profile, unis).filter((g) => g.status !== "met" && g.status !== "not_applicable");
-  const areas = new Map<Exclude<Area, "custom" | "project" | "event" | "subject">, "high" | "medium">();
-  for (const g of gaps) {
-    const a = AREA_OF[g.requirement.kind];
-    if (!a) continue;
-    const p = g.requirement.importance === "required" && g.status !== "todo" ? "high" : "medium";
-    if (areas.get(a) !== "high") areas.set(a, p);
-  }
-  if (!areas.size) (["activities", "essays"] as const).forEach((a) => areas.set(a, "medium"));
-  const n = dayNumber(date);
-  const budget = Math.max(45, Math.round((profile.hoursPerWeek * 60) / 7));
-  const list: DailyTask[] = [];
-  const ordered = [...areas.entries()].sort((a, b) => (a[1] === b[1] ? 0 : a[1] === "high" ? -1 : 1));
-  let used = 0;
-  for (let round = 0; round < 2; round++) {
-    for (const [area, prio] of ordered) {
-      const pool = poolFor(area, profile, unis);
-      const [title, minutes] = pool[(n + round) % pool.length];
-      const id = `${date}:${area}:${(n + round) % pool.length}`;
-      if (list.some((x) => x.id === id)) continue;
-      if (list.length >= 3 && used + minutes > budget) continue;
-      list.push({ id, title, area, priority: round === 0 ? prio : "low", minutes });
-      used += minutes;
-      if (list.length >= 6) break;
-    }
-  }
-  for (const c of custom.filter((c) => c.date === date))
-    list.push({ id: c.id, title: { ru: c.title, en: c.title, uz: c.title }, area: "custom", priority: "medium", minutes: c.minutes, custom: true });
-  return list;
-}
 
 /** Consecutive days with at least one finished task, up to today (today may still be open). */
 export function streak(tasksDone: Extra["tasksDone"], date: string) {
@@ -233,31 +126,6 @@ export function achievements(profile: StudentProfile | null, extra: Extra, done:
     { id: "steps5", icon: "map", unlocked: done.length >= 5, ru: ["Пять шагов", "5 шагов дорожной карты"], en: ["Five steps", "5 roadmap steps done"], uz: ["Besh qadam", "Yoʻl xaritasidan 5 ta qadam"] },
     { id: "streak30", icon: "trophy", unlocked: streakDays >= 30, ru: ["Месяц подряд", "30 дней с задачами"], en: ["30-day streak", "30 days in a row"], uz: ["Bir oy ketma-ket", "30 kun ketma-ket vazifa bajarish"] },
   ] as const;
-}
-
-// ---------- school stages ----------
-
-const STAGE_GOALS: Record<number, Text[]> = {
-  9: [{ ru: "Режим учёбы и оценки", en: "Study habits and grades", uz: "Oʻqish tartibi va baholar" }, { ru: "2 кружка или клуба", en: "Join 2 clubs", uz: "2 ta toʻgarak yoki klub" }, { ru: "Английский каждый день", en: "Daily English", uz: "Har kuni ingliz tili" }],
-  10: [{ ru: "Первый пробный SAT", en: "First practice SAT", uz: "Birinchi sinov SAT testi" }, { ru: "Свой школьный проект", en: "Lead a school project", uz: "Maktabda oʻz loyihang" }, { ru: "IELTS 6.5 на пробнике", en: "IELTS 6.5 in practice", uz: "Sinovda IELTS 6.5" }],
-  11: [{ ru: "SAT и IELTS на целевой балл", en: "SAT and IELTS at target", uz: "SAT va IELTSni kerakli ballga topshirish" }, { ru: "Олимпиада или проект уровня страны", en: "National-level olympiad or project", uz: "Respublika darajasidagi olimpiada yoki loyiha" }, { ru: "Черновики эссе", en: "Essay drafts", uz: "Esse qoralamalari" }],
-  12: [{ ru: "Финальные эссе и рекомендации", en: "Final essays and recommendations", uz: "Yakuniy esselar va tavsiyanomalar" }, { ru: "Подать все заявки", en: "Submit every application", uz: "Barcha arizalarni topshirish" }, { ru: "Собеседования", en: "Interviews", uz: "Suhbatlar" }],
-};
-
-export function stages(profile: StudentProfile, steps: RoadmapStep[], done: string[], now = new Date()) {
-  // School year Sep..Aug. The year the student finishes = graduationYear.
-  const schoolYearStart = (grade: number) => profile.graduationYear - 1 - (12 - grade);
-  const curYear = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
-  return [9, 10, 11, 12].map((g) => {
-    const y = schoolYearStart(g);
-    const from = `${y}-09`;
-    const to = `${y + 1}-08`;
-    const own = steps.filter((s) => s.dueMonth >= from && s.dueMonth <= to);
-    const past = y < curYear;
-    const current = y === curYear;
-    const pct = past ? 100 : own.length ? Math.round((own.filter((s) => done.includes(s.id)).length / own.length) * 100) : 0;
-    return { grade: g, from, to, goals: STAGE_GOALS[g], steps: own, past, current, pct };
-  });
 }
 
 // ---------- mentor (works without AI; the page upgrades to Claude when available) ----------

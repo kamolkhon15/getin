@@ -12,11 +12,12 @@ import { FieldCard } from "@/components/FieldCard";
 import { PlanEmpty } from "@/components/PlanEmpty";
 import { CountUp, Reveal } from "@/components/motion";
 import { Page, PageHead } from "@/components/kit";
-import { stages } from "@/lib/coach";
+import { PlanMap } from "@/components/plan/PlanMap";
+import { useFullPlan } from "@/components/plan/useFullPlan";
+import { usePlan } from "@/lib/usePlan";
 import { usePhone } from "@/lib/usePhone";
 import { Head } from "@/components/phone/parts";
 import { PhoneSteps } from "@/components/phone/PhoneSteps";
-import { currentFocus } from "@/lib/engine";
 import type { RoadmapStep, University } from "@/lib/types";
 
 type Filter = "all" | "open" | "done";
@@ -28,6 +29,7 @@ export default function Roadmap() {
   const G = t.stage;
   const [filter, setFilter] = useState<Filter>("all");
   const phone = usePhone();
+  const full = useFullPlan(usePlan());
   const steps = useMemo(() => {
     if (!profile || !ready) return [];
     const unis = sortBySubjects(profile.targets.map((x) => universityById(x.universityId)).filter((u): u is University => !!u), subjectsOf(profile));
@@ -49,38 +51,11 @@ export default function Roadmap() {
     <Page>
       {phone ? <Head title={R.title} /> : <PageHead title={R.title} lead={R.lead} />}
 
-      {!phone && <div className="mt-6"><FieldCard /></div>}
-
-      <h2 className="eyebrow mt-6 sm:mt-8">{G.stages}</h2>
-      <div className="mt-3 swipe gap-3 sm:grid sm:grid-cols-2 lg:grid-cols-4">
-        {stages(profile, steps, done).map((st) => (
-          <div key={st.grade} className={`rounded-[22px] border p-5 ${st.current ? "border-pink bg-accent-soft/40" : "border-line bg-card"} ${st.past ? "opacity-60 max-sm:order-1" : ""}`}>
-            <div className="flex items-center justify-between">
-              <span className="font-display text-3xl font-bold">{st.grade}</span>
-              <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${st.current ? "bg-pink text-on-primary" : "bg-soft text-muted"}`}>{st.past ? G.stageDone : st.current ? G.now : `${st.pct}%`}</span>
-            </div>
-            <p className="eyebrow mt-1">{G.grade} · {st.from.slice(0, 4)}/{st.to.slice(2, 4)}</p>
-            <ul className="mt-3 space-y-1.5 text-sm">
-              {st.goals.map((g) => <li key={g.en} className="flex gap-2"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-ink/50" />{g[locale]}</li>)}
-            </ul>
-            {!st.past && st.steps.length > 0 && <p className="mt-3 text-xs font-semibold text-muted">{st.steps.filter((x) => done.includes(x.id)).length}/{st.steps.length} {locale === "ru" ? "шагов" : locale === "uz" ? "qadam" : "steps"}</p>}
-          </div>
-        ))}
-      </div>
-
-      <h2 className="eyebrow mt-6 sm:mt-8">{G.week}</h2>
-      <div className="mt-3 swipe gap-3 sm:grid sm:grid-cols-3">
-        {currentFocus(steps.filter((x) => !done.includes(x.id))).slice(0, 3).map((x, i) => (
-          <button key={x.id} onClick={() => toggleDone(x.id)} className={`group flex flex-col items-start rounded-[22px] p-5 text-left text-on-primary transition hover:-translate-y-0.5 ${["bg-pink", "bg-lilac", "bg-mint"][i]}`}>
-            <p className="eyebrow !text-on-primary/75">{[locale === "ru" ? "Пн–Вт" : locale === "uz" ? "Du–Se" : "Mon–Tue", locale === "ru" ? "Ср–Чт" : locale === "uz" ? "Chor–Pay" : "Wed–Thu", locale === "ru" ? "Пт–Вс" : locale === "uz" ? "Ju–Ya" : "Fri–Sun"][i]}</p>
-            <p className="mt-2 font-bold leading-snug">{x.title[locale]}</p>
-            <p className="mt-auto pt-3 text-xs font-bold opacity-60 group-hover:opacity-100">✓ {X.markDone}</p>
-          </button>
-        ))}
-      </div>
+      {full && <PlanMap plan={full} />}
 
       {phone ? <><PhoneSteps steps={steps} now={nowPhase} /><div className="mt-7"><FieldCard /></div></> : <>
-      <h2 className="eyebrow mt-10">{G.steps}</h2>
+      <div className="mt-8"><FieldCard /></div>
+      <h2 className="mt-10 font-display text-xl font-bold">{G.steps}</h2>
 
       <div className="card sticky top-[calc(var(--topbar)+0.5rem)] z-10 mt-3 p-3.5 sm:p-4 shadow-xl lg:top-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
