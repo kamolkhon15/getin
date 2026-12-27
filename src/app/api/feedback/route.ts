@@ -1,5 +1,6 @@
 import { bump, checkOrigin, currentUser, handle, HttpError, readJson } from "@/server/auth";
-import { dbConfigured, q } from "@/server/db";
+import { dbConfigured, one, q } from "@/server/db";
+import { FEEDBACK_STATUS } from "@/lib/admin";
 import { requireOwner } from "@/server/owner";
 
 const KINDS = ["idea", "bug", "review"];
@@ -32,10 +33,21 @@ export const POST = handle(async (req: Request) => {
 export const GET = handle(async () => {
   await requireOwner();
   const items = await q(
-    `select f.id, f.kind, f.mood, f.message, f.contact, f.page, f.locale, f.created_at, u.email
+    `select f.id, f.status, f.user_id, f.kind, f.mood, f.message, f.contact, f.page, f.locale, f.created_at, u.email
      from feedback f left join users u on u.id = f.user_id order by f.id desc limit 500`,
   );
   return Response.json({ items }, { headers: { "cache-control": "no-store" } });
+});
+
+/** Marks where the owner is with it. */
+export const PATCH = handle(async (req: Request) => {
+  checkOrigin(req);
+  await requireOwner();
+  const b = await readJson(req, 1000);
+  const status = FEEDBACK_STATUS.find((s) => s === b.status);
+  if (!status || !/^\d{1,15}$/.test(String(b.id))) throw new HttpError(400, "bad_input");
+  if (!(await one("update feedback set status = $2 where id = $1 returning id", [String(b.id), status]))) throw new HttpError(404, "no_feedback");
+  return Response.json({ ok: true });
 });
 
 export const DELETE = handle(async (req: Request) => {

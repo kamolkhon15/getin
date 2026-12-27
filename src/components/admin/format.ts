@@ -6,6 +6,9 @@ export const time = (at: string) => new Date(at).toLocaleTimeString("ru-RU", { t
 /** "2027-01-05" -> "5 янв." */
 export const shortDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("ru-RU", { timeZone: "UTC", day: "numeric", month: "short" });
 export const fullDate = (at: string) => new Date(at).toLocaleDateString("ru-RU", { timeZone: TZ, day: "numeric", month: "long", year: "numeric" });
+export const num = (n: number) => n.toLocaleString("ru-RU");
+export const percent = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)}%` : "–");
+export const students = (n: number) => `${num(n)} ${pluralRu(n, "ученик", "ученика", "учеников")}`;
 
 /** "5 минут назад", "сегодня в 14:20", "вчера в 9:00", "5 янв." */
 export function ago(at: string) {
