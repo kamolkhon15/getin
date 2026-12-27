@@ -75,6 +75,8 @@ create table if not exists feedback (
   locale text,
   created_at timestamptz not null default now()
 );
+-- Set by the owner on /admin: new, doing, done.
+alter table feedback add column if not exists status text not null default 'new';
 create index if not exists feedback_user on feedback(user_id);
 -- Which sections a signed-in student opened, per day (days in Tashkent time). Only names of sections, never their content. Read by the owner's page /admin.
 create table if not exists activity (

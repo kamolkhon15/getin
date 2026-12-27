@@ -1,5 +1,5 @@
 import { bump, checkOrigin, clientIp, currentUser, handle, HttpError, readJson } from "@/server/auth";
-import { trackGuest, trackUser } from "@/server/activity";
+import { trackGuest, trackUser } from "@/server/track";
 import { dbConfigured } from "@/server/db";
 import { isOwner } from "@/server/owner";
 import { isSection } from "@/lib/sections";
