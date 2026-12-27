@@ -1,7 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { BETAS, claude } from "./claude";
 import { one, q } from "./db";
-import { openaiChat, providers } from "./llm";
+import { openaiChat, providers, type Trace } from "./llm";
 import { sanitizeIdeas } from "@/lib/niche";
 import { CORES, NICHE_RULES, conceptsPrompt, coreKey, developPrompt, localIdeas, nicheBrief, pickCores, type Concept, type Feedback } from "@/lib/nicheIdeas";
 import { ANGLES, pickAngles } from "@/lib/niche-bank/angles";
@@ -30,12 +30,13 @@ export function looseArray(text: string): Record<string, unknown>[] {
 const unsafe = (s: string) => /\b(heat|hot|warm\w*|temperature|oven|tandoor|tandir|cold|burn\w*|pain|ice|hunger|fasting|sleep depriv\w*|breath.?hold\w*)\b/i.test(s) && /\b(skin|eyes?|pupils?|nervous|senses?|finger\w*|touch|tactile|hands?|body|bodies|reaction|pulse|heart)\b/i.test(s);
 
 /** One answer from the first provider that gives enough usable objects. */
-async function ask<T>(prompt: string, o: { userId: string; signal: AbortSignal; maxTokens: number; temperature: number; /** An answer that came but is no good ends the search: the caller has something better to try than the next provider. */ once?: boolean; /** Start from a later model of the provider. */ skip?: number }, read: (rows: Record<string, unknown>[]) => T[], enough: number): Promise<{ rows: T[]; provider: string }> {
+async function ask<T>(prompt: string, o: { userId: string; signal: AbortSignal; maxTokens: number; temperature: number; /** An answer that came but is no good ends the search: the caller has something better to try than the next provider. */ once?: boolean; /** Start from a later model of the provider. */ skip?: number; /** Gets the whole text so far each time it grows. */ onText?: (text: string) => void; trace?: Trace }, read: (rows: Record<string, unknown>[]) => T[], enough: number): Promise<{ rows: T[]; provider: string }> {
   let last: unknown = new Error("ai_disabled");
   let best: { rows: T[]; provider: string } | null = null;
   for (const p of providers()) {
     try {
-      let text: string;
+      let text = "";
+      let soFar = "";
       if (p.kind === "anthropic") {
         const msg = await claude().beta.messages.stream(
           { model: p.model, max_tokens: 16000, betas: BETAS, fallbacks: "default", thinking: { type: "adaptive" }, output_config: { effort: "medium" }, system: NICHE_RULES, messages: [{ role: "user", content: prompt }], metadata: { user_id: o.userId } },
@@ -43,7 +44,7 @@ async function ask<T>(prompt: string, o: { userId: string; signal: AbortSignal; 
         ).finalMessage();
         text = (msg.content as Anthropic.Beta.BetaContentBlock[]).map((b) => (b.type === "text" ? b.text : "")).join("");
       } else {
-        text = (await openaiChat(p, { messages: [{ role: "system", content: NICHE_RULES }, { role: "user", content: prompt }], maxTokens: o.maxTokens, temperature: o.temperature, effort: "none", skip: o.skip, signal: o.signal, visibleMs: 45_000 })).text;
+        text = (await openaiChat(p, { messages: [{ role: "system", content: NICHE_RULES }, { role: "user", content: prompt }], maxTokens: o.maxTokens, temperature: o.temperature, effort: "none", skip: o.skip, trace: o.trace, onText: o.onText && ((d) => o.onText!(soFar += d)), signal: o.signal, visibleMs: 45_000 })).text;
       }
       const rows = read(looseArray(text));
       if (rows.length >= enough) return { rows, provider: p.label };
@@ -59,6 +60,9 @@ async function ask<T>(prompt: string, o: { userId: string; signal: AbortSignal; 
   if (best) return best;
   throw last;
 }
+
+/** Uzbek letters oʻ and gʻ and the sign ʼ, which models write with any quote mark at hand. */
+const uzMarks = (r: Record<string, unknown>) => JSON.parse(JSON.stringify(r).replace(/([oOgG])['‘’`ʼ]/g, "$1ʻ").replace(/(\p{L})['’`](?=\p{L})/gu, "$1ʼ")) as Record<string, unknown>;
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 /** Free models invent statistics; an idea that leans on a percentage or a year is not shown. */
@@ -111,6 +115,8 @@ export function varied(all: Concept[]) {
 /** Two ideas do the same thing; titles alone can hide it, so the steps count too. The student's own words (own) are in every idea and prove nothing. */
 export function twins(a: NicheIdea, b: NicheIdea, own: Set<string> = new Set()) {
   const about = (...parts: string[]) => new Set([...stems(parts.join(" "))].filter((w) => !own.has(w)));
+  // Two cards with nearly the same title look like one idea, whatever is inside.
+  if (similarity(stems(a.title), stems(b.title)) >= TOO_CLOSE) return true;
   return similarity(about(a.title, a.hook), about(b.title, b.hook)) >= 0.35 || similarity(about(a.title, a.hook, ...a.firstSteps), about(b.title, b.hook, ...b.firstSteps)) >= 0.3;
 }
 
@@ -122,6 +128,7 @@ const LIMIT = { drafts: 45_000, /** Drafts this late get a rival from another mo
 
 async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdeas>>, userId: string, signal: AbortSignal) {
   const t0 = Date.now();
+  let t1 = 0;
   const left = () => LIMIT.all - (Date.now() - t0);
   const brief = nicheBrief(x.answers, x.profile, x.unis, x.city);
   const shown = x.seen.filter((s) => /\s/.test(s));
@@ -131,19 +138,42 @@ async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdea
   const triedAngles: string[] = [];
   const end = new AbortController();
   const until = (ms: number) => AbortSignal.any([signal, end.signal, AbortSignal.timeout(Math.max(1, Math.min(ms, left())))]);
-  /** One round of drafts, without what was drafted before. */
+  const queue: Concept[] = [];
+  let wake = () => {};
+  /** One round of drafts. They go to the queue while the model is still writing, because a free model can take a minute for all six. */
   const draft = async (skip = 0) => {
     const angles = pickAngles(given.angles, 6, triedAngles);
     triedAngles.push(...angles);
-    const raw = await ask(conceptsPrompt(brief, places, pickCores(x.answers, x.profile, 3, { seen: x.seen, used: given.used }), [...shown, ...drafts.map((c) => c.title)], angles, x.feedback), { userId, signal: until(LIMIT.drafts), maxTokens: 1800, temperature: 0.9, skip }, readConcepts, 3);
-    const old = [...drafts];
-    drafts.push(...raw.rows);
-    return varied(freshConcepts(raw.rows, [...given.sigs, ...old.map((c) => stems(sigOf(c)))]));
+    let sent = 0;
+    const release = (all: Concept[]) => {
+      const next = all.slice(sent);
+      if (!next.length) return;
+      sent = all.length;
+      const good = varied(freshConcepts(next, [...given.sigs, ...drafts.map((c) => stems(sigOf(c)))]));
+      drafts.push(...next);
+      if (good.length) t1 ||= Date.now();
+      queue.push(...good);
+      wake();
+    };
+    let text = "";
+    const trace: Trace = [];
+    try {
+      const raw = await ask(conceptsPrompt(brief, places, pickCores(x.answers, x.profile, 3, { seen: x.seen, used: given.used }), [...shown, ...drafts.map((c) => c.title)], angles, x.feedback), {
+        userId, signal: until(LIMIT.drafts), maxTokens: 1800, temperature: 0.9, skip, trace,
+        // Four are enough to choose three that differ.
+        onText: (t) => { const grown = t.length > text.length && t.slice(text.length).includes("}"); text = t; if (grown && !sent) { const c = readConcepts(looseArray(t)); if (c.length >= 4) release(c); } },
+      }, readConcepts, 3);
+      release(raw.rows);
+    } catch (e) {
+      release(readConcepts(looseArray(text)));
+      if (!sent) throw new Error(trace.at(-1) ?? (e instanceof Error ? e.message : "error"));
+    }
   };
-  const develop = async (concept: Concept, type?: ProjectType) => {
+  const develop = async (concept: Concept, type?: ProjectType, skip = 0) => {
     let bad = "";
+    const trace: Trace = [];
     const read = (rows: Record<string, unknown>[]) => rows.slice(0, 1).flatMap((r) => {
-      const idea = sanitizeIdeas([r])[0];
+      const idea = sanitizeIdeas([x.locale === "uz" ? uzMarks(r) : r])[0];
       if (!idea || !idea.why || !idea.outcome || idea.firstSteps.length < 2) { bad = "unfinished"; return []; }
       const all = [idea.title, idea.hook, idea.why, idea.edge, idea.uniFit, idea.outcome, ...idea.firstSteps].join(" ");
       if (isCliche(`${idea.title}. ${idea.hook}`)) bad = "ordinary"; else if (invented(all)) bad = "numbers";
@@ -151,18 +181,16 @@ async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdea
     });
     const limit = until(LIMIT.card);
     try {
-      const r = await ask(developPrompt(brief, x.locale, concept, [], shown, x.feedback, type), { userId, signal: limit, maxTokens: 1300, temperature: 0.5, once: true }, read, 1);
+      const r = await ask(developPrompt(brief, x.locale, concept, [], shown, x.feedback, type), { userId, signal: limit, maxTokens: 1300, temperature: 0.5, once: true, skip, trace }, read, 1);
       return { idea: r.rows[0], concept, provider: r.provider };
-    } catch (e) { throw new Error(bad || (limit.aborted ? "slow" : e instanceof Error ? e.message.slice(0, 60) : "error")); }
+    } catch (e) { throw new Error(bad || (trace.at(-1) ?? (e instanceof Error ? e.message : "error")).slice(0, 90)); }
   };
 
-  const queue: Concept[] = [];
-  let t1 = 0;
   const want = [x.answers.type].flat()[0] as ProjectType | undefined;
   const rows: Awaited<ReturnType<typeof develop>>[] = [];
   const lost: string[] = [];
   const running = new Map<Promise<void>, { at: number }>();
-  let typed = false, rounds = 0;
+  let typed = false, rounds = 0, failed = 0;
   const drafting = new Map<Promise<void>, number>();
   while (rows.length < 3 && left() > 0) {
     const late = [...running.values()].filter((r) => Date.now() - r.at >= LIMIT.slow).length;
@@ -171,7 +199,7 @@ async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdea
       const c = queue.shift()!;
       const first = !typed && !!want;
       if (first) typed = true;
-      const p: Promise<void> = develop(c, first ? want : undefined).then(
+      const p: Promise<void> = develop(c, first ? want : undefined, late ? 1 : 0).then(
         (r) => { if (rows.some((o) => twins(o.idea, r.idea, own))) lost.push("twin"); else if (rows.length < 3) rows.push(r); },
         (e) => { lost.push((e as Error).message); if (first) typed = false; },
       ).finally(() => { running.delete(p); });
@@ -180,14 +208,14 @@ async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdea
     const short = queue.length + running.size < 3 - rows.length;
     const silent = [...drafting.values()].every((at) => Date.now() - at >= LIMIT.silent);
     if (short && silent && drafting.size < 2 && rounds < 3 && left() > 25_000) {
-      const p: Promise<void> = draft(drafting.size).then((c) => { t1 ||= Date.now(); queue.push(...c); }, (e) => { lost.push(`drafts: ${(e as Error).message.slice(0, 60)}`); }).finally(() => { drafting.delete(p); });
+      const p: Promise<void> = draft(drafting.size + failed).catch((e) => { failed++; lost.push(`drafts: ${(e as Error).message.slice(0, 120)}`); }).finally(() => { drafting.delete(p); });
       drafting.set(p, Date.now());
       rounds++;
     }
     if (!running.size && !drafting.size) break;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const next = Math.min(left(), ...[...[...running.values()].map((r) => r.at + LIMIT.slow - Date.now()), ...[...drafting.values()].map((at) => at + LIMIT.silent - Date.now())].filter((ms) => ms > 0));
-    await Promise.race([...running.keys(), ...drafting.keys(), new Promise<void>((ok) => { timer = setTimeout(ok, Math.max(50, next)); })]);
+    await Promise.race([...running.keys(), ...drafting.keys(), new Promise<void>((ok) => { wake = ok; timer = setTimeout(ok, Math.max(50, next)); })]);
     clearTimeout(timer);
     if (signal.aborted) break;
   }
