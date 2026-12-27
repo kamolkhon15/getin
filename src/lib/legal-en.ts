@@ -2,11 +2,15 @@
  * English translation of the legal documents in legal.ts. Same structure and numbering.
  * The Russian text is the governing version.
  */
-import { OPERATOR, type LegalDoc } from "./legal";
+import { OPERATOR, operatorDetails, operatorSection, type LegalDoc } from "./legal";
 
-export const LEGAL_DATE_EN = "25 December 2026";
+export const LEGAL_DATE_EN = "27 December 2026";
 
 const O = OPERATOR;
+const NAME = O.name || "the owner of the Getin service";
+const NONE = "details not published yet, see section 14 of the Terms";
+/** How to reach the operator: "write …" */
+const VIA = O.email ? `to ${O.email}` : 'through the "Leave feedback" form on the website';
 
 const offer: LegalDoc = {
   slug: "offer",
@@ -17,7 +21,7 @@ const offer: LegalDoc = {
     {
       h: "1. General provisions",
       p: [
-        `1.1. This document is a public offer by ${O.name} (TIN ${O.tin}, the "Operator") under Articles 367 and 369 of the Civil Code of the Republic of Uzbekistan. It is addressed to anyone who uses the website ${O.site} and its applications (the "Service").`,
+        `1.1. This document is a public offer by ${NAME} ${operatorDetails({ tin: "TIN" }, NONE, 'the "Operator"')} under Articles 367 and 369 of the Civil Code of the Republic of Uzbekistan. It is addressed to anyone who uses the website ${O.site} and its applications (the "Service").`,
         "1.2. Any of the following counts as acceptance of the offer (Article 370 of the Civil Code): signing up, filling in a profile, ticking \"I accept the terms\", or using the AI mentor or other features of the Service. Acceptance means full and unconditional agreement to all terms of this offer, the Privacy Policy and the Consent to Personal Data Processing.",
         "1.3. If you do not agree with the terms, do not use the Service.",
       ],
@@ -112,7 +116,7 @@ const offer: LegalDoc = {
       h: "12. Governing law and disputes",
       p: [
         "12.1. The offer is governed by the laws of the Republic of Uzbekistan.",
-        `12.2. Disputes are resolved through negotiation. Claims are sent to ${O.email}; the response time is 15 business days. If a dispute is not settled, it is heard by the court at the Operator's location, unless consumer protection law provides otherwise.`,
+        `12.2. Disputes are resolved through negotiation. Claims are sent ${VIA}; the response time is 15 business days. If a dispute is not settled, it is heard by the court at the Operator's location, unless consumer protection law provides otherwise.`,
       ],
     },
     {
@@ -121,12 +125,16 @@ const offer: LegalDoc = {
         "13.1. The Operator may collect and store the contact details the User provides: email address, phone number, Telegram and, for minors, the contacts of the legal representative.",
         "13.2. The Operator uses contacts to send service messages (sign-in, reminders, changes to the Service) and useful offers related to studying and admissions, including offers from partners such as tutors, courses and learning centres.",
         "13.3. The Operator sends these offers itself. Contacts are passed to partners only with the User's separate consent. For minors, sending offers and passing on contacts require the consent of the legal representative.",
-        `13.4. The User may opt out of offers at any time by writing to ${O.email}. Opting out does not affect access to the Service.`,
+        `13.4. The User may opt out of offers at any time by writing ${VIA}. Opting out does not affect access to the Service.`,
       ],
     },
     {
       h: "14. Operator's details",
-      p: [[`${O.name}`, `TIN: ${O.tin}`, `Address: ${O.address}`, `Email: ${O.email}`, `Phone: ${O.phone}`]],
+      p: operatorSection(
+        { name: "Name", tin: "TIN", address: "Address", email: "Email", phone: "Phone" },
+        (f) => `Operator details not published yet: ${f}. They will appear in this section.`,
+        `You can contact the Operator ${VIA}. To get a reply, leave your Telegram or email in the form.`,
+      ),
     },
   ],
 };
@@ -140,9 +148,9 @@ const privacy: LegalDoc = {
     {
       h: "1. Who processes the data",
       p: [
-        `1.1. The owner and operator of the personal data is ${O.name} (TIN ${O.tin}, address: ${O.address}), the "Operator".`,
+        `1.1. The owner and operator of the personal data is ${NAME} ${operatorDetails({ tin: "TIN", address: "address" }, NONE)}, the "Operator".`,
         "1.2. This policy is based on the Law of the Republic of Uzbekistan No. ZRU-547 of 2 July 2019 \"On Personal Data\" and applies to all data the Operator receives through the Getin Service.",
-        `1.3. For any questions about your data, write to ${O.email}.`,
+        `1.3. For any questions about your data, write ${VIA}.`,
       ],
     },
     {
@@ -221,7 +229,7 @@ const privacy: LegalDoc = {
           "receive a copy of your data (export is available in the settings);",
           "appeal the Operator's actions to the authorised state body for personal data protection or in court.",
         ],
-        `Send requests to ${O.email}. We will reply within the time set by law and no later than 10 days.`,
+        `Send requests ${VIA}. We will reply within the time set by law and no later than 10 days.`,
       ],
     },
     {
@@ -254,7 +262,7 @@ const consent: LegalDoc = {
     {
       h: "Consent of the personal data subject",
       p: [
-        `I, a user of the Getin service, under the Law of the Republic of Uzbekistan "On Personal Data", freely, of my own will and in my own interest consent to the processing of my personal data by ${O.name} (TIN ${O.tin}, address: ${O.address}) on the following terms.`,
+        `I, a user of the Getin service, under the Law of the Republic of Uzbekistan "On Personal Data", freely, of my own will and in my own interest consent to the processing of my personal data by ${NAME} ${operatorDetails({ tin: "TIN", address: "address" }, NONE)} on the following terms.`,
       ],
     },
     {
@@ -288,7 +296,7 @@ const consent: LegalDoc = {
     {
       h: "6. Term and withdrawal of consent",
       p: [
-        `This consent is valid until my account is deleted or the consent is withdrawn. I may withdraw it at any time by deleting my data in the settings or writing to ${O.email}. I may also opt out of offers only. Withdrawal does not affect the lawfulness of processing carried out before it.`,
+        `This consent is valid until my account is deleted or the consent is withdrawn. I may withdraw it at any time by deleting my data in the settings or writing ${VIA}. I may also opt out of offers only. Withdrawal does not affect the lawfulness of processing carried out before it.`,
       ],
     },
     {

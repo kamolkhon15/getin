@@ -2,11 +2,15 @@
  * Uzbek (Latin) translation of the legal documents in legal.ts. Same structure and numbering.
  * DRAFT translation: the Russian text is the governing version until a lawyer approves this one.
  */
-import { OPERATOR, type LegalDoc } from "./legal";
+import { OPERATOR, operatorDetails, operatorSection, type LegalDoc } from "./legal";
 
-export const LEGAL_DATE_UZ = "2026-yil 25-dekabr";
+export const LEGAL_DATE_UZ = "2026-yil 27-dekabr";
 
 const O = OPERATOR;
+const NAME = O.name || "Getin xizmati egasi";
+const NONE = "rekvizitlar hali eʼlon qilinmagan, ofertaning 14-boʻlimiga qara";
+/** How to reach the operator: "write …" */
+const VIA = O.email ? `${O.email} manziliga` : "saytdagi «Fikr qoldirish» shakli orqali";
 
 const offer: LegalDoc = {
   slug: "offer",
@@ -17,7 +21,7 @@ const offer: LegalDoc = {
     {
       h: "1. Umumiy qoidalar",
       p: [
-        `1.1. Ushbu hujjat Oʻzbekiston Respublikasi Fuqarolik kodeksining 367 va 369-moddalariga muvofiq ${O.name} (STIR ${O.tin}, keyingi oʻrinlarda «Operator») tomonidan ${O.site} sayti va uning ilovalaridan (keyingi oʻrinlarda «Xizmat») foydalanadigan har qanday shaxsga qaratilgan ommaviy ofertadir.`,
+        `1.1. Ushbu hujjat Oʻzbekiston Respublikasi Fuqarolik kodeksining 367 va 369-moddalariga muvofiq ${NAME} ${operatorDetails({ tin: "STIR" }, NONE, "keyingi oʻrinlarda «Operator»")} tomonidan ${O.site} sayti va uning ilovalaridan (keyingi oʻrinlarda «Xizmat») foydalanadigan har qanday shaxsga qaratilgan ommaviy ofertadir.`,
         "1.2. Ofertaning aksepti (OʻzR FK 370-moddasi) deb quyidagi harakatlardan biri hisoblanadi: roʻyxatdan oʻtish, profilni toʻldirish, «Shartlarni qabul qilaman» belgisini qoʻyish, AI mentor yoki Xizmatning boshqa funksiyalaridan foydalanish. Aksept oferta, Maxfiylik siyosati va Shaxsga doir maʼlumotlarni qayta ishlashga rozilikning barcha shartlarini toʻliq va soʻzsiz qabul qilishni anglatadi.",
         "1.3. Agar shartlarga rozi boʻlmasang, Xizmatdan foydalanma.",
       ],
@@ -112,7 +116,7 @@ const offer: LegalDoc = {
       h: "12. Qoʻllaniladigan huquq va nizolar",
       p: [
         "12.1. Ofertaga Oʻzbekiston Respublikasi qonunchiligi qoʻllaniladi.",
-        `12.2. Nizolar muzokaralar yoʻli bilan hal qilinadi. Daʼvo ${O.email} manziliga yuboriladi, javob muddati: 15 ish kuni. Agar nizo hal qilinmasa, isteʼmolchilar huquqlarini himoya qilish toʻgʻrisidagi qonunchilikda boshqacha nazarda tutilmagan boʻlsa, u Operator joylashgan yerdagi sud tomonidan koʻrib chiqiladi.`,
+        `12.2. Nizolar muzokaralar yoʻli bilan hal qilinadi. Daʼvo ${VIA} yuboriladi, javob muddati: 15 ish kuni. Agar nizo hal qilinmasa, isteʼmolchilar huquqlarini himoya qilish toʻgʻrisidagi qonunchilikda boshqacha nazarda tutilmagan boʻlsa, u Operator joylashgan yerdagi sud tomonidan koʻrib chiqiladi.`,
       ],
     },
     {
@@ -121,12 +125,16 @@ const offer: LegalDoc = {
         "13.1. Operator Foydalanuvchi koʻrsatgan aloqa maʼlumotlarini yigʻishga va saqlashga haqli: elektron pochta manzili, telefon raqami, Telegram, voyaga yetmaganlar uchun esa qonuniy vakilning aloqa maʼlumotlari ham.",
         "13.2. Operator bu maʼlumotlardan xizmat xabarlarini (kirish, eslatmalar, Xizmatdagi oʻzgarishlar) hamda oʻqish va qabulga oid foydali takliflarni, shu jumladan hamkorlar, masalan repetitorlar, kurslar va oʻquv markazlarining takliflarini yuborish uchun foydalanadi.",
         "13.3. Takliflarni Operatorning oʻzi yuboradi. Aloqa maʼlumotlari hamkorlarga faqat Foydalanuvchining alohida roziligi bilan beriladi. Voyaga yetmaganlarga takliflar yuborish va ularning aloqa maʼlumotlarini berish uchun qonuniy vakilning roziligi talab qilinadi.",
-        `13.4. Takliflardan istalgan vaqtda ${O.email} manziliga yozib voz kechish mumkin. Voz kechish Xizmatdan foydalanishga taʼsir qilmaydi.`,
+        `13.4. Takliflardan istalgan vaqtda ${VIA} yozib voz kechish mumkin. Voz kechish Xizmatdan foydalanishga taʼsir qilmaydi.`,
       ],
     },
     {
       h: "14. Operator rekvizitlari",
-      p: [[`${O.name}`, `STIR: ${O.tin}`, `Manzil: ${O.address}`, `E-mail: ${O.email}`, `Telefon: ${O.phone}`]],
+      p: operatorSection(
+        { name: "Nomi", tin: "STIR", address: "Manzil", email: "E-mail", phone: "Telefon" },
+        (f) => `Operatorning hali eʼlon qilinmagan rekvizitlari: ${f}. Ular shu boʻlimda paydo boʻladi.`,
+        `Operator bilan ${VIA} bogʻlanish mumkin. Javob olish uchun shaklda Telegram yoki e-mail qoldir.`,
+      ),
     },
   ],
 };
@@ -140,9 +148,9 @@ const privacy: LegalDoc = {
     {
       h: "1. Maʼlumotlarni kim qayta ishlaydi",
       p: [
-        `1.1. Shaxsga doir maʼlumotlarning mulkdori va operatori ${O.name} (STIR ${O.tin}, manzil: ${O.address}), keyingi oʻrinlarda «Operator».`,
+        `1.1. Shaxsga doir maʼlumotlarning mulkdori va operatori ${NAME} ${operatorDetails({ tin: "STIR", address: "manzil" }, NONE)}, keyingi oʻrinlarda «Operator».`,
         "1.2. Siyosat Oʻzbekiston Respublikasining 2019-yil 2-iyuldagi OʻRQ-547-son «Shaxsga doir maʼlumotlar toʻgʻrisida»gi Qonuniga muvofiq ishlab chiqilgan va Operator Getin Xizmati orqali oladigan barcha maʼlumotlarga nisbatan qoʻllaniladi.",
-        `1.3. Maʼlumotlarga oid barcha savollar boʻyicha ${O.email} manziliga yoz.`,
+        `1.3. Maʼlumotlarga oid barcha savollar boʻyicha ${VIA} yoz.`,
       ],
     },
     {
@@ -221,7 +229,7 @@ const privacy: LegalDoc = {
           "oʻz maʼlumotlaringning nusxasini olish (eksport sozlamalarda mavjud);",
           "Operator harakatlari ustidan shaxsga doir maʼlumotlarni himoya qilish boʻyicha vakolatli davlat organiga yoki sudga shikoyat qilish.",
         ],
-        `Soʻrovlarni ${O.email} manziliga yubor. Biz qonunda belgilangan muddatlarda, lekin 10 kundan kechiktirmay javob beramiz.`,
+        `Soʻrovlarni ${VIA} yubor. Biz qonunda belgilangan muddatlarda, lekin 10 kundan kechiktirmay javob beramiz.`,
       ],
     },
     {
@@ -254,7 +262,7 @@ const consent: LegalDoc = {
     {
       h: "Shaxsga doir maʼlumotlar subyektining roziligi",
       p: [
-        `Men, Getin xizmati foydalanuvchisi, Oʻzbekiston Respublikasining «Shaxsga doir maʼlumotlar toʻgʻrisida»gi Qonuniga muvofiq erkin, oʻz xohishim bilan va oʻz manfaatimda ${O.name} (STIR ${O.tin}, manzil: ${O.address}) ga shaxsga doir maʼlumotlarimni quyidagi shartlarda qayta ishlashga rozilik beraman.`,
+        `Men, Getin xizmati foydalanuvchisi, Oʻzbekiston Respublikasining «Shaxsga doir maʼlumotlar toʻgʻrisida»gi Qonuniga muvofiq erkin, oʻz xohishim bilan va oʻz manfaatimda ${NAME}ga ${operatorDetails({ tin: "STIR", address: "manzil" }, NONE)} shaxsga doir maʼlumotlarimni quyidagi shartlarda qayta ishlashga rozilik beraman.`,
       ],
     },
     {
@@ -288,7 +296,7 @@ const consent: LegalDoc = {
     {
       h: "6. Rozilik muddati va uni qaytarib olish",
       p: [
-        `Rozilik akkauntim oʻchirilgunga yoki u qaytarib olingunga qadar amal qiladi. Men istalgan vaqtda sozlamalarda maʼlumotlarni oʻchirib yoki ${O.email} manziliga yozib, rozilikni qaytarib olishim mumkin. Faqat takliflardan voz kechishim ham mumkin. Qaytarib olish undan oldin amalga oshirilgan qayta ishlashning qonuniyligiga taʼsir qilmaydi.`,
+        `Rozilik akkauntim oʻchirilgunga yoki u qaytarib olingunga qadar amal qiladi. Men istalgan vaqtda sozlamalarda maʼlumotlarni oʻchirib yoki ${VIA} yozib, rozilikni qaytarib olishim mumkin. Faqat takliflardan voz kechishim ham mumkin. Qaytarib olish undan oldin amalga oshirilgan qayta ishlashning qonuniyligiga taʼsir qilmaydi.`,
       ],
     },
     {
