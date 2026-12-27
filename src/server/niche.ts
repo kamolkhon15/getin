@@ -30,7 +30,7 @@ export function looseArray(text: string): Record<string, unknown>[] {
 const unsafe = (s: string) => /\b(heat|hot|warm\w*|temperature|oven|tandoor|tandir|cold|burn\w*|pain|ice|hunger|fasting|sleep depriv\w*|breath.?hold\w*)\b/i.test(s) && /\b(skin|eyes?|pupils?|nervous|senses?|finger\w*|touch|tactile|hands?|body|bodies|reaction|pulse|heart)\b/i.test(s);
 
 /** One answer from the first provider that gives enough usable objects. */
-async function ask<T>(prompt: string, o: { userId: string; signal: AbortSignal; maxTokens: number; temperature: number; /** An answer that came but is no good ends the search: the caller has something better to try than the next provider. */ once?: boolean }, read: (rows: Record<string, unknown>[]) => T[], enough: number): Promise<{ rows: T[]; provider: string }> {
+async function ask<T>(prompt: string, o: { userId: string; signal: AbortSignal; maxTokens: number; temperature: number; /** An answer that came but is no good ends the search: the caller has something better to try than the next provider. */ once?: boolean; /** Start from a later model of the provider. */ skip?: number }, read: (rows: Record<string, unknown>[]) => T[], enough: number): Promise<{ rows: T[]; provider: string }> {
   let last: unknown = new Error("ai_disabled");
   let best: { rows: T[]; provider: string } | null = null;
   for (const p of providers()) {
@@ -43,7 +43,7 @@ async function ask<T>(prompt: string, o: { userId: string; signal: AbortSignal; 
         ).finalMessage();
         text = (msg.content as Anthropic.Beta.BetaContentBlock[]).map((b) => (b.type === "text" ? b.text : "")).join("");
       } else {
-        text = (await openaiChat(p, { messages: [{ role: "system", content: NICHE_RULES }, { role: "user", content: prompt }], maxTokens: o.maxTokens, temperature: o.temperature, effort: "none", signal: o.signal, visibleMs: 45_000 })).text;
+        text = (await openaiChat(p, { messages: [{ role: "system", content: NICHE_RULES }, { role: "user", content: prompt }], maxTokens: o.maxTokens, temperature: o.temperature, effort: "none", skip: o.skip, signal: o.signal, visibleMs: 45_000 })).text;
       }
       const rows = read(looseArray(text));
       if (rows.length >= enough) return { rows, provider: p.label };
@@ -118,7 +118,7 @@ const readConcepts = (rows: Record<string, unknown>[]): Concept[] =>
   rows.map((r) => ({ title: str(r.title, 120), question: str(r.question, 260), uses: str(r.uses, 160), place: str(r.place, 20), how: str(r.how, 260), angle: Object.hasOwn(ANGLES, str(r.angle, 20)) ? str(r.angle, 20) : "" })).filter((c) => c.title && c.question && c.how);
 
 /** Three cards are written at once. A failed or slow one is replaced from the queue of drafts at once, and new drafts are asked for when the queue runs dry. */
-const LIMIT = { drafts: 45_000, card: 40_000, /** A card this late gets a rival. */ slow: 16_000, all: 80_000 };
+const LIMIT = { drafts: 45_000, /** Drafts this late get a rival from another model. */ silent: 17_000, card: 40_000, /** A card this late gets a rival. */ slow: 16_000, all: 80_000 };
 
 async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdeas>>, userId: string, signal: AbortSignal) {
   const t0 = Date.now();
@@ -132,11 +132,11 @@ async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdea
   const end = new AbortController();
   const until = (ms: number) => AbortSignal.any([signal, end.signal, AbortSignal.timeout(Math.max(1, Math.min(ms, left())))]);
   /** One round of drafts, without what was drafted before. */
-  const draft = async () => {
+  const draft = async (skip = 0) => {
     const angles = pickAngles(given.angles, 6, triedAngles);
     triedAngles.push(...angles);
+    const raw = await ask(conceptsPrompt(brief, places, pickCores(x.answers, x.profile, 3, { seen: x.seen, used: given.used }), [...shown, ...drafts.map((c) => c.title)], angles, x.feedback), { userId, signal: until(LIMIT.drafts), maxTokens: 1800, temperature: 0.9, skip }, readConcepts, 3);
     const old = [...drafts];
-    const raw = await ask(conceptsPrompt(brief, places, pickCores(x.answers, x.profile, 3, { seen: x.seen, used: given.used }), [...shown, ...old.map((c) => c.title)], angles, x.feedback), { userId, signal: until(LIMIT.drafts), maxTokens: 1800, temperature: 0.9 }, readConcepts, 3);
     drafts.push(...raw.rows);
     return varied(freshConcepts(raw.rows, [...given.sigs, ...old.map((c) => stems(sigOf(c)))]));
   };
@@ -156,13 +156,14 @@ async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdea
     } catch (e) { throw new Error(bad || (limit.aborted ? "slow" : e instanceof Error ? e.message.slice(0, 60) : "error")); }
   };
 
-  const queue = await draft();
-  const t1 = Date.now();
+  const queue: Concept[] = [];
+  let t1 = 0;
   const want = [x.answers.type].flat()[0] as ProjectType | undefined;
   const rows: Awaited<ReturnType<typeof develop>>[] = [];
   const lost: string[] = [];
   const running = new Map<Promise<void>, { at: number }>();
-  let typed = false, more: Promise<void> | null = null, rounds = 1;
+  let typed = false, rounds = 0;
+  const drafting = new Map<Promise<void>, number>();
   while (rows.length < 3 && left() > 0) {
     const late = [...running.values()].filter((r) => Date.now() - r.at >= LIMIT.slow).length;
     // Late cards keep running, but no more than two rivals for them.
@@ -176,19 +177,23 @@ async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdea
       ).finally(() => { running.delete(p); });
       running.set(p, { at: Date.now() });
     }
-    if (!more && rounds < 2 && queue.length + running.size < 3 - rows.length && left() > 25_000) {
+    const short = queue.length + running.size < 3 - rows.length;
+    const silent = [...drafting.values()].every((at) => Date.now() - at >= LIMIT.silent);
+    if (short && silent && drafting.size < 2 && rounds < 3 && left() > 25_000) {
+      const p: Promise<void> = draft(drafting.size).then((c) => { t1 ||= Date.now(); queue.push(...c); }, (e) => { lost.push(`drafts: ${(e as Error).message.slice(0, 60)}`); }).finally(() => { drafting.delete(p); });
+      drafting.set(p, Date.now());
       rounds++;
-      more = draft().then((c) => { queue.push(...c); }, (e) => { lost.push(`drafts: ${(e as Error).message.slice(0, 60)}`); }).finally(() => { more = null; });
     }
-    if (!running.size && !more) break;
+    if (!running.size && !drafting.size) break;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const next = Math.min(left(), ...[...running.values()].map((r) => r.at + LIMIT.slow - Date.now()).filter((ms) => ms > 0));
-    await Promise.race([...running.keys(), ...(more ? [more] : []), new Promise<void>((ok) => { timer = setTimeout(ok, Math.max(50, next)); })]);
+    const next = Math.min(left(), ...[...[...running.values()].map((r) => r.at + LIMIT.slow - Date.now()), ...[...drafting.values()].map((at) => at + LIMIT.silent - Date.now())].filter((ms) => ms > 0));
+    await Promise.race([...running.keys(), ...drafting.keys(), new Promise<void>((ok) => { timer = setTimeout(ok, Math.max(50, next)); })]);
     clearTimeout(timer);
     if (signal.aborted) break;
   }
   end.abort();
   signal.throwIfAborted();
+  t1 ||= Date.now();
   const trace = `drafts ${drafts.length} in ${rounds}, ideas ${rows.length}, ${((t1 - t0) / 1000).toFixed(0)}+${((Date.now() - t1) / 1000).toFixed(0)}s${lost.length ? `, lost: ${lost.join("; ")}` : ""}`;
   if (!rows.length) throw new Error(`nothing usable, ${trace}`);
   return { rows: rows.map((r, i) => ({ ...r, idea: { ...r.idea, id: `${r.idea.id}${i}` } })), provider: rows[0].provider, trace };
