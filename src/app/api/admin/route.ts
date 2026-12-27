@@ -1,10 +1,12 @@
+import { PERIODS } from "@/lib/admin";
 import { overview } from "@/server/activity";
 import { checkOrigin, clientIp, handle, readJson } from "@/server/auth";
 import { ownerSignIn, ownerSignOut, requireOwner } from "@/server/owner";
 
-export const GET = handle(async () => {
+export const GET = handle(async (req: Request) => {
   await requireOwner();
-  return Response.json(await overview(), { headers: { "cache-control": "no-store" } });
+  const days = Number(new URL(req.url).searchParams.get("days"));
+  return Response.json(await overview(PERIODS.find((p) => p === days) ?? 30), { headers: { "cache-control": "no-store" } });
 });
 
 export const POST = handle(async (req: Request) => {
