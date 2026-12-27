@@ -88,8 +88,8 @@ const bank = CORES.map((c) => stems(`${c.title[1]}. ${c.hook[1]}`));
 const GIVEN = 0.5;
 /** A draft this close to an example from the prompt was copied from it. */
 const COPIED = 0.3;
-/** Different drafts can end up as the same card, so finished titles are compared too. */
-const SAME_TITLE = 0.75;
+/** Different drafts can end up as the same card, so finished titles are compared too: nearly all words of both must match, not just those of the shorter one. */
+const sameTitle = (a: Set<string>, b: Set<string>) => [...a].filter((w) => b.has(w)).length >= 0.75 * Math.max(a.size, b.size, 1);
 
 /** Concepts that are neither ordinary, nor already given to anyone, nor copies of the bank or of each other. */
 export function freshConcepts(all: Concept[], given: Set<string>[]) {
@@ -123,7 +123,7 @@ export function varied(all: Concept[]) {
 export function twins(a: NicheIdea, b: NicheIdea, own: Set<string> = new Set()) {
   const about = (...parts: string[]) => new Set([...stems(parts.join(" "))].filter((w) => !own.has(w)));
   // Two cards with nearly the same title look like one idea, whatever is inside.
-  if (similarity(stems(a.title), stems(b.title)) >= TOO_CLOSE) return true;
+  if (sameTitle(stems(a.title), stems(b.title))) return true;
   return similarity(about(a.title, a.hook), about(b.title, b.hook)) >= 0.35 || similarity(about(a.title, a.hook, ...a.firstSteps), about(b.title, b.hook, ...b.firstSteps)) >= 0.3;
 }
 
@@ -211,7 +211,7 @@ async function aiIdeas(x: NicheInput, given: Awaited<ReturnType<typeof givenIdea
       const first = !typed && !!want;
       if (first) typed = true;
       const p: Promise<void> = develop(c, first ? want : undefined, late ? 1 : 0).then(
-        (r) => { if (rows.some((o) => twins(o.idea, r.idea, own))) lost.push("twin"); else if (given.titles.some((t) => similarity(stems(r.idea.title), t) >= SAME_TITLE)) lost.push("given"); else if (rows.length < 3) rows.push(r); },
+        (r) => { if (rows.some((o) => twins(o.idea, r.idea, own))) lost.push("twin"); else if (given.titles.some((t) => sameTitle(stems(r.idea.title), t))) lost.push(`given "${r.idea.title.slice(0, 50)}"`); else if (rows.length < 3) rows.push(r); },
         (e) => { lost.push((e as Error).message); if (first) typed = false; },
       ).finally(() => { running.delete(p); });
       running.set(p, { at: Date.now() });
