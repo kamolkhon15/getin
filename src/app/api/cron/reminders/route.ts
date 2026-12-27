@@ -7,7 +7,7 @@ import { sendDueReminders, tick } from "@/server/push";
 export const maxDuration = 60;
 
 /**
- * Called on a schedule (vercel.json once a day, .github/workflows/reminders.yml every hour).
+ * Called on a schedule (vercel.json at 15:00–22:00 in Tashkent, .github/workflows/reminders.yml whenever GitHub gets to it).
  * With CRON_SECRET set it needs "Authorization: Bearer <secret>". Without one it still works, but at most every 10 minutes.
  */
 export const GET = handle(async (req: Request) => {

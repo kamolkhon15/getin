@@ -110,3 +110,49 @@ export function mergeSnapshots(server: Snapshot, mine: Snapshot): Snapshot {
     },
   };
 }
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+/** What tells list items apart; undefined when they have no usable key. */
+const itemKey = (v: unknown): string | undefined => {
+  if (typeof v === "string") return v;
+  if (!isObj(v)) return undefined;
+  const k = v.id ?? v.universityId ?? v.type;
+  return typeof k === "string" ? k : undefined;
+};
+
+/** Repeats on `theirs` exactly what changed between `base` and `mine`, removals included. */
+function replay(base: unknown, mine: unknown, theirs: unknown): unknown {
+  if (same(base, mine)) return theirs;
+  if (same(base, theirs)) return mine;
+  if (isObj(base) && isObj(mine) && isObj(theirs)) {
+    const out = { ...theirs };
+    for (const k of new Set([...Object.keys(base), ...Object.keys(mine)])) {
+      const v = replay(base[k], mine[k], theirs[k]);
+      if (v === undefined) delete out[k]; else out[k] = v;
+    }
+    return out;
+  }
+  if (Array.isArray(mine) && Array.isArray(theirs)) {
+    const old = Array.isArray(base) ? base : [];
+    const keyed = (l: unknown[]) => { const ks = l.map(itemKey); return ks.every((k) => k !== undefined) && new Set(ks).size === ks.length ? new Map(l.map((x, i) => [ks[i]!, x])) : null; };
+    const [b, m, t] = [keyed(old), keyed(mine), keyed(theirs)];
+    if (!b || !m || !t) return mine;
+    for (const k of b.keys()) if (!m.has(k)) t.delete(k);
+    for (const [k, v] of m) if (!b.has(k) || !same(b.get(k), v)) t.set(k, b.has(k) && t.has(k) ? replay(b.get(k), v, t.get(k)) : v);
+    return [...t.values()];
+  }
+  return mine;
+}
+
+/**
+ * The student changed something after the page opened but before the account's state arrived.
+ * `base` is what the page opened with, so only the new edits go on top of the server's state.
+ */
+export const rebaseSnapshot = (base: Snapshot, mine: Snapshot, server: Snapshot) => normSnapshot(replay(base, mine, server));
+
+/** Did the student change anything? Notes the app writes by itself (offered tasks, readiness history) don't count. */
+export const editedSince = (base: Snapshot, now: Snapshot) => {
+  const own = (s: Snapshot) => [s.profile, s.done, s.compare, { ...s.extra, offered: null, history: null }];
+  return !same(own(base), own(now));
+};
