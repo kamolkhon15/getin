@@ -4,7 +4,10 @@ import { hashToken, newToken, newUserId, createSession } from "./auth";
 import { one, q } from "./db";
 
 /** "Sign in with Google": OAuth code flow with PKCE, entirely on the server. Off until both keys are set (see README). */
-export const googleConfigured = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+const clientId = () => (process.env.GOOGLE_CLIENT_ID ?? "").trim();
+const clientSecret = () => (process.env.GOOGLE_CLIENT_SECRET ?? "").trim();
+/** The ID is public and goes into the address of Google's page, so a secret pasted there by mistake must never be used. */
+export const googleConfigured = () => !!clientId() && !!clientSecret() && !clientId().startsWith("GOCSPX-");
 
 const FLOW = "getin_google";
 export interface Flow { state: string; verifier: string; nonce: string; next: string; accepted: boolean; minor: boolean; version: string }
@@ -19,7 +22,7 @@ export async function startFlow(site: string, o: Pick<Flow, "next" | "accepted" 
   await setTemp(FLOW, JSON.stringify(f));
   const u = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   u.search = new URLSearchParams({
-    client_id: process.env.GOOGLE_CLIENT_ID!, redirect_uri: `${site}/api/auth/google/callback`, response_type: "code", scope: "openid email profile",
+    client_id: clientId(), redirect_uri: `${site}/api/auth/google/callback`, response_type: "code", scope: "openid email profile",
     state: f.state, nonce: f.nonce, code_challenge: createHash("sha256").update(f.verifier).digest("base64url"), code_challenge_method: "S256",
     prompt: "select_account", hl: locale,
   }).toString();
@@ -42,12 +45,14 @@ export async function takeFlow(): Promise<Flow | null> {
 export async function exchange(code: string, site: string, f: Flow): Promise<GoogleUser> {
   const r = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, signal: AbortSignal.timeout(10_000),
-    body: new URLSearchParams({ code, client_id: process.env.GOOGLE_CLIENT_ID!, client_secret: process.env.GOOGLE_CLIENT_SECRET!, redirect_uri: `${site}/api/auth/google/callback`, grant_type: "authorization_code", code_verifier: f.verifier }),
+    body: new URLSearchParams({ code, client_id: clientId(), client_secret: clientSecret(), redirect_uri: `${site}/api/auth/google/callback`, grant_type: "authorization_code", code_verifier: f.verifier }),
   });
   const data = (await r.json().catch(() => ({}))) as { id_token?: string; error?: string };
+  // Says what is wrong with the key without printing it.
+  if (data.error === "invalid_client") console.error("GOOGLE_CLIENT_SECRET refused:", clientSecret().startsWith("GOCSPX-") ? "right shape, but not a secret of this client (or not active yet)" : clientSecret().endsWith(".googleusercontent.com") ? "it holds the client ID" : "it does not look like a Google secret");
   if (!r.ok || !data.id_token) throw new Error(`google token ${r.status} ${data.error ?? ""}`);
   const c = JSON.parse(Buffer.from(data.id_token.split(".")[1] ?? "", "base64url").toString("utf8")) as Record<string, unknown>;
-  const ok = (c.iss === "https://accounts.google.com" || c.iss === "accounts.google.com") && c.aud === process.env.GOOGLE_CLIENT_ID && c.nonce === f.nonce && Number(c.exp) * 1000 > Date.now() && typeof c.sub === "string";
+  const ok = (c.iss === "https://accounts.google.com" || c.iss === "accounts.google.com") && c.aud === clientId() && c.nonce === f.nonce && Number(c.exp) * 1000 > Date.now() && typeof c.sub === "string";
   if (!ok) throw new Error("google token claims do not match");
   if (typeof c.email !== "string" || c.email_verified !== true) throw new Error("google email is not verified");
   return { sub: c.sub as string, email: c.email.trim().toLowerCase(), name: String(c.name ?? "").trim().slice(0, 80) };
