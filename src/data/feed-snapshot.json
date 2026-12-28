@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-28T04:56:14.153Z",
+ "updatedAt": "2026-12-28T15:40:32.131Z",
  "events": [
   {
    "id": "tg-t-me-startupchoyxona-4088",
@@ -32,6 +32,40 @@
    "gives": {
     "ru": "Призовое место в Honors",
     "en": "A placing for Honors"
+   }
+  },
+  {
+   "id": "tg-t-me-startupchoyxona-4091",
+   "via": "tg",
+   "source": "startupchoyxona",
+   "postUrl": "https://t.me/startupchoyxona/4091",
+   "published": "2026-12-28T06:13:41+00:00",
+   "image": "https://cdn4.telesco.pe/file/oqh5n5hnHvC47uAoxnjB0zMwmLnX85lD3tC7Daj28lxejkbv5BtrazLMC7OcCzIYJgz8mKVpL7ER--VHxJhOKybUn8J7Iw3b9RyTsUdPkdA-_vxORkmEvWhhvSdSRz4-l5NCTDSGCYglUbBo6SMBkcX8FzqLwQtcYqHPaKuKj8sWIAzmOTyGeQ1oW3gfKYnPge-ImR71OLozutp_fBGG97p_Krn1VgYlmlwMs9T2Bb8ED0sKrbahgdXefmRPAfnw5D-ntduAV4nv2o3kA7LZsleNkSxCsX7TwCaEgV7FbklZvl3T8uCjFC46Jsa6Zx9ZDejf2TcuVMGQX17CByORbg.jpg",
+   "city": "online",
+   "kind": "program",
+   "title": "Онлайн-соревнование по программированию «Codeforces Good Bye 2026»",
+   "org": {
+    "ru": "Telegram · @startupchoyxona",
+    "en": "Telegram · @startupchoyxona"
+   },
+   "desc": {
+    "ru": "Уже завтра, 29 декабря, на платформе Codeforces пройдёт заключительное соревнование по спортивному программированию в 2026 году. К участию приглашаются программисты с любым уровнем подготовки. На данный момент зарегистрировались уже более 17 000 человек.…",
+    "en": "Уже завтра, 29 декабря, на платформе Codeforces пройдёт заключительное соревнование по спортивному программированию в 2026 году. К участию приглашаются программисты с любым уровнем подготовки. На данный момент зарегистрировались уже более 17 000 человек.…"
+   },
+   "date": "2026-12-29",
+   "ages": {
+    "ru": "Школьники и студенты",
+    "en": "Students"
+   },
+   "cost": "unknown",
+   "fields": [
+    "cs",
+    "econ"
+   ],
+   "url": "https://codeforces.com/contests/2301",
+   "gives": {
+    "ru": "Программа или грант, который выделит заявку",
+    "en": "A program or grant that makes the application stand out"
    }
   },
   {
@@ -73,7 +107,7 @@
    "source": "joinyouthuz",
    "postUrl": "https://t.me/joinyouthuz/2535",
    "published": "2026-12-22T06:54:59+00:00",
-   "image": "https://cdn4.telesco.pe/file/EHv0MPbV4DO4Eftfyu-5_H-khNalEWI-CoaH5OpaWrIApbMYxYh042dcPms8PpLHqX11XOjALNPBt-WO5W9v14xH-l25HPzBp2BMHryhJUkVxcTyIXowFA1yhl6too9CytUjI2cBcPx9yKKLLa8KchmBa9XfvnDdUl_GiNTstAhd5MLC6YYzUresRoUQZhIhSDlAKl2ei2qB4U5m5rFa1xkGzZREe_nvyT2KfDimh_61XUESmpsnLc9U_S8cPdHU0efsZrrurp6x7Xfyvux6JO5FfjrthALnaTqL0dI7XS-xygQEMyFNOOTbD8tpQPni-efPQE1zOXgKNeLmztxvgw.jpg",
+   "image": "https://cdn4.telesco.pe/file/E8dV3Np-mx3gh5ukXAQuHCn4dQgsiizTe4zkd-Ral938xbSz1PnDbs_2VtghgoYjuDd13e0D8xYr5uwsma3KafJo7oMiPOGPeZaSgPxA66zCMPCftcwsAaWKUT8Le7x4Xf0me1eHipRXHDhmqGHHruZXQ37XP2qjoL3bVFQusJ2VFUG6EOJDaWqhFl-RisYhv39z3i09lR0_AojDSLUJcorI53rIWqjsAuMnLqERfbN46tRuVxCXBQ6ctsVXxafqY_IKJEPTetT3pFhiJD2l-wAH3PbIuJpZc2PMPES0b1KrdNiC4yY4oAFByWAZFAdUmNcLyfkPiNs56O5R8pVdEg.jpg",
    "city": "world",
    "kind": "program",
    "title": "OECD Paid Internship Program",
@@ -108,7 +142,7 @@
    "source": "jasa_project",
    "postUrl": "https://t.me/jasa_project/1836",
    "published": "2026-12-22T16:03:57+00:00",
-   "image": "https://cdn4.telesco.pe/file/o7RsRO9Ji8wUUZC2_PPf1K9rkE6vu8FN36aRlOZPb1HeWazXouS_Oc9SCys36HfganOf4IEA-8drnGGNaoVId5p48-Qbh9tTwAgPmisMWtxywYzjohcnZPB7zp9dSSzNXoJH1kxmTUbDRKOXYXsHegAMAvs8WYU_J68VSC8M_pj1LRRAim4h9lcRI7_F483c_UItnFrmognXLJE4T9U_em3Guo33S32S8_0n3GwonO9u0mksaCNo36GtYm__X23cY9rVsdGqDCq31ptqfDYXO72jNpfVltAWMGw90pdHy6PHB--SiUc8nfDGtE-F6HImR2YkN1wY6WIjtGup9OVZHA.jpg",
+   "image": "https://cdn4.telesco.pe/file/nKEEXRwJdojger4ld1jwEJzRP5LWPBxhXIaRdGdqnS3vyzfUwOHa8NVeL2MB1oONo3fO9FuFNjHgPQKo5IXtb2K_GBBKJ8hgMto9mFPZVff0JPIb5r1udq3PppOa5CA41n54UHtNoy3UN-buF5rxlepyl_VqFIUoOy--EkXEY85PpSDrqxbyqzw6KB-0LeG_3-KyBDgkT5vKpGxdgTyZ9Kw6zVTrawBHQ50RAvEaDukJsFjMc8LSXtF_YFjvJNZfjUfjQsXF8zHedNHMmUMzPZXXYjYowGaaOqW-e6zyrrmmQGnfOgRhqKHsSnINLrrv3TkK85VUVMZS_xcI_KVo2A.jpg",
    "city": "online",
    "kind": "program",
    "title": "Хочешь на YYGS, LaunchX, Summer Science Program или другую международную программу этим летом?",
@@ -144,7 +178,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4085",
    "published": "2026-12-26T07:31:34+00:00",
-   "image": "https://cdn4.telesco.pe/file/DVDJBeGdvhhStQPAThLGKiEea1NlFGE_l1fXxmLq31Z1RkoTO4iYvoHVbO8lHu3wmiLR2lVYtwSRYE6Q3VrDFQ-imu6K3XeF0XzfD-_hzWwfs_bOeVjvp4EOJ3s_SrYleiYfofUlAeBOpFLeCNXNWOlyCS6lDUFgqYnNxHQdvixG6UHpZRaaUZ9inFRqEKOlujkBSNCenuXpl2EzNBRpqyTATBNLOFRhRzAy5sXhq9pes3ckJcWj4AdFa1jbqNw9T81bortSP8nBtWO7jL-DwYs_TAeflMfN4Fmh9yXn06NP1evLZ4EB-5ExMYh0rgT0rhMeoZKlA1X7OStDBeVtxw.jpg",
+   "image": "https://cdn4.telesco.pe/file/hXtlXfgplNl-Dovn-Pmd65VwmlS8sALF1UrGaqw4eZKNaEkGeHJ6KmoSpc75memdgxUoTGW2_Hua7k90jQfyb4iOYl8fA_NrPG3KscwPbzWMFCsq8KcfX97eBByJ4MDrOgQbaUQQBEE-Q-TzDgajm2XrmOd3Crq39Ftu9tNmjbSQxi6Uj6Jpc17Pt5H3yi89sXqIZ9avnDT9Euf5dJ1OJrhAnoLkusnWL1Y-cDOr2Og7P3ohRzymAujwi1e3uvOTBh3SFURK-94BxEB6CWWjgjx80sN6hFMKcyxElT24DBoEhBQRWlov2ILWXP2XA9xMkL7EhiU82ggmw9JRdZ9PXg.jpg",
    "city": "online",
    "kind": "hackathon",
    "title": "Открыта регистрация на международный онлайн-хакатон GENESIS 2027 с призовым фондом $4 000",
@@ -180,7 +214,7 @@
    "source": "muncentralasia",
    "postUrl": "https://t.me/muncentralasia/396",
    "published": "2026-12-27T09:57:49+00:00",
-   "image": "https://cdn4.telesco.pe/file/D5_yEpyhlr1NxkHO5wUiaRRhYbgvoKoXx2ayjwTujzMKRmBtxbuQRfwoabqRqNy8vSVpGTKSnUYYcG-eQzj0Ii0h5xPGJBxf6JdYKVEe87n1uSDSpaMgHnucKfrVXgHgRJ2UffHQMg6bhBPkd0ZTIwNXs4J8meTXasviR6ncQ5VuMTBG1Y2SFnnBIOPyyslt1k1u_0b-Yopg3f4-WWaetNgNR1bALXSn96FxXHXEDnMdF4f7vhF9RUToDNbE9v5M0UpMuv9nJhdokDY45WUPrxMXbVwCiyMWxKXiwjmwr0wF6hBN3YWiC2TrZLR9ovL4vJVNLiMVx4TulHZxGunmEg.jpg",
+   "image": "https://cdn4.telesco.pe/file/In_5JmbvFE0IMV7U6Wf2-8eV2RXAxCauS7hjwv7XlD8GkSQZbPJe_weV3N0zoEOcV96HHYuuR2zPqpt04axRjPaGU2neCYVPAgdb6c58U2ymdynNt_9KfZrOeeHtw1SuZR3KSfpiXoWkybt7g7-2wMXtknwHgqTRzqLQGndqxcdaub6KHpRxBfAuricPbUUEzmqlP2QlRGpahbI_1S07z-nQwu26l-3-5MplopL2cvCMA5SI0Y4Ah3bN7Cr8wZrqUu_F08pxw5KK1WrpQENfpPuVnHcAidGoiieCmXk0b_-_NA5xU3iWMrmEwjyPvIO8ISasBmy_N_5rgSdGXDpU8g.jpg",
    "city": "world",
    "kind": "mun",
    "title": "YAKUBOV'S MUN 2027 — REGISTRATION OPEN!",
@@ -213,7 +247,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4047",
    "published": "2026-12-15T08:30:57+00:00",
-   "image": "https://cdn4.telesco.pe/file/nyeQRwHA_B4TVLaSum17Hpm2KohAze73e6saljjaeGJbHTApR_qmkbv0yMtlLIdKiamQl5kPgR_GARMPohdQHtp4dRaX984IC_bKge7tP2hXHuEohTtiNj7EsGx1FJwmbIT93Fmr1EcCW9cTDcfL3K_tya1U9RsFc1SI0ErR4WkWTpb2LMDOVAau594KLo6TC8MzLO7gw7dRqNbiFtqGt8Vxcfpmtx2BNnhGZwR88JjOX3PiP6PQHobMpaob6lP8QW3rF6A1Ud0IFmHxjMFzSGe6YMKGCONc146Y3griiKF4G2wbnF5OGEocAP30eSrxujvpbECyNwSFHZeJk74hMw.jpg",
+   "image": "https://cdn4.telesco.pe/file/u_gvKAIPIN52FmiUXDcQgB2S94oKsM7oWMU9eh-5XJdfK3Ovcwee3VfNJ1S66kHYm-Bw-Le7LVpxmeb6FHapPZleCyqVthLxm-glAJfaOrcbh7htqgUHYEgXDA76jUAU4hAu_q867xNRjPTTMqvNXS1J9dhy-w5BzeL9bFXV1VKNV_yuq2mV2wPFU1cns0NsvPiHQau6ncswomY_OQ-_4BR7kFnZ6oaB72aYarhHiEkZg8RlYSghztnWObfdOTS46NoqY_jl-BQzfJ4TI0MKGeZx2SaaSQQZFdQEcLVZ93KrtCKVBK_6sx7PPrKG6uIryE8f6zkn3MfjhXtwZ_ICig.jpg",
    "city": "tashkent",
    "kind": "program",
    "title": "Центробанк Узбекистана и Plug and Play запускают инкубатор для финтех-стартапов",
@@ -317,7 +351,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4071",
    "published": "2026-12-22T08:48:51+00:00",
-   "image": "https://cdn4.telesco.pe/file/vdMDHrVbiU0Dt-TAGzRfdMfXOpaW0j_2G6EPBxzgJPaqWsqY5pcMLrarvFtRmYq2WpXfvvE07ZeVsGJK-8ydm-dmG3rMkJzLiuf9tu5AfzbM8m8yUpaD8dsVN4PgYXxgka7esMM6grv4BQf4ewjbgr84KneS3dk9DojM6O6gI2EAcOtb5MAU0qgCAHX8N3Ya7sYbq0QooZPInmB3ZqHCPJAQN8yxUUQRDsAabB-4z2RkDz6R5rwupoypRKBHkI1Fv9Ev-r63dKcrQo3B8fxnrvd1uOYHCl8haRX9O9JNIsQ63pGfXJRKrQ9vpnA2QEm7QNxLf2lBVuASqRsWpyOX2A.jpg",
+   "image": "https://cdn4.telesco.pe/file/p7H86A2lGzFMCrGLHytz838zaZkjTvZGDIKu887LGYZyOLjSIs78dYsbEBez_mduoVz3JXncGZBWIDejUGqpAlIZYYARi0VnFEaGcJpx28YYTZ4YIAVjouK9zY8XVUj4s1zgIj3CfV7Z2SXQ4KQSwvnVYVkO75fhO4TXgn2mA01jg_PiKBivxEDehES92zYeIHtJKfDBjZt2TLh7YxwX0HqWVEEYBRyLP4GW4RD3s2hLD_hIUbxGCTJf2Q-RYDkpS7vMTAd45xqiUGYnhJTX3qOWlSYiEFLl6IHilnMMirGbTBWMVzw1rcsORX6a6ms6ZP8YQd6SlaX7MJCVPMKWoQ.jpg",
    "city": "world",
    "kind": "competition",
    "title": "В Казахстане открыт приём заявок на конкурс женских стартапов с призовым фондом 10 млн тенге",
@@ -353,7 +387,7 @@
    "source": "muncentralasia",
    "postUrl": "https://t.me/muncentralasia/385",
    "published": "2026-12-04T16:49:16+00:00",
-   "image": "https://cdn4.telesco.pe/file/augYUdDWQMWl99a6obrmNIMZoplU3KAQOWBOge7--nJXTAB9wRKYg9uUl3GLM98JJ8n5i0ldoAQNo-DQ9CKExMDptXmjXeuRLyFRNJM8VQI2yMZNEj0FYfsBjRII6QqHqJyyDy2tnP2xkv_OW2JstJmWsNLpsdv2pDGcyR-dTx1iNzuw7BGUMzqkKAw53Na0HkzyHZZydkJUZXtWfgdNcYUsEDNGzb4jn2Is4aqYWWD7DsDI65ueE1dhNGIswq45rTkuiim99dJYqblvaXXNSTBjnpKSdv5EDmCCOfkDv4Dkshk6C6qr4zt_N9w4jrPn8DAI45ySEr8bstqPSFySvw.jpg",
+   "image": "https://cdn4.telesco.pe/file/XLaQ0uAKUzHqI8ROnPHUvo0dYnQzYRWHCE89FjCbKTDnDLq3n13Qb91i5Ti90dv9VDkrSWAdyky97T6ZC2wozMdUZq3YdYWhw7XJaUjzR1N1G3YbeSHiqjw14SaPKj6kR7-CGrUx9MuWbG4AB05ieVdz3pDnkvCXV15wLT-9x339jZD5bb6i3kCgJ7luwXJQ4HBGBsLTutxLy5yBzzC2Cjyj1fXCtg7JPHlGHbKGTcWUqH2ssBY9LAP755XBvdX7Wh9u0KSHhZf4HTBWbMHEdCdc7mQzyswnNG80tZ60zePIsTX6Yz4mJOU9sE4fXgLYDiJ5psqX2R9SUNqycT_7Lg.jpg",
    "city": "tashkent",
    "kind": "mun",
    "title": "SEHRIYO MUN ’27 — REGISTRATION IS OPEN!",
@@ -455,7 +489,7 @@
    "source": "thinkstepp",
    "postUrl": "https://t.me/thinkstepp/559",
    "published": "2026-12-21T14:55:48+00:00",
-   "image": "https://cdn4.telesco.pe/file/BjUH6JDTkWmWEglUAbl4VdltSvOi3pZjOiho1ZbFM7b8iZWSKI5NZ9NwO8RB4cnSjITXvYma85mGhH2ymM7PcRGW-5cZzQYri6FafH13PNAQieyOmbP6EB9iw8-zjDZGOQ-PCHZEgYxymVL5XSFr0AP8Ufg194McylW9LAgiBUzIxbRh0qltxAbVuETBnXDPpchjdPQ7NQ7lnBJ-Ua6jQ2twZB7lxvQYHjH98n-LZpkKwhkDHZg2BEfmOeeVaN1bvN44P9RKEqXhWrSoT_4lxAmTuBYaPiJnHiQO22l-aHmALYKDm1GT0UNpPOjRH6iMAXOmvPIKrBcVmPk1IVYtPw.jpg",
+   "image": "https://cdn4.telesco.pe/file/iXSRG0ekt92_43X8RNYjBHso5EmUxhPFJXBTH3s64pJigIcJg2GO3zV7c1av-t6e6HpUkKu73I6NDJfRVMUasuK12i3Iridc5ue6HvEaD3P7Yoe03Pl9xBSE6d9l4bKzFKyo1IIyZuy74XkEf6eNMPgNw_yh5U1XBck3qC09Ry0S2jpauRsRV7ny7G2fAK6VnO201JXMTrWZmI1zzNngl-LrMLLfoVSALZUgLUwbS8B46E6Z0wLvm2kIyqkj_0ZIv_ZAeJ3s_wyB9kmiuTqDT4ZBizBNJScMo_RNj2LNeNTh1t6RxBNRch8HuK1WvstJQQX6P5MQwP4LMC-uBeKCsA.jpg",
    "city": "world",
    "kind": "program",
    "title": "Leaders of Tomorrow needs someone like YOU",
@@ -488,7 +522,7 @@
    "source": "thinkstepp",
    "postUrl": "https://t.me/thinkstepp/561",
    "published": "2026-12-22T15:55:19+00:00",
-   "image": "https://cdn4.telesco.pe/file/ZopZxEBdhwo9hDVWaC29eWzSfRB2MDq5eKVc-neg3qcDXVlwNNhSkyh15tndg46gU-Iy5v8V3z-qGasC2z05Gnh7G84X3c0SeQLp7TrWgTkIfRA6c2mg4WFXFYRqALbrRCRLt-Nt9wz70LPouT2ISfYjS36lZ_RKK6U-ZLjm5hDnKSNowskskQ-sb_K387krKdMkyaFeNi0-QSUgrkRfTeO6yaZfW7CMzw79ywy3fCLhykKgjmnnqfzBpz7M5JWbFHI2bvz1zr5S_cpkt-AK0AUsQRC0v-BK9peizloxtAEgyNz35g-_avKKiNLe4GzRo_oEDmijO9HpxX3IyV9uPg.jpg",
+   "image": "https://cdn4.telesco.pe/file/AHDomeicTwbbXQ_-h13gtLVbJoAf49MfpRoM69RnRMnigCnfwnClXk9gjjnELawAtHeiM9q9M34RjYHDQsBHqWFP-HwqUx_dJOEgBDryPns5auelIWjcuTk4EQh3sxfa5fA2LjFmgtxx6lsV1F1oH5QtFQQjy4DrUuzt0RQl0wbxlrd35n2UuRb2cCUI65dWdMYEp5VY0U2Eh3KxEqVZiKLS4wdgs23R7NKoE0j1Skr_Z3rfmOVH-Qpia8UViYx8S_s6CkaOv4ZgthVlYsn5EmIqxaXZlYv4yBgPj0ldlO-BjWYgkFuy2UjsRptLpbYgspVw4lofAmzzzMSktteC-A.jpg",
    "city": "online",
    "kind": "competition",
    "title": "Essay Prize от Yale Review of International Studies x Lumiere Education: конкурс эссе по международным…",
@@ -523,7 +557,7 @@
    "source": "muncentralasia",
    "postUrl": "https://t.me/muncentralasia/392",
    "published": "2026-12-22T11:34:08+00:00",
-   "image": "https://cdn4.telesco.pe/file/H3S6aUeREo_lsmxdVnaj2KNrgBWWIZm2sBLeR1iLDVscRWJlAiBrb8Scay3d8xt7r4No98ucVplI2DPMSKVDNDNPZKBSRiEcsN_aBwDkUsuM8IEBa1tlMTbH6b44twEYzTlw6HFrtsuZ-G3tpflt1SuUT6hSmYGtGXNNb2rVeUWJ75VSYCK9kptXMF8i1012zwvX0rEbxim1Dj1FMZx3Cn44DTJDRMi1EjD_MLdaAELn3PQXUICytUQxx8XKarraT6dV37CzONqKE01I71fz7CE-lUfa5E0Ru-NbuDUCdaCfQ3AFd2GGNQFLyvcbWA1TVPkkOGVGJyqBBP-akqSDGg.jpg",
+   "image": "https://cdn4.telesco.pe/file/GjmwWwkei2QCSqz-kxyJiptJrl0Q-rvVmpaaMv5NALMo7n_n2GdwrM6pyOWFegujKuXw1mABVCUxAODLQ-owwH7bb9TxBJq-kHdJF1UpS-sLA8XOjw4yF4HmvMew-naZRjhcjGeZQKAJTgaMSaoTJR1qVg1YFJqvKJT1qilQy7WM6XqRvWinY5-NvD8IPMz6ISwbVlyH69cHx3j35YSxvkCZ3hem905zSdEYHSDfFAck0-NabXOgfUytFvtcYMCEcDt08mSG-DifCYh7nhEPKYdmRRXfhU2wBSPLvCHJ9g9lMDc1ylf4tttIeharLmAwdPVCKz3rtDWTcFDoERCzUQ.jpg",
    "city": "tashkent",
    "kind": "mun",
    "title": "TS MUN REGISTRATION IS NOW OPEN!",
@@ -624,7 +658,7 @@
    "source": "thinkstepp",
    "postUrl": "https://t.me/thinkstepp/550",
    "published": "2026-11-21T14:00:18+00:00",
-   "image": "https://cdn4.telesco.pe/file/Q9uj_R_c9PWk0hRWdTf8tazNPBHYe6Jjq_vunl8SIok-A-VSVZcOGQrZeuHjbINdpGel7s8Jk0_K7LQgiGLkdfdl4Q2P03LAGo5P784IeUl4DZANIhf8JayAC0cHEIzf7pS9J7gHp0CB_P-OTMGrBRZV1i6fWBJJrt-n7cWpPeeWBCbm6fUdJXAgT6M1rDgECjunFlL_7jgh__--1-PpjRQiRRMB9ouPx8UMHjE7yVf4tSjzB_GMFpohtEC32c1NnNWCuVRkfmT2k0VIGpCDnd3cuMq_5yBK0B4HlPn_8ZT0l2gcE77ybJU3yd6W8gWMJ8z63yJtzInYSfgX-El9QQ.jpg",
+   "image": "https://cdn4.telesco.pe/file/JBEsa0WKuYj8TmXMEvW4x8ZAxTNJWVR0gYN7lu9H9IVOjxeNIa2A9tI7_9SKWgyLY3XhHNarqhEgyXKvJBzy9wQHbZhoGnmolmbcnAfjcxberlrVfL0xFnt_9lEj2QYX4hQh4VxWA_E6KGg7QmUNsqeJKpCbVL_-fYarofFQ3IjB7D8AFkZHQVxcmDXwKrBeul4ZkedNVYr4wnAwD4Yz8xHP_Fk6HzEZ0eOYHeu3q70MAHtM5611suoWzddGJRDVcVVGLj6CDFeWS-yqeY_NEdllnXDAwCGJHOxvohOt4hhbd1Vw6iO6lzDawZpwvOfxR927B7yp7SMPSAMutiSk7g.jpg",
    "city": "world",
    "kind": "talk",
    "title": "Youth Policy Board 2027–2028: открыт набор в молодежный совет World Food Forum",
@@ -657,8 +691,8 @@
    "name": "@startupchoyxona",
    "url": "https://t.me/s/startupchoyxona",
    "ok": true,
-   "posts": 21,
-   "found": 10
+   "posts": 22,
+   "found": 11
   },
   {
    "name": "@muncentralasia",
