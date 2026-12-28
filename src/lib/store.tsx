@@ -3,10 +3,9 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { getDict, type Dict } from "./i18n";
 import type { EssayDoc, Locale, NicheState, StudentProfile, TestType } from "./types";
-import { demoEssay, demoNiche } from "./demo";
 import { resetAI } from "./ai";
 import { dropDevice } from "./push";
-import { isLocale, setCurrentLocale, enOn, uzOn } from "./lang";
+import { isLocale, setCurrentLocale } from "./lang";
 import { READINESS_VERSION } from "./readiness";
 import type { Opportunity } from "@/data/events";
 import { emptyExtra, emptyProfile, hasProgress, mergeSnapshots, normExtra, normProfile, normSnapshot, editedSince, rebaseSnapshot } from "./snapshot";
@@ -68,67 +67,6 @@ export interface Extra {
 }
 export const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
-/** Sample student for demos and presentations. */
-export const demoProfile = (): StudentProfile => {
-  const year = new Date().getFullYear();
-  return {
-    name: uzOn() || enOn() ? "Aziz" : "Азиз",
-    country: "UZ",
-    grade: 10,
-    graduationYear: year + 2,
-    curriculum: "national",
-    gpa: 92,
-    nativeEnglish: false,
-    tests: [{ type: "IELTS", score: 7 }, { type: "SAT", score: 1450 }],
-    activities: [
-      { id: "a1", title: uzOn() ? "Fizika olimpiadasi" : enOn() ? "Physics olympiad" : "Олимпиада по физике", category: "olympiad", level: "city", hoursPerWeek: 3 },
-      { id: "a2", title: uzOn() ? "Maktab IT-klubi" : enOn() ? "School IT club" : "Школьный IT-клуб", category: "leadership", level: "school", hoursPerWeek: 2 },
-    ],
-    awards: [],
-    major: "cs",
-    needsFinancialAid: true,
-    hoursPerWeek: 8,
-    targets: [
-      { universityId: "harvard", tier: "dream" },
-      { universityId: "mit", tier: "dream" },
-      { universityId: "oxford", tier: "target" },
-      { universityId: "nus", tier: "safety" },
-    ],
-  };
-};
-
-/** Demo history: a few earlier test sittings so the progress charts have a story. Marked as example in the UI. */
-const demoExtra = (): Extra => {
-  const d = new Date();
-  const ago = (m: number) => today(new Date(d.getFullYear(), d.getMonth() - m, 12));
-  const days = (n: number) => today(new Date(d.getFullYear(), d.getMonth(), d.getDate() - n));
-  return {
-    ...emptyExtra(),
-    scoreLog: [
-      { id: "s1", test: "SAT", score: 1250, date: ago(8) },
-      { id: "s2", test: "SAT", score: 1340, date: ago(5) },
-      { id: "s3", test: "SAT", score: 1450, date: ago(1) },
-      { id: "i1", test: "IELTS", score: 6, date: ago(9) },
-      { id: "i2", test: "IELTS", score: 6.5, date: ago(4) },
-      { id: "i3", test: "IELTS", score: 7, date: ago(2) },
-    ],
-    history: [
-      { date: days(150), value: 14, v: READINESS_VERSION }, { date: days(120), value: 19, v: READINESS_VERSION }, { date: days(90), value: 25, v: READINESS_VERSION },
-      { date: days(60), value: 31, v: READINESS_VERSION }, { date: days(30), value: 36, v: READINESS_VERSION },
-    ],
-    tasksDone: {
-      [days(1)]: [`${days(1)}:sat:0`, `${days(1)}:project:0`], [days(2)]: [`${days(2)}:sat:1`, `${days(2)}:english:1`],
-      [days(3)]: [`${days(3)}:sat:2`], [days(4)]: [`${days(4)}:project:1`, `${days(4)}:activities:0`],
-      [days(5)]: [`${days(5)}:sat:3`], [days(6)]: [`${days(6)}:sat:4`, `${days(6)}:project:2`],
-    },
-    offered: Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [days(n), [`${days(n)}:sat:0`, `${days(n)}:essays:0`, `${days(n)}:english:1`, `${days(n)}:project:0`]])),
-    examDates: { SAT: "2027-03-06" },
-    niche: demoNiche(days(12)),
-    essays: [demoEssay(days(2))],
-    savedEvents: ["technovation", "timun"],
-  };
-};
-
 interface Ctx {
   locale: Locale;
   setLocale: (l: Locale) => void;
@@ -156,8 +94,6 @@ interface Ctx {
   exportData: () => string;
   importData: (json: string) => boolean;
   resetAll: () => void;
-  loadDemo: () => void;
-  isDemo: boolean;
   ready: boolean;
   /** Signed-in account (null for guests). Guests keep everything in this browser only. */
   user: AccountUser | null;
@@ -190,7 +126,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const realSite = () => !!document.querySelector('script[src*="/_next/"]');
 
 export interface AccountUser { id: string; email: string; name: string; /** False for accounts opened with Google. */ hasPassword?: boolean }
-export interface Snapshot { profile: StudentProfile | null; done: string[]; compare: string[]; extra: Extra; locale?: Locale; demo?: boolean }
+export interface Snapshot { profile: StudentProfile | null; done: string[]; compare: string[]; extra: Extra; locale?: Locale }
 
 async function api<T = Record<string, unknown>>(url: string, init?: RequestInit): Promise<{ ok: boolean; status: number; data: T }> {
   try {
@@ -212,7 +148,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [done, setDone] = useState<string[]>([]);
   const [compare, setCompare] = useState<string[]>([]);
   const [extra, setExtraState] = useState<Extra>(emptyExtra);
-  const [isDemo, setIsDemo] = useState(false);
   const [user, setUser] = useState<AccountUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
   /** False in the static preview (no backend): account features are hidden there. */
@@ -252,7 +187,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setDone(d.done);
     setCompare(d.compare);
     setExtraState(d.extra);
-    setIsDemo(!!d.demo);
     if (isLocale(d.locale)) setLocaleState(d.locale);
     latest.current = d;
     setStamp((n) => n + 1);
@@ -265,7 +199,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const read = (k: string): unknown => { try { return JSON.parse(store.get(k) ?? "null"); } catch { return null; } };
     const l = store.get(LOCALE_KEY);
     const ex = read(EXTRA_KEY);
-    const snap = normSnapshot({ profile: read(PROFILE_KEY), done: read(DONE_KEY), compare: read(COMPARE_KEY), extra: ex, demo: !!(ex as { demo?: boolean } | null)?.demo, locale: isLocale(l) ? l : undefined });
+    // Getin used to have a sample student. A browser where it is still open starts clean, and its data must never reach an account.
+    const sample = !!(ex as { demo?: boolean } | null)?.demo;
+    if (sample) store.del(SYNC_KEY);
+    const snap = normSnapshot({ ...(sample ? {} : { profile: read(PROFILE_KEY), done: read(DONE_KEY), extra: ex }), compare: read(COMPARE_KEY), locale: isLocale(l) ? l : undefined });
     if (!readMark()?.dirty) opened.current = { ...snap, locale: snap.locale ?? "ru" };
     // eslint-disable-next-line react-hooks/set-state-in-effect
     show(snap);
@@ -281,7 +218,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => { if (ready) { if (profile) store.set(PROFILE_KEY, JSON.stringify(profile)); else store.del(PROFILE_KEY); } }, [ready, profile]);
   useEffect(() => { if (ready) store.set(DONE_KEY, JSON.stringify(done)); }, [ready, done]);
   useEffect(() => { if (ready) store.set(COMPARE_KEY, JSON.stringify(compare)); }, [ready, compare]);
-  useEffect(() => { if (ready) store.set(EXTRA_KEY, JSON.stringify({ ...extra, demo: isDemo })); }, [ready, extra, isDemo]);
+  useEffect(() => { if (ready) store.set(EXTRA_KEY, JSON.stringify(extra)); }, [ready, extra]);
 
   /** Sends unsaved changes. One request at a time: overlapping saves would conflict with each other. */
   const push = useCallback(async (keepalive = false): Promise<void> => {
@@ -337,17 +274,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     rev.current = st.data.rev ?? 0;
     lastPull.current = Date.now();
     const server = st.data.data ? normSnapshot(st.data.data) : null;
-    // Guest data joins the account; the sample student and another account's data never do.
-    const guest = !m && !!local && !local.demo && hasProgress(local);
+    // Guest data joins the account; another account's data never does.
+    const guest = !m && !!local && hasProgress(local);
     const base = how === "open" ? opened.current : null;
     opened.current = null;
     setAccount(u);
-    if (server && mine && base && local && !local.demo) {
+    if (server && mine && base && local) {
       // Edits made while the answer was on its way go on top of the server's state.
       const next = rebaseSnapshot(base, local, server);
       dirty.current = JSON.stringify(next) !== JSON.stringify(server);
       if (dirty.current) show(next); else adopt(server);
-    } else if (server && mine && m.dirty && local && !local.demo) {
+    } else if (server && mine && m.dirty && local) {
       dirty.current = true;
       show(m.rev === rev.current ? local : mergeSnapshots(server, local));
     } else if (server && how === "sign-in" && guest && !hasProgress(server)) {
@@ -358,7 +295,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       adopt(server);
     } else {
       dirty.current = true;
-      show((mine || guest) && local && !local.demo ? local : { ...normSnapshot(null), locale: local?.locale });
+      show((mine || guest) && local ? local : { ...normSnapshot(null), locale: local?.locale });
     }
     mark();
     return true;
@@ -401,7 +338,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Any change while signed in is saved to the server (debounced).
   useEffect(() => {
     if (!ready) return;
-    latest.current = { profile, done, compare, extra, locale, demo: isDemo };
+    latest.current = { profile, done, compare, extra, locale };
     if (applying.current) { applying.current = false; return; }
     if (!authReady) {
       // The account isn't loaded yet. Remember that there is something to send, even if the page closes now.
@@ -419,7 +356,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     mark();
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => void push(), 1200);
-  }, [profile, done, compare, extra, locale, isDemo, user, ready, authReady, push, mark, stamp]);
+  }, [profile, done, compare, extra, locale, user, ready, authReady, push, mark, stamp]);
 
   // Leaving the page saves at once; coming back picks up changes from other devices.
   useEffect(() => {
@@ -459,9 +396,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   };
 
   const signUp = async (email: string, password: string, name: string, consent: { accepted: boolean; minor: boolean; version: string }) => {
-    const local: Snapshot = { profile, done, compare, extra, locale, demo: isDemo };
-    // A new account takes over what the guest did here, but not the sample student and not another account's data.
-    const carry = !isDemo && !readMark() && hasProgress(local);
+    const local: Snapshot = { profile, done, compare, extra, locale };
+    // A new account takes over what the guest did here, but not another account's data.
+    const carry = !readMark() && hasProgress(local);
     const r = await api<{ user?: AccountUser; error?: string; rev?: number }>("/api/auth/signup", {
       method: "POST",
       body: JSON.stringify({ email, password, name, acceptTerms: consent.accepted, minor: consent.minor, legalVersion: consent.version, state: carry ? local : undefined }),
@@ -575,7 +512,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (d?.app !== "getin") return false;
       const n = normSnapshot(d);
       if (!hasProgress(n)) return false;
-      show({ ...n, profile: normProfile(d.profile) ?? profile, extra: normExtra(d.extra), demo: false, locale });
+      show({ ...n, profile: normProfile(d.profile) ?? profile, extra: normExtra(d.extra), locale });
       return true;
     } catch {
       return false;
@@ -587,16 +524,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setDone([]);
     setCompare([]);
     setExtraState(emptyExtra());
-    setIsDemo(false);
-  };
-
-  /** Shows the sample student. Never replaces real progress. */
-  const loadDemo = () => {
-    if (user || (profile && !isDemo)) return;
-    setProfile(demoProfile());
-    setDone([]);
-    setExtraState(demoExtra());
-    setIsDemo(true);
   };
 
   return (
@@ -604,7 +531,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       value={{
         locale, setLocale, t: getDict(locale), profile, saveProfile, toggleTarget, addTargets, done, toggleDone, compare, toggleCompare, clearCompare,
         extra, toggleTask, addCustomTask, removeCustomTask, addScore, removeScore, recordReadiness, setSettings, setChat, updateExtra: writeExtra, exportData, importData,
-        resetAll, loadDemo, isDemo, ready,
+        resetAll, ready,
         user, authReady, hasServer, googleOn, passwordSet, serverAi, signIn, signUp, resetPassword, signOut, clearAccount, flush: push, applyServer, syncState,
       }}
     >

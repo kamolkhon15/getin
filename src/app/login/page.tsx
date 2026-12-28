@@ -16,7 +16,7 @@ const GoogleMark = () => (
 );
 
 export default function LoginPage() {
-  const { locale, signIn, signUp, resetPassword, user, signOut, authReady, profile, isDemo, hasServer, googleOn } = useApp();
+  const { locale, signIn, signUp, resetPassword, user, signOut, authReady, profile, hasServer, googleOn } = useApp();
   const ru = locale === "ru";
   const router = useRouter();
   const [mode, setMode] = useState<"in" | "up" | "forgot" | "reset" | "google">("in");
@@ -53,8 +53,8 @@ export default function LoginPage() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     if (!authReady || !user || q.get("google") !== "ok") return;
-    router.replace(!profile || isDemo ? "/onboarding" : next());
-  }, [authReady, user, profile, isDemo, router, next]);
+    router.replace(!profile ? "/onboarding" : next());
+  }, [authReady, user, profile, router, next]);
 
   const google = () => {
     if (mode === "up" && !agreed) { setErr(errorText("terms_required", locale)); return; }
@@ -89,13 +89,13 @@ export default function LoginPage() {
     }
     const code = mode === "in" ? await signIn(email, password)
       : mode === "reset" ? await resetPassword(q.get("reset") ?? "", password)
-      : await signUp(email, password, name.trim() || (isDemo ? "" : profile?.name ?? ""), { accepted: agreed, minor, version: LEGAL_VERSION });
+      : await signUp(email, password, name.trim() || (profile?.name ?? ""), { accepted: agreed, minor, version: LEGAL_VERSION });
     setBusy(false);
     if (code) { setErr(errorText(code, locale)); return; }
     if (mode === "up") saveConsent(minor);
     // A brand-new account with nothing filled in yet starts at the profile questions, not an empty dashboard.
     const n = q.get("next");
-    router.push(mode === "up" && (!profile || isDemo) && !n ? "/onboarding" : next());
+    router.push(mode === "up" && !profile && !n ? "/onboarding" : next());
   };
 
   // Static demo (the claude.ai preview) or a deploy without a database: say so plainly instead of a form that can't work.
@@ -107,7 +107,7 @@ export default function LoginPage() {
           <h1 className="mt-2 font-display text-2xl font-bold">{ru ? "Это демо-версия" : uzOn() ? "Bu demo versiya" : "This is the demo version"}</h1>
           <p className="mt-3 text-sm text-muted">{ru ? "Аккаунты работают на опубликованном сайте Getin. Здесь регистрация не нужна: всё, что ты заполняешь, уже сохраняется в этом браузере." : uzOn() ? "Hisoblar Getinning asosiy saytida ishlaydi. Bu yerda hisob kerak emas: toʻldirgan hamma narsang shu brauzerda saqlanib turibdi." : "Accounts work on the published Getin site. Here you don't need one: everything you fill in is already saved in this browser."}</p>
           <div className="mt-6 flex justify-center gap-2">
-            <Link href={profile && !isDemo ? "/dashboard" : "/onboarding"} className="btn-primary">{profile && !isDemo ? (ru ? "К моему плану" : uzOn() ? "Rejamga" : "To my plan") : (ru ? "Заполнить профиль" : uzOn() ? "Profilimni toʻldirish" : "Fill in my profile")}</Link>
+            <Link href={profile ? "/dashboard" : "/onboarding"} className="btn-primary">{profile ? (ru ? "К моему плану" : uzOn() ? "Rejamga" : "To my plan") : (ru ? "Заполнить профиль" : uzOn() ? "Profilimni toʻldirish" : "Fill in my profile")}</Link>
           </div>
         </section>
       </Page>
@@ -205,7 +205,7 @@ export default function LoginPage() {
           {(mode === "forgot" || mode === "reset") && <button type="button" onClick={() => { setMode(mode === "reset" ? "forgot" : "in"); setErr(null); setSent(false); }} className="w-full text-center text-sm font-bold text-muted hover:text-ink">{mode === "reset" ? (ru ? "Запросить новую ссылку" : uzOn() ? "Yangi havola soʻrash" : "Request a new link") : (ru ? "Назад ко входу" : uzOn() ? "Kirishga qaytish" : "Back to sign in")}</button>}
           {mode === "up" && <p className="text-xs text-muted">{ru ? "Всё, что ты уже заполнил в этом браузере, перенесётся в аккаунт." : uzOn() ? "Shu brauzerda toʻldirgan hamma narsang hisobga oʻtadi." : "Anything you already filled in this browser moves into the account."}</p>}
         </form>
-        {mode === "up" && profile && !isDemo && <Link href={next()} className="mt-4 block text-center text-sm font-bold text-muted hover:text-ink">{ru ? "Позже, сначала посмотрю план" : uzOn() ? "Keyinroq, avval rejani koʻraman" : "Later, show me my plan first"}</Link>}
+        {mode === "up" && profile && <Link href={next()} className="mt-4 block text-center text-sm font-bold text-muted hover:text-ink">{ru ? "Позже, сначала посмотрю план" : uzOn() ? "Keyinroq, avval rejani koʻraman" : "Later, show me my plan first"}</Link>}
       </section>
     </Page>
   );

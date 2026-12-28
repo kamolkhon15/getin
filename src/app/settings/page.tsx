@@ -23,7 +23,7 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
 }
 
 export default function SettingsPage() {
-  const { t, locale, setLocale, extra, setSettings, profile, saveProfile, exportData, importData, resetAll, loadDemo, ready, isDemo, user } = useApp();
+  const { t, locale, setLocale, extra, setSettings, profile, saveProfile, exportData, importData, resetAll, ready, user } = useApp();
   const S = t.settings;
   const [msg, setMsg] = useState("");
   const [paste, setPaste] = useState("");
@@ -76,7 +76,6 @@ export default function SettingsPage() {
           <p className="mt-3 text-sm text-muted">{user ? (locale === "ru" ? "Всё хранится в твоём аккаунте и копируется в этот браузер. Можно сохранить копию себе." : locale === "uz" ? "Hammasi hisobingda saqlanadi va shu brauzerga nusxalanadi. Oʻzingga nusxa olib qoʻyishing mumkin." : "Everything is stored in your account and copied to this browser. You can keep your own copy too.") : S.dataNote}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button onClick={copy} className="btn-ghost !py-2 text-sm"><Copy size={16} /> {S.copy}</button>
-            {!user && (!profile || isDemo) && <button onClick={loadDemo} className="btn-ghost !py-2 text-sm">{S.demo}</button>}
             <button onClick={() => (confirm ? (resetAll(), setConfirm(false), setMsg("")) : setConfirm(true))} onBlur={() => setConfirm(false)} className={`btn !py-2 text-sm ${confirm ? "bg-bad text-paper" : "text-bad"}`}>{confirm ? S.resetConfirm : S.reset}</button>
           </div>
           <textarea value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={S.importPh} rows={3} className="input mt-4 font-mono text-xs" />

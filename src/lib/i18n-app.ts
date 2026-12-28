@@ -4,7 +4,6 @@ export const appText = {
     shell: {
       overview: "Обзор", tasks: "Задачи", niche: "Ниша", essay: "Эссе", events: "Рядом", roadmap: "План", progress: "Прогресс", mentor: "Ментор", universities: "Вузы",
       compare: "Сравнение", profile: "Профиль", settings: "Настройки", more: "Ещё", streak: "дней подряд", openApp: "Открыть приложение",
-      demoBadge: "Пример", demoNote: "Это пример профиля. Заполни свой, и всё пересчитается.", demoCta: "Мой профиль",
     },
     hub: {
       hello: "Привет", sub: "Вот что важно сегодня.", readiness: "Готовность", streak: "Серия", today: "Сегодня", tasksOf: "задач",
@@ -38,7 +37,7 @@ export const appText = {
       weekly: "Итоги недели на обзоре", study: "Сколько часов в неделю на подготовку", hours: "ч/нед", data: "Мои данные",
       dataNote: "Всё хранится только в этом браузере. Можно сохранить копию и перенести на другое устройство.",
       copy: "Скопировать данные", copied: "Скопировано", importPh: "Вставь сюда скопированные данные", importBtn: "Восстановить", imported: "Готово, данные загружены", importErr: "Не похоже на данные Getin",
-      reset: "Стереть всё", resetConfirm: "Точно? Нажми ещё раз", demo: "Загрузить пример",
+      reset: "Стереть всё", resetConfirm: "Точно? Нажми ещё раз",
     },
     stage: { stages: "По классам", grade: "класс", week: "На этой неделе", steps: "Контрольные шаги", stageDone: "пройдено", now: "сейчас" },
   },
@@ -46,7 +45,6 @@ export const appText = {
     shell: {
       overview: "Overview", tasks: "Tasks", niche: "Niche", essay: "Essays", events: "Near me", roadmap: "Plan", progress: "Progress", mentor: "Mentor", universities: "Universities",
       compare: "Compare", profile: "Profile", settings: "Settings", more: "More", streak: "day streak", openApp: "Open the app",
-      demoBadge: "Example", demoNote: "This is an example profile. Fill in yours and everything updates.", demoCta: "My profile",
     },
     hub: {
       hello: "Hi", sub: "Here's what matters today.", readiness: "Readiness", streak: "Streak", today: "Today", tasksOf: "tasks",
@@ -80,7 +78,7 @@ export const appText = {
       weekly: "Weekly summary on the overview", study: "Hours per week for preparation", hours: "h/wk", data: "My data",
       dataNote: "Everything stays in this browser only. Copy it to move to another device.",
       copy: "Copy my data", copied: "Copied", importPh: "Paste copied data here", importBtn: "Restore", imported: "Done, data loaded", importErr: "That doesn't look like Getin data",
-      reset: "Erase everything", resetConfirm: "Sure? Click again", demo: "Load the example",
+      reset: "Erase everything", resetConfirm: "Sure? Click again",
     },
     stage: { stages: "By grade", grade: "grade", week: "This week", steps: "Checkpoints", stageDone: "done", now: "now" },
   },
@@ -88,7 +86,6 @@ export const appText = {
     shell: {
       overview: "Asosiy", tasks: "Vazifalar", niche: "Nisha", essay: "Esse", events: "Yaqin atrofda", roadmap: "Reja", progress: "Natijalar", mentor: "Mentor", universities: "Universitetlar",
       compare: "Taqqoslash", profile: "Profil", settings: "Sozlamalar", more: "Yana", streak: "kun ketma-ket", openApp: "Ilovani ochish",
-      demoBadge: "Namuna", demoNote: "Bu namunaviy profil. Oʻzingnikini toʻldirsang, hammasi qayta hisoblanadi.", demoCta: "Mening profilim",
     },
     hub: {
       hello: "Salom", sub: "Bugungi eng muhim ishlar.", readiness: "Tayyorlik", streak: "Ketma-ket", today: "Bugun", tasksOf: "vazifa",
@@ -122,7 +119,7 @@ export const appText = {
       weekly: "Bosh sahifada haftalik yakun", study: "Tayyorgarlikka haftasiga necha soat", hours: "soat/hafta", data: "Maʼlumotlarim",
       dataNote: "Hammasi faqat shu brauzerda saqlanadi. Boshqa qurilmaga oʻtkazish uchun nusxala.",
       copy: "Maʼlumotlarimni nusxalash", copied: "Nusxalandi", importPh: "Nusxalangan maʼlumotlarni shu yerga qoʻy", importBtn: "Tiklash", imported: "Tayyor, maʼlumotlar yuklandi", importErr: "Bu Getin maʼlumotlariga oʻxshamaydi",
-      reset: "Hammasini oʻchirish", resetConfirm: "Ishonchingmi? Yana bos", demo: "Namunani yuklash",
+      reset: "Hammasini oʻchirish", resetConfirm: "Ishonchingmi? Yana bos",
     },
     stage: { stages: "Sinflar boʻyicha", grade: "sinf", week: "Bu hafta", steps: "Nazorat qadamlari", stageDone: "bajarildi", now: "hozir" },
   },
