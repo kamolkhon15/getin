@@ -63,7 +63,7 @@ export function Shell({ children }: { children: ReactNode }) {
 }
 
 function AppFrame({ children }: { children: ReactNode }) {
-  const { t, locale, setLocale, extra, compare, isDemo, profile, ready, user, authReady, hasServer, signOut, syncState } = useApp();
+  const { t, locale, setLocale, extra, compare, ready, user, authReady, hasServer, signOut, syncState } = useApp();
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
@@ -156,14 +156,6 @@ function AppFrame({ children }: { children: ReactNode }) {
             {user && <Link href="/settings" aria-label={S.settings} className="grid h-9 w-9 place-items-center rounded-full bg-lilac font-display text-sm font-bold text-on-primary">{(user.name || user.email).slice(0, 1).toUpperCase()}</Link>}
           </div>
         </header>
-
-        {isDemo && profile && !focused && (
-          <div className="flex items-center gap-x-3 border-b border-line bg-accent-soft/60 px-[var(--gut)] py-2 text-sm">
-            <span className="rounded-full bg-lilac px-2 py-0.5 text-xs font-bold text-on-primary">{S.demoBadge}</span>
-            <span className="hidden text-ink/80 md:inline">{S.demoNote}</span>
-            <Link href="/onboarding" className="ml-auto py-1 font-bold text-pink hover:underline md:ml-0">{S.demoCta} →</Link>
-          </div>
-        )}
 
         <main className={`flex-1 ${chat ? "min-h-0 overflow-y-auto max-lg:pb-[var(--tabbar)]" : ""}`}>{children}</main>
         <div className={`${focused ? "" : "pb-[var(--tabbar)]"} ${chat ? "hidden" : ""}`}><Footer compact /></div>

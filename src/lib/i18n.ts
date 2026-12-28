@@ -11,7 +11,6 @@ export const dict = {
       lead: "Сравним твой профиль с требованиями вузов и скажем, что делать дальше.",
       cta: "Собрать мой план",
       secondary: "Смотреть вузы",
-      demo: "Посмотреть пример",
       how: "Три шага",
       steps: [
         ["Заполни профиль", "5 минут"],
@@ -102,7 +101,6 @@ export const dict = {
       lead: "We compare your profile with university requirements and tell you what to do next.",
       cta: "Build my plan",
       secondary: "Browse universities",
-      demo: "See an example",
       how: "Three steps",
       steps: [
         ["Fill in your profile", "5 minutes"],
@@ -193,7 +191,6 @@ export const dict = {
       lead: "Profilingni universitet talablari bilan solishtiramiz va keyin nima qilishni aytamiz.",
       cta: "Rejamni tuzish",
       secondary: "Universitetlarni koʻrish",
-      demo: "Namunani koʻrish",
       how: "Uch qadam",
       steps: [
         ["Profilni toʻldir", "5 daqiqa"],

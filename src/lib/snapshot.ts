@@ -16,7 +16,9 @@ export const emptyExtra = (): Extra => ({
 });
 
 export function normExtra(v: unknown): Extra {
-  const e = obj(v) as Partial<Extra>;
+  // "demo" marked the sample student that Getin used to have. It must not stick to real data: a marked browser is wiped on load.
+  const e = { ...obj(v) } as Partial<Extra> & { demo?: unknown };
+  delete e.demo;
   const base = emptyExtra();
   const n = obj(e.niche) as Partial<NonNullable<Extra["niche"]>>;
   return {
@@ -57,7 +59,7 @@ export function normSnapshot(v: unknown): Snapshot {
   let raw = v;
   if (typeof raw === "string") { try { raw = JSON.parse(raw); } catch { raw = null; } }
   const s = obj(raw) as Partial<Snapshot>;
-  return { profile: normProfile(s.profile), done: strings(s.done), compare: strings(s.compare), extra: normExtra(s.extra), locale: s.locale, demo: !!s.demo };
+  return { profile: normProfile(s.profile), done: strings(s.done), compare: strings(s.compare), extra: normExtra(s.extra), locale: s.locale };
 }
 
 /** Anything worth keeping besides the defaults. */
@@ -90,7 +92,6 @@ export function mergeSnapshots(server: Snapshot, mine: Snapshot): Snapshot {
     done: union(server.done, mine.done),
     compare: mine.compare.length ? mine.compare : server.compare,
     locale: mine.locale ?? server.locale,
-    demo: false,
     extra: {
       ...a,
       ...b,

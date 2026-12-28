@@ -4,7 +4,6 @@ import { useCalm } from "@/lib/useCalm";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
-import { useRouter } from "next/navigation";
 import {
   ArrowLeft, ArrowRight, Check, GraduationCap, ListChecks, Map, MapPin, Minus, PenLine, Scale, Sparkles, TrendingUp, X,
 } from "lucide-react";
@@ -34,17 +33,12 @@ const ORBIT = [
 ] as const;
 
 export function Landing() {
-  const { t, locale, loadDemo } = useApp();
-  const router = useRouter();
+  const { t, locale } = useApp();
   const C = landingCopy(locale);
-  const demo = () => {
-    loadDemo();
-    router.push("/dashboard");
-  };
 
   return (
     <div className="overflow-x-clip">
-      <Hero C={C} demo={demo} />
+      <Hero C={C} />
       <How C={C} />
       <Around C={C} />
       <MentorShowcase C={C} />
@@ -75,7 +69,6 @@ export function Landing() {
               <p className="mt-4 max-w-md text-ink/80 sm:text-lg">{C.final.lead}</p>
               <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap">
                 <Link href="/onboarding" className="btn-primary">{C.final.button} <ArrowRight size={18} /></Link>
-                <button onClick={demo} className="btn-ghost !border-pink/40 text-pink">{C.demo}</button>
               </div>
             </div>
             <div className="hidden justify-center md:flex"><Getbot size={210} /></div>
@@ -89,7 +82,7 @@ export function Landing() {
 type Copy = ReturnType<typeof landingCopy>;
 
 /** Hero: huge type on a grid, the robot mentor in the middle with every feature orbiting it. */
-function Hero({ C, demo }: { C: Copy; demo: () => void }) {
+function Hero({ C }: { C: Copy }) {
   const ref = useRef<HTMLElement>(null);
   return (
     <section ref={ref} className="relative isolate pb-4 pt-6 sm:pb-10 sm:pt-14">
@@ -125,7 +118,6 @@ function Hero({ C, demo }: { C: Copy; demo: () => void }) {
           <Link href="/onboarding" className="btn-primary group !px-7 !py-3.5 text-base">
             {C.cta} <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
           </Link>
-          <button onClick={demo} className="btn-ghost !py-3.5 text-muted">{C.demo}</button>
         </motion.div>
       </div>
 

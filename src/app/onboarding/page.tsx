@@ -29,14 +29,13 @@ const TESTS: { type: TestType; max: number; step: number }[] = [
 ];
 
 export default function Onboarding() {
-  const { profile, ready, isDemo } = useApp();
+  const { profile, ready } = useApp();
   if (!ready) return null;
-  // The sample student is only a demo: a real profile always starts empty.
-  return <OnboardingForm initial={isDemo ? null : profile} />;
+  return <OnboardingForm initial={profile} />;
 }
 
 function OnboardingForm({ initial }: { initial: StudentProfile | null }) {
-  const { t, locale, saveProfile, isDemo, resetAll, updateExtra, extra, user, authReady, hasServer } = useApp();
+  const { t, locale, saveProfile, updateExtra, extra, user, authReady, hasServer } = useApp();
   const O = t.onboarding;
   const router = useRouter();
   const [p, setP] = useState<StudentProfile>(() => initial ?? emptyProfile());
@@ -83,7 +82,7 @@ function OnboardingForm({ initial }: { initial: StudentProfile | null }) {
   const [missing, setMissing] = useState(false);
 
   const last = step === O.steps.length - 1;
-  const [exams, setExams] = useState<Partial<Record<TestType, string>>>(() => (isDemo ? {} : { ...extra.examDates }));
+  const [exams, setExams] = useState<Partial<Record<TestType, string>>>(() => ({ ...extra.examDates }));
   const ru = locale === "ru";
   const toggleFocus = (f: string) => set("focus", (p.focus ?? []).includes(f) ? (p.focus ?? []).filter((x) => x !== f) : [...(p.focus ?? []), f]);
   const [agreed, setAgreed] = useState(() => readConsent() !== null);
@@ -97,11 +96,9 @@ function OnboardingForm({ initial }: { initial: StudentProfile | null }) {
       return;
     }
     saveConsent(minor);
-    // Leaving the demo wipes its sample essays, niche, scores and progress, so the plan is built only from these answers.
-    if (isDemo) resetAll();
     saveProfile(p);
     const dates = Object.fromEntries(Object.entries(exams).filter(([, v]) => v)) as Partial<Record<TestType, string>>;
-    updateExtra((e) => ({ ...e, examDates: { ...(isDemo ? {} : e.examDates), ...dates } }));
+    updateExtra((e) => ({ ...e, examDates: { ...e.examDates, ...dates } }));
     // A guest is offered an account right away, while the filled-in profile is worth keeping. It can be skipped.
     router.push(authReady && hasServer && !user ? "/login?mode=up&next=/dashboard" : "/dashboard");
   };

@@ -38,7 +38,6 @@ const ru = {
   lead: "Getin сравнит твой профиль с требованиями вузов и построит дорожную карту: что делать в каждом классе, к какому сроку и что сегодня.",
   cta: "Построить мою карту",
   talk: "Поговорить с ментором",
-  demo: "Смотреть пример",
   core: "ИИ-ментор",
   coreHint: "нажми, чтобы поговорить",
   orbit: [
@@ -129,7 +128,6 @@ const en: typeof ru = {
   lead: "Getin compares your profile with university requirements and builds your roadmap: what to do in each grade, by when, and what today.",
   cta: "Build my roadmap",
   talk: "Talk to the mentor",
-  demo: "See an example",
   core: "AI mentor",
   coreHint: "tap to talk",
   orbit: [
@@ -220,7 +218,6 @@ const uz: typeof ru = {
   lead: "Getin profilingni universitet talablari bilan solishtiradi va yoʻl xaritangni tuzadi: har bir sinfda nima qilish, qachongacha va bugun nima.",
   cta: "Xaritamni tuzish",
   talk: "Mentor bilan gaplashish",
-  demo: "Namunani koʻrish",
   core: "AI mentor",
   coreHint: "gaplashish uchun bos",
   orbit: [
