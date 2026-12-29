@@ -8,6 +8,7 @@ import { sortBySubjects, subjectsOf } from "@/lib/subjects";
 import { buildRoadmap } from "@/lib/engine";
 import { fmtMonth } from "@/components/ui";
 import { Traps } from "@/components/Traps";
+import { SchoolYearCard } from "@/components/SchoolYearCard";
 import { FieldCard } from "@/components/FieldCard";
 import { PlanEmpty } from "@/components/PlanEmpty";
 import { CountUp, Reveal } from "@/components/motion";
@@ -50,6 +51,8 @@ export default function Roadmap() {
   return (
     <Page>
       {phone ? <Head title={R.title} /> : <PageHead title={R.title} lead={R.lead} />}
+
+      <SchoolYearCard className="mt-5" />
 
       {full && <PlanMap plan={full} />}
 

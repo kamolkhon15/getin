@@ -331,7 +331,7 @@ const core: University[] = [
     deadlines: [d("regular", 11, 30)],
     requirements: [
       { ...usTests("not_used", 1500, 34), note: { ru: "SAT/ACT не учитываются (test-blind).", en: "SAT/ACT not considered (test-blind)." } },
-      grades(93, "Сильные оценки за 10–11 классы.", "Strong grades in grades 10–11."),
+      grades(93, "Сильные оценки за два года перед подачей.", "Strong grades in the two years before you apply."),
       essays("4 эссе Personal Insight Questions.", "4 Personal Insight Questions."),
       english("required", 6.5, 80, 115),
       activities("city"),
@@ -651,7 +651,7 @@ function generate([rank, name, country, id]: Row): University {
         deadlines: UC.has(id) ? [d("regular", 11, 30)] : [d("early", 11, 1), d("regular", 1, 5)],
         requirements: [
           tests,
-          grades(Math.max(gpa, 90), "Сильные оценки в 9–12 классах и сложные предметы.", "Strong grades in grades 9–12 and a rigorous curriculum."),
+          grades(Math.max(gpa, 90), "Сильные оценки с 9 класса до выпускного и сложные предметы.", "Strong grades from grade 9 to your final year and a rigorous curriculum."),
           UC.has(id) ? essays("4 эссе Personal Insight Questions.", "4 Personal Insight Questions.") : essays("Эссе Common App + дополнительные эссе вуза.", "Common App essay + supplemental essays."),
           ...(UC.has(id) ? [] : [recs(2)]),
           anglo(pick(rank, [7, 7, 6.5, 6.5]), pick(rank, [100, 100, 90, 80])),
@@ -673,7 +673,7 @@ function generate([rank, name, country, id]: Row): University {
       return {
         ...base, system: "own", aidForInternationals: "limited", deadlines: [d("regular", 1, 15)],
         requirements: [
-          grades(gpa, "Высокий средний балл по профильным предметам 11–12 классов.", "High average in the required grade 11–12 subjects."),
+          grades(gpa, "Высокий средний балл по профильным предметам за два последних класса.", "High average in the required subjects over your last two grades."),
           essays("Для части программ: дополнительный профиль или короткие эссе.", "Some programmes ask for a supplementary profile or short essays."),
           anglo(6.5, 90),
           activities("city"),

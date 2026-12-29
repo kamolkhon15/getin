@@ -9,8 +9,9 @@ import { emptyProfile, today, useApp } from "@/lib/store";
 import { universities } from "@/data/universities";
 import type { Activity, StudentProfile, TestType } from "@/lib/types";
 import { Picker } from "@/components/Picker";
-import { homeOptions, isHomeCode } from "@/lib/countries";
+import { homeName, homeOptions, isHomeCode } from "@/lib/countries";
 import { cleanExtra, MAJORS, MAX_EXTRA, TRACKS, UNDECIDED, majorOf, testMajorsOf, trackOf } from "@/lib/fields";
+import { FINAL_GRADES, finalGradeOf, gradYearOf, usualFinalGrade } from "@/lib/schoolYears";
 import { FieldTest } from "@/components/FieldTest";
 import { sortBySubjects, subjectsOf } from "@/lib/subjects";
 import { AfterBachelorNote, SubjectPlaces, UniSuggest } from "@/components/UniSuggest";
@@ -41,6 +42,7 @@ function OnboardingForm({ initial }: { initial: StudentProfile | null }) {
   const [p, setP] = useState<StudentProfile>(() => initial ?? emptyProfile());
   // "Choose a field" on the dashboard opens the last step at once.
   const [step, setStepRaw] = useState(() => (typeof window !== "undefined" && window.location.search.includes("step=field") ? O.steps.length - 1 : 0));
+  const [sawSchool, setSawSchool] = useState(step === 0);
   const [dir, setDir] = useState(1);
   const setStep = (v: number | ((s: number) => number)) =>
     setStepRaw((s) => {
@@ -49,13 +51,19 @@ function OnboardingForm({ initial }: { initial: StudentProfile | null }) {
       return n;
     });
   /** Next, Back and the step bar: every step starts from its top. */
-  const go = (n: number) => { setStep(n); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const go = (n: number) => { if (n === 0) setSawSchool(true); setStep(n); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const [find, setFind] = useState("");
   const needle = find.trim().toLowerCase();
   /** Universities already on the list when the form opened come first (the order must not jump while choosing). */
   const [initialPicked] = useState(() => new Set((initial?.targets ?? []).map((x) => x.universityId)));
   const picked = new Set(p.targets.map((x) => x.universityId));
   const set = <K extends keyof StudentProfile>(k: K, v: StudentProfile[K]) => setP((s) => ({ ...s, [k]: v }));
+
+  /** Country and grades decide the graduation year, so it follows them. It can still be typed in: a gap year is a choice. */
+  const setSchool = (patch: Partial<Pick<StudentProfile, "country" | "grade" | "finalGrade">>) => setP((s) => { const n = { ...s, ...patch }; return { ...n, graduationYear: gradYearOf(n) }; });
+  const final = finalGradeOf(p);
+  const byGrades = gradYearOf(p);
+  const home = isHomeCode(p.country) ? homeName(p.country, locale) : "";
 
   const testScore = (type: TestType) => p.tests.find((x) => x.type === type)?.score ?? "";
   const setTest = (type: TestType, v: string) => {
@@ -96,7 +104,8 @@ function OnboardingForm({ initial }: { initial: StudentProfile | null }) {
       return;
     }
     saveConsent(minor);
-    saveProfile(p);
+    // The link to the field step skips the question about the last grade: then it stays unanswered.
+    saveProfile(sawSchool ? { ...p, finalGrade: final } : p);
     const dates = Object.fromEntries(Object.entries(exams).filter(([, v]) => v)) as Partial<Record<TestType, string>>;
     updateExtra((e) => ({ ...e, examDates: { ...e.examDates, ...dates } }));
     // A guest is offered an account right away, while the filled-in profile is worth keeping. It can be skipped.
@@ -134,17 +143,29 @@ function OnboardingForm({ initial }: { initial: StudentProfile | null }) {
         {step === 0 && (
           <>
             <Field label={O.name}><input className="input" autoComplete="given-name" enterKeyHint="next" value={p.name} onChange={(e) => set("name", e.target.value)} /></Field>
-            <Picker label={O.country} placeholder={O.countryPh} value={p.country} options={countries} locale={locale} onChange={(v) => set("country", v)} error={missing && !isHomeCode(p.country) ? O.pickOne : undefined} />
+            <Picker label={O.country} placeholder={O.countryPh} value={p.country} options={countries} locale={locale} onChange={(v) => setSchool({ country: v })} error={missing && !isHomeCode(p.country) ? O.pickOne : undefined} />
+            <div>
+              <span className="label">{O.finalGrade}</span>
+              <div className="flex flex-wrap gap-2">
+                {FINAL_GRADES.map((g) => (
+                  <button key={g} type="button" aria-pressed={final === g} disabled={g < p.grade} onClick={() => setSchool({ finalGrade: g })} className={`min-h-11 rounded-full border px-5 py-2 text-sm font-bold transition disabled:opacity-40 ${final === g ? "border-pink bg-pink text-on-primary" : "border-line hover:border-pink/60"}`}>{g}</button>
+                ))}
+              </div>
+              <span className="mt-1 block text-xs text-muted">{home && `${O.finalUsual.replace("{c}", home).replace("{g}", String(usualFinalGrade(p.country, p.grade)))} `}{O.finalHint}</span>
+            </div>
             <div className="grid grid-cols-2 items-end gap-3 sm:gap-4">
               <Field label={O.grade}>
-                <select className="input" value={p.grade} onChange={(e) => set("grade", Number(e.target.value))}>
-                  {[8, 9, 10, 11, 12].map((g) => <option key={g}>{g}</option>)}
+                <select className="input" value={p.grade} onChange={(e) => { const grade = Number(e.target.value); setSchool({ grade, ...(p.finalGrade && p.finalGrade < grade ? { finalGrade: undefined } : {}) }); }}>
+                  {[8, 9, 10, 11, 12, 13].map((g) => <option key={g}>{g}</option>)}
                 </select>
               </Field>
               <Field label={O.gradYear}>
                 <input className="input" type="number" inputMode="numeric" value={p.graduationYear} onChange={(e) => set("graduationYear", Number(e.target.value))} />
               </Field>
             </div>
+            {p.graduationYear !== byGrades && (
+              <p className="text-sm text-muted">{O.yearDiffers.replace("{y}", String(byGrades))}{" "}<button type="button" className="font-bold text-pink hover:underline" onClick={() => set("graduationYear", byGrades)}>{O.yearFix.replace("{y}", String(byGrades))}</button></p>
+            )}
           </>
         )}
 

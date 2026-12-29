@@ -6,6 +6,7 @@ import { ChevronDown, Flag, GraduationCap, Trophy } from "lucide-react";
 import { fmtDateL, intlTag, pluralRu } from "@/lib/lang";
 import { useApp } from "@/lib/store";
 import type { Mark, Plan, PlanWeek } from "@/lib/plan";
+import { finalGradeOf, inFinalGrade } from "@/lib/schoolYears";
 import { daysBetween } from "@/lib/plan/dates";
 import { useL } from "@/components/phone/parts";
 import { AREA_COLOR, GROUPS, STAGE } from "./copy";
@@ -16,7 +17,7 @@ const TONE = { deadline: "bg-bad-soft text-bad", exam: "bg-accent-soft text-pink
 
 /** The whole road on one page: how far, which stages, what the time goes to, the milestones, and every week down to the day. */
 export function PlanMap({ plan }: { plan: Plan }) {
-  const { locale, extra } = useApp();
+  const { locale, extra, profile } = useApp();
   const L = useL();
   const day = (d: string, year = false) => fmtDateL(noon(d), locale, { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}) }).replace(" г.", "").replace(".", "");
   const total = Math.max(1, daysBetween(plan.start, plan.end) + 1);
@@ -45,6 +46,14 @@ export function PlanMap({ plan }: { plan: Plan }) {
           ))}
         </ol>
         <p className="mt-3 text-[15px] font-bold">{L("Сейчас", "Now", "Hozir")}: {STAGE[now.id].name[locale]}<span className="font-semibold opacity-75">{plan.stages[1] && <> · {L("дальше", "next", "keyin")}: {STAGE[plan.stages[1].id].name[locale]}, {L("с", "from", "")} {day(plan.stages[1].from)}{locale === "uz" ? "dan" : ""}</>}</span></p>
+        {profile && (
+          <p className="mt-1 text-sm font-semibold opacity-75">
+            {inFinalGrade(profile)
+              ? L(`Ты в ${profile.grade} классе, он последний. Выпуск в ${profile.graduationYear}.`, `You are in grade ${profile.grade}, your last one. You finish in ${profile.graduationYear}.`, `${profile.grade}-sinfdasan, bu oxirgi sinf. Bitirish: ${profile.graduationYear}.`)
+              : L(`Ты в ${profile.grade} классе, последний будет ${finalGradeOf(profile)}. Выпуск в ${profile.graduationYear}.`, `You are in grade ${profile.grade}, your last one is ${finalGradeOf(profile)}. You finish in ${profile.graduationYear}.`, `${profile.grade}-sinfdasan, oxirgisi ${finalGradeOf(profile)}-sinf. Bitirish: ${profile.graduationYear}.`)}{" "}
+            <Link href="/onboarding" className="underline underline-offset-2">{L("Изменить", "Change", "Oʻzgartirish")}</Link>
+          </p>
+        )}
       </section>
 
       <h2 className="mt-8 font-display text-xl font-bold">{L("Этапы", "Stages", "Bosqichlar")}</h2>

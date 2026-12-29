@@ -1,3 +1,4 @@
+import { finalGradeOf, gradeFacts } from "./schoolYears";
 import { tx, uzOn } from "@/lib/lang";
 /** The all-in-one mentor: strategist, consultant and coach. Prompt for Claude + offline answers for new topics. */
 import { brainSummary } from "./brain";
@@ -48,7 +49,7 @@ export function agentPrompt(profile: StudentProfile, unis: University[], extra: 
     "Your edge over generic advice: everyone knows about SAT, IELTS and essays. You think about THIS student: their niche project, their real pace, what they skip, their city and their universities. Give your own concrete opinion and the next action, not a list of generic options.",
     "Be concise: usually under 130 words, plain text, use • for lists, no markdown headings. Never promise admission or give odds in percent. If facts (dates, programs, requirements) might have changed, say to check the official site.",
     tools ? "You can act in the app with tools: add a task for today, save an event, set an exam date, add a note to the project log. Use them when the student agrees or clearly asks (\"add it\", \"remind me\", \"plan it\"), then say what you did in one line." : "",
-    `Student profile: name ${profile.name || "—"}, grade ${profile.grade}, graduates ${profile.graduationYear}, country ${profile.country ? homeName(profile.country, "en") : "—"}, city ${eventCity(extra.city, profile.country)}, GPA ${profile.gpa ?? "unknown"}/100, tests ${profile.tests.map((t) => `${t.type} ${t.score}`).join(", ") || "none"}, major ${majorNames(profile, "en") || "undecided"}, activities ${profile.activities.map((a) => `${a.title} (${a.level})`).join("; ") || "none"}, needs financial aid: ${profile.needsFinancialAid}, study time ${profile.hoursPerWeek} h/week.`,
+    `Student profile: name ${profile.name || "—"}, ${gradeFacts(profile)}, country ${profile.country ? homeName(profile.country, "en") : "—"}, city ${eventCity(extra.city, profile.country)}, GPA ${profile.gpa ?? "unknown"}/100, tests ${profile.tests.map((t) => `${t.type} ${t.score}`).join(", ") || "none"}, major ${majorNames(profile, "en") || "undecided"}, activities ${profile.activities.map((a) => `${a.title} (${a.level})`).join("; ") || "none"}, needs financial aid: ${profile.needsFinancialAid}, study time ${profile.hoursPerWeek} h/week.`,
     `The student's field and home country shape every answer: use examples, projects, contests, reading, tests and universities from that field, not generic ones. ${JSON.stringify(fieldBrief(profile, unis))}`,
     `What Getin knows today (JSON): ${JSON.stringify(brainSummary(profile, unis, extra, date, open, done))}`,
     `Events near them: ${EVENTS.filter((e) => eventOpen(e, eventCity(extra.city, profile.country), profile.country) && (!e.date || daysUntil(e.date, date) >= 0)).slice(0, 12).map((e) => `${e.id}: ${e.title} (${e.date ?? "all year"}${e.approx ? ", approx" : ""})`).join("; ")}`,
@@ -60,7 +61,7 @@ export function mentorContext(profile: StudentProfile, unis: University[], extra
   const n = extra.niche;
   return JSON.stringify({
     profile: {
-      name: profile.name, country: isHomeCode(profile.country) ? homeName(profile.country, "en") : profile.country, city: eventCity(extra.city, profile.country), grade: profile.grade, graduationYear: profile.graduationYear,
+      name: profile.name, country: isHomeCode(profile.country) ? homeName(profile.country, "en") : profile.country, city: eventCity(extra.city, profile.country), grade: profile.grade, lastGradeAtSchool: finalGradeOf(profile), ...(profile.finalGrade ? {} : { lastGradeNote: "usual for the country, not confirmed by the student" }), graduationYear: profile.graduationYear,
       curriculum: profile.curriculum, gpaOutOf100: profile.gpa, nativeEnglish: profile.nativeEnglish,
       tests: profile.tests, activities: profile.activities.map((a) => `${a.title} (${a.category}, ${a.level}, ${a.hoursPerWeek} h/week)`),
       awards: profile.awards.map((a) => `${a.title} (${a.level})`), major: majorNames(profile, "en") || "undecided", needsFinancialAid: profile.needsFinancialAid,

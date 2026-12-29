@@ -1,3 +1,4 @@
+import { gradeFacts } from "./schoolYears";
 import { uzOn } from "@/lib/lang";
 /**
  * Essay checker. Local analysis runs instantly on every keystroke-free "Check" press; in the artifact viewer
@@ -143,7 +144,7 @@ export function essayPrompt(doc: EssayDoc, l: Locale, profile: StudentProfile | 
   return `You are a senior admissions reader at a top university and an essay coach. Review this student's ${doc.kind === "ucas" ? "UCAS personal statement" : doc.kind === "common_app" ? "Common App personal essay" : "supplemental essay"}.
 Prompt: ${doc.prompt}
 Limit: ${doc.limit} ${doc.kind === "ucas" ? "characters" : "words"}.
-Student: grade ${profile?.grade ?? "?"}, from ${profile?.country ? homeName(profile.country, "en") : "?"}, intended major ${majorNames(profile, "en") || "undecided"}${niche?.chosen ? `, main project: ${niche.chosen.title}` : ""}.${doc.kind === "ucas" && trackOf(profile) ? `\nWhat readers value in this subject: ${trackOf(profile)!.mentor}` : ""}
+Student: ${profile ? gradeFacts(profile) : "grade ?"}, from ${profile?.country ? homeName(profile.country, "en") : "?"}, intended major ${majorNames(profile, "en") || "undecided"}${niche?.chosen ? `, main project: ${niche.chosen.title}` : ""}.${doc.kind === "ucas" && trackOf(profile) ? `\nWhat readers value in this subject: ${trackOf(profile)!.mentor}` : ""}
 
 Essay:
 """

@@ -263,7 +263,7 @@ Qanday tejash mumkin: bepul tayyorgarlik (Khan Academy, Bluebook), fee waiver, E
 • Haqiqiy roling (tashkilotchi, rais, asoschi, muallif) va raqamdagi natija (nechta ishtirokchi, nima oʻzgardi) boʻlsa, hisobga olinadi.
 • Bir marta «mehmon» boʻlib qatnashganingni Activitiesga yozma.
 • Nishang bilan bogʻla: siyosat va huquq uchun MUN, CS uchun xakatonlar, ijtimoiy fanlar uchun maʼlumot bilan volontyorlik.` },
-"timeline": { title: "Sinflar boʻyicha reja: 8, 9, 10 va 11-sinfda nima qilish kerak", text: `(Y yil iyunida bitiruvchilar uchun.)
+"timeline": { title: "Sinflar boʻyicha reja: 8, 9, 10 va 11-sinfda nima qilish kerak", text: `(Y yil iyunida 11-sinfni bitiruvchilar uchun. Maktabing 12 yoki 13-sinf bilan tugasa, hammasini 1–2 sinfga keyinga sur: bu yerda oxirgi sinf har doim bitiruv sinfi.)
 • 8–9-sinf: eng yuqori baholar (AQSHda 9-sinfdan qarashadi), jiddiy ingliz tili, olimpiada, kurs va mini-loyihalar orqali 2–3 qiziqish sohasi; bitta uzoq muddatli faoliyatni boshlash.
 • 10-sinf: yozgacha IELTS 7+; SAT diagnostikasi va tayyorgarlik; nishani tanlab, oʻlchanadigan natijali loyihani boshlash; olimpiadaning viloyat → respublika bosqichi; yozda saralangan dastur yoki loyiha sprinti.
 • 11-sinf oldidan yoz: esse mavzulari va qoralamalari; universitetlar roʻyxati; oʻqituvchilar uchun brag sheet.

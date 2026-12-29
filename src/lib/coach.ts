@@ -1,3 +1,4 @@
+import { gradeFacts } from "./schoolYears";
 import { tx, uzOn } from "@/lib/lang";
 /**
  * Getin coach: daily tasks, insights, area strength, achievements, stages and mentor answers.
@@ -231,7 +232,7 @@ export function mentorPrompt(profile: StudentProfile, unis: University[], open: 
     `You are Getin's admissions mentor for a school student. Answer in ${l === "ru" ? "Russian, addressing the student informally (ты)" : l === "uz" ? "Uzbek (Latin script), addressing the student informally (sen)" : "English"}.`,
     "Be concrete, warm and short: at most 120 words, plain text, use • for lists. Never promise admission or give admission chances in percent.",
     "If you mention programs, dates or numbers that may change, tell the student to check the official site.",
-    `Student: grade ${profile.grade}, graduates ${profile.graduationYear}, GPA ${profile.gpa ?? "unknown"}/100, tests ${profile.tests.map((t) => `${t.type} ${t.score}`).join(", ") || "none"}, major ${majorNames(profile, "en") || "undecided"}, activities ${profile.activities.map((a) => `${a.title} (${a.level})`).join("; ") || "none"}, needs aid: ${profile.needsFinancialAid}.`,
+    `Student: ${gradeFacts(profile)}, GPA ${profile.gpa ?? "unknown"}/100, tests ${profile.tests.map((t) => `${t.type} ${t.score}`).join(", ") || "none"}, major ${majorNames(profile, "en") || "undecided"}, activities ${profile.activities.map((a) => `${a.title} (${a.level})`).join("; ") || "none"}, needs aid: ${profile.needsFinancialAid}.`,
     `Universities and gaps: ${JSON.stringify(gaps)}`,
     `Next roadmap steps: ${open.slice(0, 5).map((s) => `${s.title.en} (due ${s.dueMonth})`).join("; ")}`,
   ].join("\n");

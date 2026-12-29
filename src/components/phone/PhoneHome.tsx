@@ -18,6 +18,7 @@ import { CountUp, Ring } from "@/components/motion";
 import { Page, Tick } from "@/components/kit";
 import { Sheet } from "@/components/Sheet";
 import { BrainFeed } from "@/components/BrainFeed";
+import { SchoolYearCard } from "@/components/SchoolYearCard";
 import { FieldCard } from "@/components/FieldCard";
 import { UniPhoto } from "@/components/UniPhoto";
 import { Head, Sec, Segments, Tile, useL } from "./parts";
@@ -68,6 +69,8 @@ export function PhoneHome({ plan, deadlines, strengths, weaknesses, recommendati
           </span>
         </span>
       </Link>
+
+      <SchoolYearCard className="mt-4" />
 
       <Sec title={H.todayTasks} href="/tasks" link={H.all}>
         <ul className="card divide-y divide-line">
