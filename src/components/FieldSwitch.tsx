@@ -92,7 +92,12 @@ function Form({ req, saved, onClose, onDone }: { req: Request; saved: StudentPro
   }, [next, req.unis, to]);
   const mine = next.targets.flatMap((t) => universityById(t.universityId) ?? []);
   const tests = track ? ukTests(next, mine.filter((u) => !drop.includes(u.id))) : [];
-  const task = useMemo(() => (to ? firstTask(next, extra, done, locale) : null), [done, extra, locale, next, to]);
+  // Worked out for the profile as it will be, so the day shown here is the day in the plan afterwards.
+  const task = useMemo(() => {
+    if (!to) return null;
+    const r = switchField(saved, next, extra, { add, drop, newNiche }, today());
+    return firstTask(r.profile, r.extra, done, locale);
+  }, [add, done, drop, extra, locale, newNiche, next, saved, to]);
   const changed = !!track && to !== saved.major;
 
   const apply = () => {
