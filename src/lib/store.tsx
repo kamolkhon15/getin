@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { getDict, type Dict } from "./i18n";
-import type { EssayDoc, Locale, NicheState, StudentProfile, TestType } from "./types";
+import type { EssayDoc, FieldChange, Locale, NicheState, PastNiche, StudentProfile, TestType } from "./types";
+import type { FieldOffer } from "./fieldChange";
 import { resetAI } from "./ai";
 import { dropDevice } from "./push";
 import { isLocale, setCurrentLocale } from "./lang";
@@ -40,7 +41,7 @@ export const today = (d = new Date()) =>
 
 export interface ScoreEntry { id: string; test: TestType; score: number; date: string }
 export interface CustomTask { id: string; title: string; minutes: number; date: string }
-export interface ChatMsg { role: "user" | "assistant"; text: string }
+export interface ChatMsg { role: "user" | "assistant"; text: string; /** A change of field the mentor suggested with this answer. */ offer?: FieldOffer }
 export interface Settings { reminder: boolean; weekly: boolean }
 export interface Extra {
   tasksDone: Record<string, string[]>; // date -> task ids
@@ -64,6 +65,10 @@ export interface Extra {
   dismissed: Record<string, string>;
   /** Copies of saved events that came from Telegram or the web (the post can scroll out of the feed). */
   savedFeed?: Opportunity[];
+  /** The last change of the field of study. */
+  fieldChange?: FieldChange | null;
+  /** Projects put away when the field changed. */
+  pastNiches?: PastNiche[];
 }
 export const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 

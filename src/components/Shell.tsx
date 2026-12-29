@@ -12,6 +12,7 @@ import { streak } from "@/lib/coach";
 import { Footer } from "./Footer";
 import { LandingHeader, LangButton, Logo } from "./Header";
 import { FeedbackDialog, openFeedback } from "./Feedback";
+import { FieldSwitch } from "./FieldSwitch";
 import { LocaleScope } from "./LocaleScope";
 import { Sheet } from "./Sheet";
 import { Track } from "./Track";
@@ -56,6 +57,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <>
       <AppFrame>{children}</AppFrame>
+      <FieldSwitch />
       <FeedbackDialog />
       <Track />
     </>

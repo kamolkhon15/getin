@@ -4,7 +4,7 @@ import { uzOn } from "@/lib/lang";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Bot, Brain, CalendarDays, CheckCircle2, Copy, Globe2, ListChecks, LogIn, Mic, RefreshCw, RotateCcw, ScanSearch, Send, Square, Trash2, TriangleAlert } from "lucide-react";
+import { Bot, Brain, CalendarDays, CheckCircle2, Copy, Globe2, ListChecks, LogIn, Mic, RefreshCw, Repeat2, RotateCcw, ScanSearch, Send, Square, Trash2, TriangleAlert } from "lucide-react";
 import { useApp, today, newId, type ChatMsg } from "@/lib/store";
 import { usePlan } from "@/lib/usePlan";
 import { useAI, aiErrorText, type SampleOpts } from "@/lib/ai";
@@ -16,11 +16,14 @@ import { splitNext } from "@/lib/mentorText";
 import { EVENTS } from "@/data/events";
 import { Page } from "@/components/kit";
 import { homeName } from "@/lib/countries";
-import { majorNames } from "@/lib/fields";
+import { MAJORS, majorName, majorNames } from "@/lib/fields";
+import { normOffer, saysSwitch, switchReply, type FieldOffer } from "@/lib/fieldChange";
+import { unisIn } from "@/lib/uniFind";
+import { openFieldSwitch } from "@/components/FieldSwitch";
 import { PlanEmpty } from "@/components/PlanEmpty";
 import type { TestType } from "@/lib/types";
 
-interface Line { role: "user" | "assistant"; text: string; actions?: string[]; sources?: { url: string; title: string }[]; next?: string[] }
+interface Line { role: "user" | "assistant"; text: string; actions?: string[]; sources?: { url: string; title: string }[]; next?: string[]; offer?: FieldOffer }
 interface Memory { id: number; category: string; fact: string }
 
 const ERR = {
@@ -43,13 +46,15 @@ export default function Mentor() {
   const ai = useAI();
   const ru = locale === "ru";
   /** Without AI, still carry out "add a task" requests so the mentor's promise in its greeting holds. */
-  const offline = (question: string, before: Line[]) => {
+  const offline = (question: string, before: Line[]): { text: string; offer?: FieldOffer } => {
+    const to = saysSwitch(question, profile);
+    if (to) return { text: switchReply(to, locale), offer: normOffer({ to, unis: unisIn(question).map((u) => u.id) }) };
     const task = offlineTask(question);
     if (task) {
       addCustomTask(task.title, task.minutes);
-      return ru ? `Готово, добавил в задачи на сегодня: «${task.title}» (${task.minutes} мин).` : uzOn() ? `Tayyor, bugungi vazifalarga qoʻshildi: "${task.title}" (${task.minutes} daq).` : `Done, added to today's tasks: "${task.title}" (${task.minutes} min).`;
+      return { text: ru ? `Готово, добавил в задачи на сегодня: «${task.title}» (${task.minutes} мин).` : uzOn() ? `Tayyor, bugungi vazifalarga qoʻshildi: "${task.title}" (${task.minutes} daq).` : `Done, added to today's tasks: "${task.title}" (${task.minutes} min).` };
     }
-    return offlineAnswer(question, profile!, plan.unis, extra, plan.date, plan.open, plan.nudges, locale, done, before);
+    return { text: offlineAnswer(question, profile!, plan.unis, extra, plan.date, plan.open, plan.nudges, locale, done, before) };
   };
   const serverMode = !!user && serverAi.enabled;
   const [q, setQ] = useState("");
@@ -63,6 +68,8 @@ export default function Mentor() {
   const boxRef = useRef<HTMLTextAreaElement>(null);
   const ctl = useRef<AbortController | null>(null);
   const sentPending = useRef(false);
+  /** Set by the in-browser AI when it opens the window for a change of field. */
+  const offered = useRef<FieldOffer | undefined>(undefined);
   const chat: Line[] = serverMode ? lines : extra.chat;
 
   const loadMemory = useCallback(async () => {
@@ -94,6 +101,18 @@ export default function Mentor() {
         updateExtra((e) => ({ ...e, customTasks: [...e.customTasks, { id: `c-${newId()}`, title, minutes, date: today() }] }));
         setActs((a) => [...a, `${ru ? "Задача добавлена" : uzOn() ? "Vazifa qoʻshildi" : "Task added"}: ${title} · ${minutes} ${ru ? "мин" : uzOn() ? "daq" : "min"}`]);
         return "ok";
+      },
+    },
+    {
+      name: "propose_field_change",
+      description: `The student's field of study is now a different one: open the window that shows what will change in the profile and lets them confirm. Saves nothing by itself. field: one of ${MAJORS.filter((m) => m.track).map((m) => m.id).join(", ")}. universities: names that came up for the new field.`,
+      inputSchema: { type: "object", properties: { field: { type: "string" }, universities: { type: "array", items: { type: "string" } } }, required: ["field"] },
+      execute: (i) => {
+        const o = normOffer({ to: i.field, unis: (Array.isArray(i.universities) ? i.universities : []).flatMap((x) => unisIn(String(x), 1).map((u) => u.id)) });
+        if (!o) throw new Error("unknown field id");
+        if (o.to === profile?.major) return "already the field in the profile";
+        offered.current = o;
+        return "the window opens after your answer; nothing is saved until the student confirms";
       },
     },
     {
@@ -139,7 +158,7 @@ export default function Mentor() {
   const sendServer = async (question: string, again = false) => {
     if (!profile) return;
     const before = lines;
-    const ready = again ? null : readyAnswer(question, { profile, unis: plan.unis, extra, date: plan.date, open: plan.open, done, l: locale }, before);
+    const ready = again || saysSwitch(question, profile) ? null : readyAnswer(question, { profile, unis: plan.unis, extra, date: plan.date, open: plan.open, done, l: locale }, before);
     if (ready) {
       setLines((l) => [...l, { role: "user", text: question }, { role: "assistant", text: ready }]);
       await fetch("/api/mentor", { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ message: question, ready }) }).catch(() => null);
@@ -174,13 +193,13 @@ export default function Mentor() {
             const raw = buf.slice(0, i);
             buf = buf.slice(i + 1);
             if (!raw.trim()) continue;
-            const ev = JSON.parse(raw) as { t: string; d?: unknown; text?: string; actions?: string[]; sources?: Line["sources"]; next?: string[]; state?: unknown; rev?: number };
+            const ev = JSON.parse(raw) as { t: string; d?: unknown; text?: string; actions?: string[]; sources?: Line["sources"]; next?: string[]; offer?: unknown; state?: unknown; rev?: number };
             if (ev.t === "text") { text += String(ev.d); setLive(splitNext(text).text); setStatus(null); }
             else if (ev.t === "status") setStatus(String(ev.d));
             else if (ev.t === "memory") void loadMemory();
             else if (ev.t === "error") err = String(ev.d);
             else if (ev.t === "done") {
-              final = { role: "assistant", text: ev.text ?? text, actions: ev.actions ?? [], sources: ev.sources ?? [], next: ev.next ?? [] };
+              final = { role: "assistant", text: ev.text ?? text, actions: ev.actions ?? [], sources: ev.sources ?? [], next: ev.next ?? [], offer: normOffer(ev.offer) };
               if (ev.state && typeof ev.rev === "number") applyServer(ev.state as never, ev.rev);
             }
           }
@@ -190,13 +209,14 @@ export default function Mentor() {
       if ((e as Error)?.name !== "AbortError") err = "def";
     }
     const fin = final as Line | null;
-    if (fin) setLines((l) => [...l, fin]);
+    if (fin) { setLines((l) => [...l, fin]); if (fin.offer) openFieldSwitch(fin.offer); }
     else if (splitNext(text).text) setLines((l) => [...l, { role: "assistant", ...splitNext(text) }]);
     else if (err && ["ai_unavailable", "rate_limited_upstream", "ai_disabled", "def", "server_error", "rate_limited"].includes(err)) {
       // The AI is out of free quota or unreachable: answer from the knowledge base instead of failing.
       const note = err === "rate_limited" ? ERR[locale].rate_limited : ru ? "ИИ сейчас перегружен, поэтому отвечаю из базы знаний Getin:" : uzOn() ? "AI hozir band, shuning uchun Getin bilimlar bazasidan javob:" : "The AI is busy right now, so here's the answer from Getin's knowledge base:";
       const off = offline(question, before);
-      setLines((l) => [...l, { role: "assistant", text: `${note}\n\n${off}` }]);
+      setLines((l) => [...l, { role: "assistant", text: `${note}\n\n${off.text}`, offer: off.offer }]);
+      if (off.offer) openFieldSwitch(off.offer);
     } else if (err && err !== "cancelled") {
       const E = ERR[locale] as Record<string, string>;
       const code = err;
@@ -212,6 +232,7 @@ export default function Mentor() {
     const history: ChatMsg[] = [...extra.chat, { role: "user", text: question }];
     setChat(history);
     let answer = "";
+    offered.current = undefined;
     if (ai.sample) {
       ctl.current = new AbortController();
       try {
@@ -228,9 +249,11 @@ export default function Mentor() {
         else if (code === "rate_limited") answer = aiErrorText(code, ru);
       }
     }
-    if (!answer) answer = offline(question, history.slice(0, -1));
+    if (!answer) { const off = offline(question, history.slice(0, -1)); answer = off.text; offered.current = off.offer; }
+    const offer = offered.current;
     setLive(null);
-    setChat([...history, { role: "assistant", text: answer }]);
+    setChat([...history, { role: "assistant", text: answer, ...(offer ? { offer } : {}) }]);
+    if (offer) openFieldSwitch(offer);
   };
 
   /** `again`: the student was not happy with the answer, so another model gives the next one. */
@@ -329,6 +352,9 @@ export default function Mentor() {
             {chat.map((m, i) => (
               <Fragment key={i}>
                 <Bubble role={m.role} text={m.text} sources={(m as Line).sources} />
+                {m.offer?.to && (m.offer.to === profile.major
+                  ? <Action text={`${ru ? "Сфера в профиле" : uzOn() ? "Profildagi soha" : "Field in your profile"}: ${majorName(profile, locale)}`} />
+                  : <button onClick={() => openFieldSwitch(m.offer)} className="btn-primary ml-11 !py-2.5 text-sm"><Repeat2 size={16} /> {ru ? "Сменить сферу" : uzOn() ? "Sohani oʻzgartirish" : "Change field"}: {majorName({ major: m.offer.to }, locale)}</button>)}
                 {(m as Line).actions?.map((a) => <Action key={a} text={a} />)}
                 {m.role === "assistant" && i === chat.length - 1 && !busy && (
                   <div className="ml-11 flex flex-wrap items-center gap-2">

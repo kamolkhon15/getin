@@ -173,6 +173,25 @@ export interface NicheState {
   seen?: string[];
 }
 
+/** The last change of the field of study: shown to the student, told to the mentor, and enough to take it back. */
+export interface FieldChange {
+  /** Time of the change, also the key of the project that was put away with it. */
+  at: string;
+  date: string; // YYYY-MM-DD
+  from: string;
+  fromAlso: string[];
+  to: string;
+  added: string[];
+  dropped: StudentProfile["targets"];
+  /** Title of the project that was put away. */
+  project?: string;
+  /** The student closed the note about it. */
+  hidden?: boolean;
+}
+
+/** A project that was put away, with the field it belonged to. */
+export interface PastNiche { at: string; date: string; major: string; niche: NicheState }
+
 // ---------- essays ----------
 
 export type MarkCat = "spelling" | "grammar" | "punctuation" | "style" | "cliche" | "vague" | "logic";

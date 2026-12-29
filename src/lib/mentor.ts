@@ -4,6 +4,7 @@ import { brainSummary } from "./brain";
 import { dayTasks } from "./plan";
 import { examPlans } from "./plan/exams";
 import { fieldReply, mentorReply } from "./coach";
+import { changeNote } from "./fieldChange";
 import { homeName, isHomeCode } from "./countries";
 import { majorNames, testMajorsOf, trackOf, tracksOf, ukTests, UNDECIDED } from "./fields";
 import { afterBachelor, bestFor, subjectName, subjectPlace, subjectsOf } from "./subjects";
@@ -47,9 +48,10 @@ export function agentPrompt(profile: StudentProfile, unis: University[], extra: 
     `You are Getin's mentor: an admissions strategist, consultant and coach in one, for a school student applying to top universities. Answer in ${l === "ru" ? "Russian, informal (ты), like a smart older friend who got into a top university" : l === "uz" ? "Uzbek (Latin script), informal (sen), like a smart older friend who got into a top university" : "English, like a smart older friend who got into a top university"}.`,
     "Your edge over generic advice: everyone knows about SAT, IELTS and essays. You think about THIS student: their niche project, their real pace, what they skip, their city and their universities. Give your own concrete opinion and the next action, not a list of generic options.",
     "Be concise: usually under 130 words, plain text, use • for lists, no markdown headings. Never promise admission or give odds in percent. If facts (dates, programs, requirements) might have changed, say to check the official site.",
-    tools ? "You can act in the app with tools: add a task for today, save an event, set an exam date, add a note to the project log. Use them when the student agrees or clearly asks (\"add it\", \"remind me\", \"plan it\"), then say what you did in one line." : "",
+    tools ? "You can act in the app with tools: add a task for today, save an event, set an exam date, add a note to the project log, open the window for a change of field. That window saves nothing until the student confirms it, so never say the profile is already updated. Use them when the student agrees or clearly asks (\"add it\", \"remind me\", \"plan it\"), then say what you did in one line." : "",
     `Student profile: name ${profile.name || "—"}, grade ${profile.grade}, graduates ${profile.graduationYear}, country ${profile.country ? homeName(profile.country, "en") : "—"}, city ${eventCity(extra.city, profile.country)}, GPA ${profile.gpa ?? "unknown"}/100, tests ${profile.tests.map((t) => `${t.type} ${t.score}`).join(", ") || "none"}, major ${majorNames(profile, "en") || "undecided"}, activities ${profile.activities.map((a) => `${a.title} (${a.level})`).join("; ") || "none"}, needs financial aid: ${profile.needsFinancialAid}, study time ${profile.hoursPerWeek} h/week.`,
     `The student's field and home country shape every answer: use examples, projects, contests, reading, tests and universities from that field, not generic ones. ${JSON.stringify(fieldBrief(profile, unis))}`,
+    changeNote(extra),
     `What Getin knows today (JSON): ${JSON.stringify(brainSummary(profile, unis, extra, date, open, done))}`,
     `Events near them: ${EVENTS.filter((e) => eventOpen(e, eventCity(extra.city, profile.country), profile.country) && (!e.date || daysUntil(e.date, date) >= 0)).slice(0, 12).map((e) => `${e.id}: ${e.title} (${e.date ?? "all year"}${e.approx ? ", approx" : ""})`).join("; ")}`,
   ].filter(Boolean).join("\n");

@@ -11,6 +11,7 @@ import type { Activity, StudentProfile, TestType } from "@/lib/types";
 import { Picker } from "@/components/Picker";
 import { homeOptions, isHomeCode } from "@/lib/countries";
 import { cleanExtra, MAJORS, MAX_EXTRA, TRACKS, UNDECIDED, majorOf, testMajorsOf, trackOf } from "@/lib/fields";
+import { FieldNow, openFieldSwitch } from "@/components/FieldSwitch";
 import { FieldTest } from "@/components/FieldTest";
 import { sortBySubjects, subjectsOf } from "@/lib/subjects";
 import { AfterBachelorNote, SubjectPlaces, UniSuggest } from "@/components/UniSuggest";
@@ -29,9 +30,10 @@ const TESTS: { type: TestType; max: number; step: number }[] = [
 ];
 
 export default function Onboarding() {
-  const { profile, ready } = useApp();
+  const { profile, extra, ready } = useApp();
   if (!ready) return null;
-  return <OnboardingForm initial={profile} />;
+  // After a change of field the form starts again from the new profile, or "Finish" would bring the old one back.
+  return <OnboardingForm key={extra.fieldChange?.at ?? "first"} initial={profile} />;
 }
 
 function OnboardingForm({ initial }: { initial: StudentProfile | null }) {
@@ -87,7 +89,8 @@ function OnboardingForm({ initial }: { initial: StudentProfile | null }) {
   const toggleFocus = (f: string) => set("focus", (p.focus ?? []).includes(f) ? (p.focus ?? []).filter((x) => x !== f) : [...(p.focus ?? []), f]);
   const [agreed, setAgreed] = useState(() => readConsent() !== null);
   const [minor, setMinor] = useState(() => readConsent()?.minor ?? true);
-  const finish = () => {
+  /** Saves the form. `decided`: the profile after the question about the new field. */
+  const finish = (decided?: StudentProfile) => {
     if (!agreed) return;
     // Both answers shape the plan, so they must come from the lists.
     if (!isHomeCode(p.country) || !majorOf(p)) {
@@ -95,8 +98,13 @@ function OnboardingForm({ initial }: { initial: StudentProfile | null }) {
       go(isHomeCode(p.country) ? O.steps.length - 1 : 0);
       return;
     }
+    // Another field changes much more than this form, so the student sees it first.
+    if (!decided && majorOf(initial)?.track && majorOf(p)?.track && initial!.major !== p.major) {
+      openFieldSwitch({ to: p.major, form: p, then: finish });
+      return;
+    }
     saveConsent(minor);
-    saveProfile(p);
+    saveProfile(decided ?? p);
     const dates = Object.fromEntries(Object.entries(exams).filter(([, v]) => v)) as Partial<Record<TestType, string>>;
     updateExtra((e) => ({ ...e, examDates: { ...e.examDates, ...dates } }));
     // A guest is offered an account right away, while the filled-in profile is worth keeping. It can be skipped.
@@ -106,6 +114,7 @@ function OnboardingForm({ initial }: { initial: StudentProfile | null }) {
   return (
     <div className="mx-auto max-w-2xl px-[var(--gut)] pt-5 sm:py-10">
       <h1 className="font-display text-[clamp(26px,7.6vw,32px)] font-bold tracking-tight sm:text-[44px]">{O.title}</h1>
+      <FieldNow />
       <p className="mt-3 text-sm font-semibold sm:hidden">{step + 1} / {O.steps.length} <span className="text-muted">·</span> {O.steps[step]}</p>
       <ol className="mt-1 flex gap-1.5 sm:mt-6 sm:gap-2">
         {O.steps.map((s, i) => (
@@ -316,7 +325,7 @@ function OnboardingForm({ initial }: { initial: StudentProfile | null }) {
       <div className="sticky bottom-0 z-20 -mx-[var(--gut)] mt-4 flex justify-between gap-3 border-t border-line bg-paper/95 px-[var(--gut)] pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl sm:static sm:mx-0 sm:mt-6 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
         <button className={`btn-ghost ${step === 0 ? "max-sm:hidden sm:invisible" : ""}`} onClick={() => go(Math.max(0, step - 1))}>← {O.back}</button>
         {last ? (
-          <button className="btn-primary disabled:opacity-40 max-sm:flex-1" onClick={finish} disabled={!agreed}>{O.finish} →</button>
+          <button className="btn-primary disabled:opacity-40 max-sm:flex-1" onClick={() => finish()} disabled={!agreed}>{O.finish} →</button>
         ) : (
           <button className="btn-primary max-sm:flex-1" onClick={() => go(step + 1)}>{O.next} →</button>
         )}
