@@ -1,39 +1,6 @@
 {
- "updatedAt": "2026-12-28T15:40:32.131Z",
+ "updatedAt": "2026-12-29T01:30:54.841Z",
  "events": [
-  {
-   "id": "tg-t-me-startupchoyxona-4088",
-   "via": "tg",
-   "source": "startupchoyxona",
-   "postUrl": "https://t.me/startupchoyxona/4088",
-   "published": "2026-12-27T04:02:26+00:00",
-   "image": "https://cdn4.telesco.pe/file/avb8k7HtXx8Dbtj-dUmILvuOXa-K7cyI2kAE98Sbz_7igewBFR4bxHwdKjF93k6FumwiCMtUi5LHOS4XtRCjSVAPqEDAUBSVkNK1xqMd5MfkzsxOG983NRalGNxPkUoIsPSxF5e_UNDeOFEyYPK6lebHOPpVXoUXfQUC-B1MoKiN1ebmsUY6NJcTc6Iw_xfPcZAFKOq5UXVVqvzxX2FCxAbbYt9ridw8tnozDbyJSRc19FTjNu-P5tbR-OOHjuvadtl5_nlIK1FTRH5JX9XPqPMOSiosKeFri4oVTfmDvq_SnnR9_X38nBkGNrc16ktyyUQ-sT-PEdH6d6zxXiwiaw.jpg",
-   "city": "online",
-   "kind": "competition",
-   "title": "Coca-Cola выделит 10 грантов по 1 млн тенге на запуск и развитие бизнеса в Казахстане",
-   "org": {
-    "ru": "Telegram · @startupchoyxona",
-    "en": "Telegram · @startupchoyxona"
-   },
-   "desc": {
-    "ru": "Завершается приём заявок на ежегодный конкурс бизнес-идей Coca-Cola Belesteri 2026, направленный на поддержку начинающих предпринимателей среди женщин и молодёжи. Общий грантовый фонд составляет 10 млн тенге. Каждый из 10 победителей получит по 1 млн тенге…",
-    "en": "Завершается приём заявок на ежегодный конкурс бизнес-идей Coca-Cola Belesteri 2026, направленный на поддержку начинающих предпринимателей среди женщин и молодёжи. Общий грантовый фонд составляет 10 млн тенге. Каждый из 10 победителей получит по 1 млн тенге…"
-   },
-   "date": "2026-12-28",
-   "ages": {
-    "ru": "Школьники и студенты",
-    "en": "Students"
-   },
-   "cost": "free",
-   "fields": [
-    "econ"
-   ],
-   "url": "https://ccb.kz/qymyz",
-   "gives": {
-    "ru": "Призовое место в Honors",
-    "en": "A placing for Honors"
-   }
-  },
   {
    "id": "tg-t-me-startupchoyxona-4091",
    "via": "tg",
@@ -74,7 +41,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4057",
    "published": "2026-12-18T04:20:36+00:00",
-   "image": "https://cdn4.telesco.pe/file/KBSstHZ3AV6ifjuQY_bCJFFmFu6tkXGlh0YyztZ6zYES48v5adwu1deR6Qhzu7p8KyCU-ZKNDykSIX9SoWZWKjO5WVcOofrdu8Kx6-_wzTzjNgbKyMgKN1BOCoz9xhRGaFn3Id_a9PLUSm4B85q_bwgMIqcYpvGlLI5Zrnx35fAu5tvmck2MbSlyPbBHOQFnYxCprd0CGAPVAca0FO4kIoa6MVlrjlSGCMfICUXGM7wc5sNav4jNV3hFXkymq0ySKdJ845tiwn6EB59DzSoBA9oA5XhYasmIeJ5C_JpDnhV2HUduSc1ScKGLewfbUCiZyuwGwUYv9PdxcpTRTNyeRQ.jpg",
+   "image": "https://cdn4.telesco.pe/file/bG1kC4SHcqf8f_7ZM919es1vxG25tCjLVrZJwB6vBBJb4nEu36rozMrG8sx_QVOnyRbrDKHaRVUelKZHl1mKovbMtcfuQoUdi8QX8v9-lSkdKKa5ZOXiv8GZDmz6jo3a9iZa2rDCTJCowY3meo_KrdGqCloYdfcg4pj_2hPh6pYVzm-OFKTA7NoVOwRMUrDUYJb4RzhgYyvvmStgsZNePYneg7SvWVoyPRlo1WkihI0djY2yYOsN1ibvzWNaJc9ZcgldvayimXksE_JX8xtZBZmbQjikLi8FyDnQduhlQN6Gh4sx6Pc9t212dnVL0rI-6buNLaXtuv5FvBQioYSJcA.jpg",
    "city": "world",
    "kind": "program",
    "title": "Гранты на обучение менеджменту и HR от Alpha в честь Нового года",
@@ -247,7 +214,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4047",
    "published": "2026-12-15T08:30:57+00:00",
-   "image": "https://cdn4.telesco.pe/file/u_gvKAIPIN52FmiUXDcQgB2S94oKsM7oWMU9eh-5XJdfK3Ovcwee3VfNJ1S66kHYm-Bw-Le7LVpxmeb6FHapPZleCyqVthLxm-glAJfaOrcbh7htqgUHYEgXDA76jUAU4hAu_q867xNRjPTTMqvNXS1J9dhy-w5BzeL9bFXV1VKNV_yuq2mV2wPFU1cns0NsvPiHQau6ncswomY_OQ-_4BR7kFnZ6oaB72aYarhHiEkZg8RlYSghztnWObfdOTS46NoqY_jl-BQzfJ4TI0MKGeZx2SaaSQQZFdQEcLVZ93KrtCKVBK_6sx7PPrKG6uIryE8f6zkn3MfjhXtwZ_ICig.jpg",
+   "image": "https://cdn4.telesco.pe/file/ZfIPsoLR0vnSSZ9jrQGLg3_JKeBTwVhEtNoROCotvG1_Sb0Ldduw0_cn7Ez5poZ8yTNyUjdyPp0RsdMhgkNCRoIIpgh8zFYSn_hydr6bgIKbsrFrZET6ypZajRV9YpgjRZZpILOpF2mlirHx37CmZLP4QYgfgrrBhMzifq9TvPH_ep3QqQn9ALIETdKHj0Eai0c-xwzqDW9DmkYQ3TRLKsXh-E5FXlTZRRefcXFd4CCeUHonxisyp6nmMxBDck5_VaxywECpqs3LiYGHpZz9B3-8ks55-6fDPrYixRo8t9jauSZ4pbeP4dvee5czInFcVW0B5rmm8jmAJoHtaUkeFA.jpg",
    "city": "tashkent",
    "kind": "program",
    "title": "Центробанк Узбекистана и Plug and Play запускают инкубатор для финтех-стартапов",
@@ -282,7 +249,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4054",
    "published": "2026-12-17T07:30:55+00:00",
-   "image": "https://cdn4.telesco.pe/file/S5qNKqpbq8OuR830JPoUogZ52inwkhXBOG5icP-aEfjdwb26ZD_hiYYr-bZqGzrB2D-PYaKbv5GbplgYbnrZIXMkgRvJ6zaBkXWWHM0SBXetsuBtj3LBeLE0fGxs1M7V-jKI9bqx1TXQYNKAzH2V5Y71TE5J3v5UU8hd7npS343qdhROWFMXRlX7gKgw-8V4w1LOQagT8_QRcXunZOFumpxxIwuNDZAZg0nxTKuM5CK8g_sEuxXnbaXPqKL1VECQl1FHn_cUFy47UUUKQoIXdVditSpVUwh2G1la7cAIX2s_5ldIQt3cnzODX8lKAT1p96ykEi90SFnbRGsEBW2g_w.jpg",
+   "image": "https://cdn4.telesco.pe/file/E-bdwqDGlKitMDKGcaijdYYjeePmZviGFegvqFr4idzmPXmuqEqY-ueQmN-v7Rab0y8pwww5xSbag6hEfEIcomBfezkAsjwTxwN0IbRn_E_jBrX4EaL_Mf84213qetU9wxot4GwFZtCBmDlUzHsR9VivWZl_hCVOlXz47Quz8C8upF6cwMXRY_FKclbOl5ruMN-_izOi3enuGRxwfK5Pw8ucyfNF1-abQ-CcheZD8jjmYM6D5bhR31YCKfwHZ1uIibOIt0msIrDoDLNQxev7Q7Thf_KaQo_wj8O9yC4OqIgIlvntM_tEYWtZOgW73sNiDEAgr32hKS2UKbroI87aNA.jpg",
    "city": "tashkent",
    "kind": "program",
    "title": "100 студентов из Узбекистана получат возможность пройти обучение в Сингапуре при поддержке Центрального банка",
@@ -420,7 +387,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4064",
    "published": "2026-12-20T06:18:24+00:00",
-   "image": "https://cdn4.telesco.pe/file/A_yP2E1FpeSOeISGMbipSP_rUdJkdEf9ntpPxH9g4iDxp44b9k8pOfORzkwvgqePkRts1SQgWvkLIYWzYLvP--ziuIj2gQ3ynuMZmgwynCwkP0jwn3TW7hEH75EcS3R7UCjW-nSpRwtEA0nOQeDw_qOIURXVdPdKjkFlrX4ZXEyNaBirXo61id7f6MrspKHC83hPRNPG1JTHUoLKyMwNXtv8O2BxNzK8PItkgr4dG4ywKa_y6TiEWizXixEYloYRYo424q_cfko2ieOQez7c8-PY21RnqgyuqQ2w-wulIRodJl4KrdDCWxB-1W1h2mcJsVYO5Y1hGMdA5071oxegWQ.jpg",
+   "image": "https://cdn4.telesco.pe/file/vXPw-EadffQZNqY3YaJwKq83ubV-LdK9HNHnfNaQOMPDGGJLYg8GWt9EaeZQeUECVo-4nfHnHWY0mp36kbL6UFtAS827au3nxaer0DTgu16Q12fb_D3raOq8AtB9oHwd4RWSTSUhUHQp09uZ0qrYrlAYP4xKMhgi5pmbog83xDP30kOzp4HrJ1biG3cGY9adYBY5UDB9PixsGQdV1gPIdTykuCILcJiY8mClkDYVuXVcEB74jn_1xA7A8ZY09cYIAEL1smN8dB7PJn3WU_B-rKxdrk42kA8Ex2pqb5mWlGwIzrAWbMx_qC3xReQ4dsdKyGacUyOEKi_BqduNie-Yzw.jpg",
    "city": "world",
    "kind": "hackathon",
    "title": "хакатон «Общественная безопасность 2026» с призовым фондом 45 млн сумов",
@@ -625,7 +592,7 @@
    "source": "muncentralasia",
    "postUrl": "https://t.me/muncentralasia/394",
    "published": "2026-12-23T17:35:18+00:00",
-   "image": "https://cdn4.telesco.pe/file/Jgz0oqWn8XGe0CZp3hsNPzyUSCPoFvWyxoBmEcxioP4TVrSg6KCx1bn8JJhvYzAAnfL1MmNufZIMurQSN9zlybe5IbsRM40Wehh1nP2elhZWzDCeRahkirMeUF4j7yjbjrmWsGvTqdAPbNX1baYsSZ7oDeulPic7kGkuh9SNaEYVCwPSjJ8iqwh2OvXBnB4f0pV4OUx09IXMRrhqvSFg7rR89K6YgNywMq_8-_JkCeh0wgdZIycVVstw_ENY7F9rTeNsmVp3XuJpsdpK9_DzPucSK6jsWaJEZxYHCgz2PtlBcp6VfLpIvEfXcMSUrsw1lXWmGn1IPShL2Yjgz1vEPA.jpg",
+   "image": "https://cdn4.telesco.pe/file/sfazPNoFpWjTpIFINbsL0r_FNj2gP6Pv83US-5Noz_JjIbKQ0DKPUEh79M0I8H7WhfRVB5OKsPg2RV8BxaCf3fWdEjATohnfz3XlbhwERlUkh6Btfzc3PCILKIl7I4mzpFEOu0qQxADJq0myM-zUQSMl7yEJCfb88VU6PstBlOyqwgodJ0AFTowxU2GkXDsWBZ_2CU1rW8ZRF2jW0L0FSQbzNl8uY8Gl0kxC2fVVJ2u6l8TBYRlkzBrNUFSNCUqpfUJDMxFj9zJQ3UVXctQnUQX3h7TocZkp9bqDzhRzXlWMyShN-ijmHudgjGpkmFwzLERHWYAMQBIcPS6bndE1CQ.jpg",
    "city": "world",
    "kind": "mun",
    "title": "MUS X AYA MUN | REFERRAL PROGRAM",
@@ -692,7 +659,7 @@
    "url": "https://t.me/s/startupchoyxona",
    "ok": true,
    "posts": 22,
-   "found": 11
+   "found": 10
   },
   {
    "name": "@muncentralasia",
