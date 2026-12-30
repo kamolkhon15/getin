@@ -1,4 +1,5 @@
 /** The consultation and the ideas of the niche section: questions, idea bank, prompts. Only the niche page and its API load it. */
+import { gradeFacts } from "./schoolYears";
 import { homeName } from "./countries";
 import { majorNames, tracksOf } from "./fields";
 import { FIELDS, NICHE_LANG, SKILLS, TYPES, nt as tx, studentFields } from "./niche";
@@ -163,7 +164,7 @@ export function nicheBrief(answers: NicheState["answers"], profile: StudentProfi
   const topics = asArr(answers.topic).flatMap((t) => { const [f, id] = t.split("."); const o = TOPICS[f]?.options.find((x) => x.id === id); return o ? [o.label[1]] : []; });
   const place = [city === "other" || !city ? "" : city[0].toUpperCase() + city.slice(1), profile?.country ? homeName(profile.country, "en") : ""].filter(Boolean).join(", ");
   return [
-    `Grade ${profile?.grade ?? "?"}, lives in ${place || "?"}. Intended major: ${majorNames(profile, "en") || "undecided"}. Hours a week for everything: ${profile?.hoursPerWeek ?? "?"}.`,
+    `${profile ? gradeFacts(profile) : "Grade ?"}, lives in ${place || "?"}. Intended major: ${majorNames(profile, "en") || "undecided"}. Hours a week for everything: ${profile?.hoursPerWeek ?? "?"}.`,
     `Fields: ${en(FIELDS, asArr(answers.field)) || "?"}. Topics: ${topics.join(", ") || "?"}.`,
     ...asArr(answers.world).flatMap((w) => { const x = byId.get(w); return x ? [text(answers[`detail.${w}`])
       // The label lists several things ("elders, family stories, a dialect"); the model took all of them for the student's own words.

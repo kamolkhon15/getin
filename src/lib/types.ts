@@ -33,7 +33,9 @@ export interface StudentProfile {
   name: string;
   /** ISO code of the home country, picked from data/world.ts. */
   country: string;
-  grade: number; // 8..12
+  grade: number; // 8..13
+  /** The last grade at the student's school, 11..13. Missing in profiles made before the question: use finalGradeOf(). */
+  finalGrade?: number;
   graduationYear: number;
   curriculum: Curriculum;
   gpa: number | null; // normalised 0..100

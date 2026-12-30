@@ -1,6 +1,7 @@
 import type { Extra, Snapshot } from "./store";
 import { normHome } from "./countries";
 import { cleanExtra, normMajor } from "./fields";
+import { FINAL_GRADES, gradYearOf } from "./schoolYears";
 import type { EssayDoc, StudentProfile } from "./types";
 
 /** Reading and merging saved progress. Everything here accepts old, partial or damaged data and never throws. */
@@ -43,7 +44,7 @@ export function normExtra(v: unknown): Extra {
 }
 
 export const emptyProfile = (): StudentProfile => ({
-  name: "", country: "", grade: 10, graduationYear: new Date().getFullYear() + 2, curriculum: "national", gpa: null, nativeEnglish: false,
+  name: "", country: "", grade: 10, graduationYear: gradYearOf({ country: "UZ", grade: 10 }), curriculum: "national", gpa: null, nativeEnglish: false,
   tests: [], activities: [], awards: [], major: "", needsFinancialAid: false, hoursPerWeek: 8, targets: [],
 });
 
@@ -51,7 +52,8 @@ export function normProfile(v: unknown): StudentProfile | null {
   if (!v || typeof v !== "object" || Array.isArray(v)) return null;
   const p = v as Partial<StudentProfile>;
   const major = normMajor(String(p.major ?? ""));
-  return { ...emptyProfile(), ...p, country: normHome(String(p.country ?? "")), major, extraMajors: cleanExtra(major, p.extraMajors), tests: arr(p.tests), activities: arr(p.activities), awards: arr(p.awards), targets: arr(p.targets), ...(p.focus ? { focus: strings(p.focus) } : {}), ...(p.testMajors ? { testMajors: strings(p.testMajors) } : {}) };
+  const { finalGrade, ...rest } = p;
+  return { ...emptyProfile(), ...rest, ...(FINAL_GRADES.some((g) => g === finalGrade) ? { finalGrade } : {}), country: normHome(String(p.country ?? "")), major, extraMajors: cleanExtra(major, p.extraMajors), tests: arr(p.tests), activities: arr(p.activities), awards: arr(p.awards), targets: arr(p.targets), ...(p.focus ? { focus: strings(p.focus) } : {}), ...(p.testMajors ? { testMajors: strings(p.testMajors) } : {}) };
 }
 
 export function normSnapshot(v: unknown): Snapshot {

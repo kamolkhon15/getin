@@ -263,7 +263,7 @@ How to save: free prep (Khan Academy, Bluebook), fee waivers, free EducationUSA 
 • They count when you have a real role (organiser, chair, founder, author) and a result in numbers (how many people, what changed).
 • Don't list attending once as a guest.
 • Tie them to your niche: MUN for politics and law, hackathons for CS, volunteering with data for social sciences.` },
-"timeline": { title: "Plan by grade: what to do in grades 8, 9, 10 and 11", text: `(For graduation in June of year Y.)
+"timeline": { title: "Plan by grade: what to do in grades 8, 9, 10 and 11", text: `(For graduation in June of year Y from grade 11. If your last grade is 12 or 13, move everything 1–2 grades later: the last grade here is always your final one.)
 • Grades 8–9: the best grades you can (the US looks from grade 9), serious English, 2–3 interests through olympiads, courses and mini-projects; start one long-term activity.
 • Grade 10: IELTS 7+ by summer; SAT diagnostic and prep; choose a niche and launch a project with a measurable result; regional → national olympiad stage; in summer a selective programme or a project sprint.
 • Summer before grade 11: essay topics and drafts; university list; brag sheets for teachers.

@@ -1,3 +1,4 @@
+import { inFinalGrade } from "./schoolYears";
 import { fmtDateL, tx, uzOn } from "@/lib/lang";
 /**
  * Getin Brain: the part that "thinks" about the student every day.
@@ -170,7 +171,7 @@ export function nudges(profile: StudentProfile, unis: University[], extra: Extra
   // essays
   const essays = extra.essays ?? [];
   const firstDeadline = unis.flatMap((u) => seasonDeadlines(u, profile.graduationYear)).map((d) => d.days).filter((d) => d >= 0).sort((a, b) => a - b)[0];
-  if (!essays.length && (profile.grade >= 11 || (firstDeadline !== undefined && firstDeadline < 330)))
+  if (!essays.length && (inFinalGrade(profile) || (firstDeadline !== undefined && firstDeadline < 330)))
     out.push({ w: 65, id: "essay-none", tone: "idea", icon: "pen",
       title: ru ? "Пора начать главное эссе" : uzOn() ? "Asosiy esseni boshlash vaqti keldi" : "Time to start your main essay",
       text: ru ? `${firstDeadline !== undefined ? `До первого дедлайна ${firstDeadline} дн. ` : ""}Сильные эссе проходят 5–8 черновиков. Напиши первый за 20 минут, я его разберу.` : uzOn() ? `${firstDeadline !== undefined ? `Birinchi muddatgacha ${firstDeadline} kun. ` : ""}Kuchli esse 5–8 ta qoralamani talab qiladi. 20 daqiqada birinchisini yoz, men tekshirib beraman.` : `${firstDeadline !== undefined ? `${firstDeadline} days to your first deadline. ` : ""}Strong essays take 5–8 drafts. Write a 20-minute first one and I'll review it.`,

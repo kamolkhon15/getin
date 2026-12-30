@@ -1,4 +1,5 @@
 import type { Locale, StudentProfile, University } from "../types";
+import { finalGradeOf, inFinalGrade } from "../schoolYears";
 import type { KbCard } from "./search";
 
 /**
@@ -7,7 +8,7 @@ import type { KbCard } from "./search";
  * The same texts are knowledge cards, in three languages. Change a fact only together with its source.
  */
 type L3 = Record<Locale, string>;
-interface Ask { profile: StudentProfile; unis: University[]; /** Universities by id. */ has: (...ids: string[]) => University[]; uz: boolean; national: boolean; score: (t: string) => number | null }
+interface Ask { profile: StudentProfile; unis: University[]; /** Universities by id. */ has: (...ids: string[]) => University[]; uz: boolean; national: boolean; /** School ends with grade 11. */ eleven: boolean; score: (t: string) => number | null }
 export interface Insider {
   id: string;
   title: L3;
@@ -51,7 +52,7 @@ export const INSIDER: Insider[] = [
     },
     tags: ["nus", "сингапур", "12 лет", "11 классов", "singapore", "ap calculus", "singapur"],
     source: { title: "NUS: Other High School Qualifications", url: "https://nus.edu.sg/oam/admissions/international-qualifications-for-foreigners/international-qualifications/other-high-school-qualifications" },
-    when: ({ has, national }) => (has("nus").length && national ? 3 : 0),
+    when: ({ has, national, eleven }) => (has("nus").length && national && eleven ? 3 : 0),
   },
   {
     id: "uk-certificate",
@@ -196,7 +197,7 @@ export const INSIDER: Insider[] = [
     },
     tags: ["италия", "11 классов", "12 лет", "italy", "italiya", "universitaly", "foundation"],
     source: { title: "University of Bologna: foreign qualifications", url: "https://www.unibo.it/en/study/enrolment-fees-and-other-procedures/degree-programmes/enrolling-in-first-or-single-cycle-degree-programme-foreign-qualification" },
-    when: ({ unis, national }) => (national && unis.some((u) => u.country === "IT") ? 3 : 0),
+    when: ({ unis, national, eleven }) => (national && eleven && unis.some((u) => u.country === "IT") ? 3 : 0),
   },
   {
     id: "hungary-2027",
@@ -259,7 +260,7 @@ export const INSIDER: Insider[] = [
     },
     tags: ["gap year", "гэп", "пропустить год", "год после школы", "transfer", "перевод в другой вуз", "bir yil tanaffus"],
     source: { title: "Stanford: International Applicants", url: "https://admission.stanford.edu/apply/international/" },
-    when: ({ profile, unis }) => (profile.grade >= 11 && unis.some((u) => u.country === "US") ? 1 : 0),
+    when: ({ profile, unis }) => (inFinalGrade(profile) && unis.some((u) => u.country === "US") ? 1 : 0),
   },
   {
     id: "home-uni-first",
@@ -271,7 +272,7 @@ export const INSIDER: Insider[] = [
     },
     tags: ["поступить дома", "учусь в вузе", "уже студент", "год в вузе", "запасной вуз", "transfer", "first-year", "mit", "oliygohda oʻqiyapman", "talabaman"],
     source: { title: "MIT: First-year eligibility", url: "https://mitadmissions.org/apply/firstyear/first-year-eligibility/" },
-    when: ({ uz, unis, profile }) => (uz && unis.some((u) => u.country === "US") ? (profile.grade >= 11 ? 2 : 1) : 0),
+    when: ({ uz, unis, profile }) => (uz && unis.some((u) => u.country === "US") ? (inFinalGrade(profile) ? 2 : 1) : 0),
   },
   {
     id: "sat-state-grant",
@@ -326,6 +327,7 @@ export function trapsFor(profile: StudentProfile, unis: University[], date: stri
     has: (...ids) => unis.filter((u) => ids.includes(u.id)),
     uz: profile.country === "UZ",
     national: profile.curriculum === "national",
+    eleven: finalGradeOf(profile) <= 11,
     score: (t) => profile.tests.find((x) => x.type === t)?.score ?? null,
   };
   return INSIDER.filter((x) => !x.until || x.until >= date)

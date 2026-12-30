@@ -1,3 +1,4 @@
+import { finalGradeOf } from "./schoolYears";
 import { countryName, freeToStudy, homeName, isHomeCode, sameCountry } from "./countries";
 import { majorNames, majorOf, shortUni, testMajorsOf, tracksOf, ukTests, UNDECIDED } from "./fields";
 import type {
@@ -232,11 +233,12 @@ function personalSteps(profile: StudentProfile, unis: University[], tests: Retur
   if (profile.curriculum === "national") {
     // US universities accept a national school certificate; elsewhere it often needs A-levels, APs or a foundation year on top.
     const strict = abroad.filter((u) => u.country !== "US");
+    const years = finalGradeOf(profile);
     if (strict.length)
       forAll(strict, "country-recognition", {
-        ru: `Узнать на сайтах ${strict.slice(0, 3).map(short).join(", ")}, принимают ли школьный аттестат (${H("ru")}) или нужны A-level, AP либо подготовительный год`,
-        en: `Check with ${strict.slice(0, 3).map(short).join(", ")} whether your school certificate (${H("en")}) is accepted or you need A-levels, APs or a foundation year`,
-        uz: `${strict.slice(0, 3).map(short).join(", ")} saytlarida maktab attestating (${H("uz")}) qabul qilinadimi yoki A-level, AP yoxud tayyorlov yili kerakmi, aniqlash`,
+        ru: `Узнать на сайтах ${strict.slice(0, 3).map(short).join(", ")}, принимают ли школьный аттестат (${H("ru")}, ${years} классов) или нужны A-level, AP либо подготовительный год`,
+        en: `Check with ${strict.slice(0, 3).map(short).join(", ")} whether your school certificate (${H("en")}, ${years} grades) is accepted or you need A-levels, APs or a foundation year`,
+        uz: `${strict.slice(0, 3).map(short).join(", ")} saytlarida maktab attestating (${H("uz")}, ${years} yillik) qabul qilinadimi yoki A-level, AP yoxud tayyorlov yili kerakmi, aniqlash`,
       }, soft(ym(g - 2, 10), 1), "grades", "high");
   }
   forAll(abroad, "country-docs", {
