@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Bot, Compass } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bot, Compass, Repeat2 } from "lucide-react";
 import { useApp } from "@/lib/store";
 import { usePlan } from "@/lib/usePlan";
 import { askLater } from "@/lib/mentorBus";
+import { openFieldSwitch } from "./FieldSwitch";
 import { homeName, isHomeCode } from "@/lib/countries";
 import { majorNames, shortUni, testMajorsOf, tracksOf, ukTests, UNDECIDED } from "@/lib/fields";
 
@@ -52,7 +53,10 @@ export function FieldCard() {
           <p className="eyebrow flex items-center gap-2"><Compass size={14} className="text-pink" /> {L("План под твоё направление", "Shaped by your field", "Yoʻnalishingga mos reja")}</p>
           <h2 className="mt-1 font-display text-xl font-bold">{majorNames(profile, locale)}{country && <span className="text-muted"> · {country}</span>}</h2>
         </div>
+        <div className="flex flex-wrap gap-2">
+        <button onClick={() => openFieldSwitch()} className="btn-ghost !py-2 text-sm"><Repeat2 size={16} className="shrink-0" /> {L("Сменить сферу", "Change field", "Sohani oʻzgartirish")}</button>
         <button onClick={() => { askLater(track.ask[locale]); router.push("/mentor"); }} className="btn-ghost !py-2 text-left text-sm"><Bot size={16} className="shrink-0" /> {track.ask[locale]}</button>
+        </div>
       </div>
       <dl className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
         {rows.map(([k, v, url]) => (

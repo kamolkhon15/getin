@@ -1,7 +1,7 @@
 import type { Extra, Snapshot } from "./store";
 import { normHome } from "./countries";
 import { cleanExtra, normMajor } from "./fields";
-import type { EssayDoc, StudentProfile } from "./types";
+import type { EssayDoc, FieldChange, NicheState, PastNiche, StudentProfile } from "./types";
 
 /** Reading and merging saved progress. Everything here accepts old, partial or damaged data and never throws. */
 
@@ -15,12 +15,21 @@ export const emptyExtra = (): Extra => ({
   city: "tashkent", examDates: {}, niche: null, essays: [], savedEvents: [], offered: {}, dismissed: {},
 });
 
+function normNiche(v: unknown): NicheState {
+  const n = obj(v) as Partial<NicheState>;
+  return { ...n, answers: obj(n.answers) as NicheState["answers"], ideas: arr(n.ideas), chosen: n.chosen ?? null, milestones: arr(n.milestones), doneTasks: strings(n.doneTasks), log: arr(n.log), startedAt: n.startedAt ?? null, source: n.source ?? "local" };
+}
+function normChange(v: unknown): FieldChange | null {
+  const c = obj(v) as Partial<FieldChange>;
+  if (!c.at || !c.to) return null;
+  return { at: String(c.at), date: String(c.date ?? ""), from: String(c.from ?? ""), fromAlso: strings(c.fromAlso), to: String(c.to), added: strings(c.added), dropped: arr(c.dropped), ...(c.project ? { project: String(c.project) } : {}), ...(c.hidden ? { hidden: true } : {}) };
+}
+
 export function normExtra(v: unknown): Extra {
   // "demo" marked the sample student that Getin used to have. It must not stick to real data: a marked browser is wiped on load.
   const e = { ...obj(v) } as Partial<Extra> & { demo?: unknown };
   delete e.demo;
   const base = emptyExtra();
-  const n = obj(e.niche) as Partial<NonNullable<Extra["niche"]>>;
   return {
     ...base,
     ...e,
@@ -38,7 +47,9 @@ export function normExtra(v: unknown): Extra {
     ...(e.prep ? { prep: Object.fromEntries(Object.entries(obj(e.prep)).filter((x): x is [string, number] => typeof x[1] === "number")) } : {}),
     dismissed: obj(e.dismissed) as Extra["dismissed"],
     city: typeof e.city === "string" ? e.city : base.city,
-    niche: e.niche ? ({ ...n, answers: obj(n.answers), ideas: arr(n.ideas), chosen: n.chosen ?? null, milestones: arr(n.milestones), doneTasks: strings(n.doneTasks), log: arr(n.log), startedAt: n.startedAt ?? null, source: n.source ?? "local" } as Extra["niche"]) : null,
+    niche: e.niche ? normNiche(e.niche) : null,
+    ...(e.fieldChange ? { fieldChange: normChange(e.fieldChange) } : {}),
+    ...(e.pastNiches ? { pastNiches: arr<PastNiche>(e.pastNiches).filter((x) => obj(x).niche).map((x) => ({ at: String(x.at ?? ""), date: String(x.date ?? ""), major: String(x.major ?? ""), niche: normNiche(x.niche) })) } : {}),
   };
 }
 
@@ -106,6 +117,7 @@ export function mergeSnapshots(server: Snapshot, mine: Snapshot): Snapshot {
       essays: [...essays.values()],
       savedEvents: union(a.savedEvents, b.savedEvents),
       savedFeed: byKey(a.savedFeed ?? [], b.savedFeed ?? [], (x) => x.id),
+      ...(a.pastNiches || b.pastNiches ? { pastNiches: byKey(a.pastNiches ?? [], b.pastNiches ?? [], (x) => x.at) } : {}),
       chat: b.chat.length >= a.chat.length ? b.chat : a.chat,
       niche: sameProject ? { ...b.niche!, doneTasks: union(a.niche!.doneTasks, b.niche!.doneTasks), log: byKey(a.niche!.log, b.niche!.log, (x) => `${x.date}|${x.text}`) } : b.niche?.chosen ? b.niche : a.niche ?? b.niche,
     },

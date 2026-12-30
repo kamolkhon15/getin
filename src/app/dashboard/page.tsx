@@ -20,6 +20,7 @@ import { PhoneHome } from "@/components/phone/PhoneHome";
 import { usePhone } from "@/lib/usePhone";
 import { UniPhoto } from "@/components/UniPhoto";
 import { FieldCard } from "@/components/FieldCard";
+import { FieldChanged } from "@/components/FieldSwitch";
 import { BrainFeed } from "@/components/BrainFeed";
 import { activeMilestone, nicheProgress, studentFields } from "@/lib/niche";
 import { EVENTS, daysUntil, eventCity, eventOpen, evTitle } from "@/data/events";
@@ -87,6 +88,8 @@ export default function Dashboard() {
           <Bell size={18} className="shrink-0" /> {H.reminder} <ArrowRight size={16} className="ml-auto shrink-0" />
         </Link>
       )}
+
+      <FieldChanged className="mt-4 lg:mt-6" />
 
       <div className="max-lg:order-2"><BrainFeed nudges={plan.nudges} date={plan.date} /></div>
 

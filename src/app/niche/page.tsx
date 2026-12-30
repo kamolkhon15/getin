@@ -17,6 +17,7 @@ import { NICHE_RULES, cleanAnswers, developPrompt, localIdeas, nicheBrief, pickC
 import type { NicheIdea, NicheState } from "@/lib/types";
 import { Bar, Page, PageHead, Tick } from "@/components/kit";
 import { Ring } from "@/components/motion";
+import { PastProjects } from "@/components/FieldSwitch";
 import { PlanEmpty } from "@/components/PlanEmpty";
 
 const emptyNiche = (): NicheState => ({ answers: {}, ideas: [], chosen: null, milestones: [], doneTasks: [], log: [], startedAt: null, source: "local" });
@@ -155,6 +156,7 @@ export default function NichePage() {
           </motion.div>
         )}
       </AnimatePresence>
+      {mode !== "consult" && <PastProjects />}
     </Page>
   );
 }
@@ -420,6 +422,7 @@ function Workspace({ niche, save, reset }: { niche: NicheState; save: (fn: (n: N
           </button>
         </div>
       </div>
+      <PastProjects />
     </Page>
   );
 }

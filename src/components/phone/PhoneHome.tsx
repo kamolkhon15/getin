@@ -18,6 +18,7 @@ import { CountUp, Ring } from "@/components/motion";
 import { Page, Tick } from "@/components/kit";
 import { Sheet } from "@/components/Sheet";
 import { BrainFeed } from "@/components/BrainFeed";
+import { FieldChanged } from "@/components/FieldSwitch";
 import { FieldCard } from "@/components/FieldCard";
 import { UniPhoto } from "@/components/UniPhoto";
 import { Head, Sec, Segments, Tile, useL } from "./parts";
@@ -55,6 +56,8 @@ export function PhoneHome({ plan, deadlines, strengths, weaknesses, recommendati
       <Head over={date.charAt(0).toUpperCase() + date.slice(1)} title={<>{H.hello}{profile.name ? `, ${profile.name}` : ""}</>}>
         <Link href="/onboarding" aria-label={t.dashboard.edit} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line text-muted"><Pencil size={17} /></Link>
       </Head>
+
+      <FieldChanged className="mt-4" />
 
       {/* the whole day in one card */}
       <Link href="/progress#readiness" className="mt-4 flex items-center gap-4 rounded-[26px] bg-pink p-4 text-on-primary active:opacity-90">

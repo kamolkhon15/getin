@@ -16,6 +16,9 @@ import { universities } from "@/data/universities";
 import { EVENTS, eventCity, eventOpen, type Opportunity } from "@/data/events";
 import { normProfile } from "@/lib/snapshot";
 import { studentFields } from "@/lib/niche";
+import { changeNote, majorsIn, normOffer, saysSwitch, type FieldOffer } from "@/lib/fieldChange";
+import { MAJORS, majorName } from "@/lib/fields";
+import type { FieldChange } from "@/lib/types";
 import snapshot from "@/data/feed-snapshot.json";
 
 /** Getin's curated list plus the latest Telegram/web feed snapshot (refreshed by the events sync). */
@@ -38,7 +41,7 @@ const persona = (search: boolean) => `You are the Getin mentor: an admissions st
 - End with one concrete next step that fits this week: what, how long, by when.
 
 # Field and country
-<student_context> has fieldAndCountry: the intended field, its playbook and the home country. Examples, projects, contests, reading, tests, essay angles and universities come from that field (an economics student gets economics, not generic STEM advice). Documents, scholarships, visas and recognition come from the home country. The playbook is background, never quote it. If the field is undecided, help them choose. If they changed it, tell them to update the profile form so the plan follows.
+<student_context> has fieldAndCountry: the intended field, its playbook and the home country. Examples, projects, contests, reading, tests, essay angles and universities come from that field (an economics student gets economics, not generic STEM advice). Documents, scholarships, visas and recognition come from the home country. The playbook is background, never quote it. If the field is undecided, help them choose. If the student says they changed it, call propose_field_change at once (see Actions).
 
 # What only you will tell them
 <student_context> lists KNOWN TRAPS: little-known rules, each with its source, that touch this very student. They are your edge over any general chatbot. When one of them bears on the question, say it early and plainly, with what it would cost them, what to do now, and the source link. Use one or two, not all, and never invent a trap that is not listed or in the knowledge base.
@@ -68,7 +71,8 @@ const persona = (search: boolean) => `You are the Getin mentor: an admissions st
 You remember each student between chats; <student_context> lists the facts with ids. When the student tells you something durable that will change future advice (goals, dream universities and why, money or family limits, strengths, exam results, their own deadlines, how they like to be coached), save it with remember in one short third-person sentence. Replace a fact that changed with update_memory and delete wrong ones with forget. Never store passwords, documents, health or other sensitive data. Do not announce that you saved something. Use what you remember naturally ("you said physics drains you").
 
 # Actions in the app
-Tools add tasks for any day, a whole plan at once, exam dates, a university to the list, a test result, a bookmark on an event, or a project note. Use them when the student asks or agrees ("добавь", "напомни", "запланируй", "сдал", "qoʻsh", "eslat", "topshirdim", "add"), then say in one line what you did. Never say that you did something without calling the tool. Call several tools at once when you need several. If <student_context> already has the answer, do not call a tool for it.
+Tools add tasks for any day, a whole plan at once, exam dates, a university to the list, a test result, a bookmark on an event, or a project note. Use them when the student asks or agrees ("добавь", "напомни", "запланируй", "сдал", "qoʻsh", "eslat", "topshirdim", "add"), then say in one line what you did. Never say that you did something without calling the tool.
+propose_field_change is different: it only opens a window where the student sees what will change (tasks, roadmap, project, universities) and confirms. Call it when they say their field is now another one, or agree to your advice to switch. Until they confirm, the profile keeps the old field, so say "confirm it in the window", never "I updated your profile" or "I'm applying it". Do not call it when they are only comparing fields: help them decide first. Call several tools at once when you need several. If <student_context> already has the answer, do not call a tool for it.
 
 # Form
 - Answer in the language the student writes in. Russian: informal "ты". Uzbek: Latin script, informal "sen". Do not guess the student's gender: in Russian use the present tense or neutral wording instead of "ты сделал" or "ты сделала".
@@ -122,6 +126,12 @@ const CUSTOM_TOOLS: Anthropic.Beta.BetaTool[] = [
     strict: true,
   },
   {
+    name: "propose_field_change",
+    description: "The student's field of study is now a different one: open the window that shows how the profile, daily tasks, roadmap, niche project and universities will change, and lets them confirm. Saves nothing by itself. `field` is the new main field, `other_fields` are up to two more they also want (usually empty), `universities` are universities that came up for the new field, by name (for Wharton use University of Pennsylvania).",
+    input_schema: { type: "object", properties: { field: { type: "string", enum: MAJORS.filter((m) => m.track).map((m) => m.id) }, other_fields: { type: "array", items: { type: "string" } }, universities: { type: "array", items: { type: "string" } } }, required: ["field", "other_fields", "universities"], additionalProperties: false },
+    strict: true,
+  },
+  {
     name: "record_score",
     description: "Record a real test result the student received (not a goal, not a guess). It updates the profile and the analysis. Total score: SAT 400-1600, ACT 1-36, IELTS 0-9, TOEFL 0-120, DUOLINGO 10-160.",
     input_schema: { type: "object", properties: { test: { type: "string", enum: ["SAT", "ACT", "IELTS", "TOEFL", "DUOLINGO"] }, score: { type: "number" }, date: { type: "string" } }, required: ["test", "score", "date"], additionalProperties: false },
@@ -166,6 +176,19 @@ const SAYS_ADDED = /добавил|добавлен|добавлю|постав�
 const actFirst = (q: string) => ASKS_TO_ADD.test(q) && /план|plan|reja/i.test(q) && /добав|задач|внеси|запиши|\badd\b|task|q[oо]['ʻʼ‘’`]?sh|vazifa|kirit/i.test(q);
 const ADDING = ["add_task", "add_plan", "add_target", "set_exam_date", "log_project"];
 
+/** "I'm updating your profile": the mentor cannot do that, only the student can, in the window. */
+const SAYS_SWITCHED = /(?:обновил|обновлю|обновля|обновлен|внедр|перестро|поменял|изменил|адаптир)\p{L}*[^.!?\n]{0,50}(?:профил|сфер|направлени|ниш|план)|(?:профил|сфер|направлени)\p{L}*[^.!?\n]{0,30}(?:обновл|измен[её]н|внедр)|внедря(?:ю|ем)|(?:updated|updating|changed|applied|applying)[^.!?\n]{0,40}(?:profile|field)|profil\p{L}*[^.!?\n]{0,30}(?:yangila|oʻzgartir)/iu;
+const CONFIRM = {
+  ru: (f: string) => `Чтобы сфера в профиле сменилась на «${f}», подтверди это в окне. До этого профиль остаётся прежним.`,
+  en: (f: string) => `To change the field in your profile to ${f}, confirm it in the window. Until then your profile stays as it was.`,
+  uz: (f: string) => `Profildagi soha «${f}»ga oʻzgarishi uchun buni oynada tasdiqla. Ungacha profil avvalgidek qoladi.`,
+};
+const NOT_CHANGED = {
+  ru: "В профиле пока ничего не поменялось. Напиши, какая сфера теперь твоя, и я открою окно, где это можно подтвердить.",
+  en: "Nothing has changed in your profile yet. Tell me which field is yours now and I'll open the window to confirm it.",
+  uz: "Profilda hali hech narsa oʻzgarmadi. Endi qaysi soha seniki ekanini yoz, uni tasdiqlaydigan oynani ochaman.",
+};
+
 /** Extra tools for free models (Claude has the whole knowledge base and server-side web tools instead). */
 const OA_EXTRA: OaTool[] = [
   { type: "function", function: { name: "search_knowledge", description: "Search Getin's admissions knowledge base (tests, US/UK/Europe/Asia admissions, financial aid, scholarships, essays, niche projects, timelines). Returns the best advice cards with official links.", parameters: { type: "object", properties: { query: { type: "string" } }, required: ["query"] } } },
@@ -190,6 +213,7 @@ const LAST_WORD = {
 - Если тема задевает ловушку из KNOWN TRAPS, скажи о ней первой и дай ссылку.
 - Обращайся на «ты». До 170 слов, без таблиц и заголовков. Не повторяй одну мысль дважды.
 - Ученик просит добавить, запланировать или напомнить: сразу вызови инструмент, недостающее (тему, минуты) выбери сам и скажи, что выбрано. Не переспрашивай и не начинай с вопроса.
+- Ученик говорит, что сменил сферу: вызови propose_field_change и попроси подтвердить в окне. Не пиши, что профиль уже обновлён.
 - Не показывай названия полей и инструментов (needsFinancialAid и подобные): говори обычными словами.
 - Сверяй сроки с сегодняшней датой: прошедший срок назови прошедшим.
 - Строка [[next: ...]] в конце: короткие вопросы от лица ученика.`,
@@ -198,6 +222,7 @@ const LAST_WORD = {
 - If the topic touches one of the KNOWN TRAPS, say it first and give the link.
 - Under 170 words, no tables, no headings. Don't say the same thing twice.
 - When the student asks to add, plan or schedule something, call the tool at once, choose the missing details (topic, minutes) yourself and say what you chose. Do not ask back or open with a question.
+- The student says their field has changed: call propose_field_change and ask them to confirm in the window. Do not write that the profile is already updated.
 - Never show field or tool names (needsFinancialAid and the like): use ordinary words.
 - Compare deadlines with today's date: call a past one past.
 - The [[next: ...]] line at the end: short questions in the student's own voice.`,
@@ -206,6 +231,7 @@ const LAST_WORD = {
 - Mavzu KNOWN TRAPS dagi qoidaga tegsa, avval shuni ayt va havolasini ber.
 - Faqat «sen» deb murojaat qil («siz» emas). 170 soʻzgacha, jadval va sarlavhasiz. Bir fikrni ikki marta aytma.
 - Oʻquvchi qoʻshish, rejalashtirish yoki eslatishni soʻrasa, darrov vositani chaqir, yetishmagan narsani (mavzu, daqiqa) oʻzing tanla va nima tanlaganingni ayt. Qayta soʻrama va savoldan boshlama.
+- Oʻquvchi sohasini oʻzgartirganini aytsa: propose_field_change ni chaqir va oynada tasdiqlashni soʻra. Profil allaqachon yangilandi deb yozma.
 - Maydon va vosita nomlarini (needsFinancialAid kabi) koʻrsatma: oddiy soʻz bilan ayt.
 - Muddatlarni bugungi sana bilan solishtir: oʻtganini oʻtgan deb ayt.
 - Oxirida [[next: ...]] qatori: oʻquvchi nomidan qisqa savollar.`,
@@ -278,7 +304,8 @@ export async function runMentor(opts: { userId: string; question: string; contex
   };
 
   const profile = normProfile(state.data.profile);
-  const saved = (state.data.extra ?? {}) as { city?: string; niche?: Parameters<typeof studentFields>[1] };
+  const saved = (state.data.extra ?? {}) as { city?: string; niche?: Parameters<typeof studentFields>[1]; fieldChange?: FieldChange | null };
+  const changed = changeNote(saved);
   const city = eventCity(saved.city, profile?.country);
   const fields = studentFields(profile, saved.niche?.answers ? saved.niche : null);
   const fits = (e: Opportunity) => (e.fields?.some((f) => fields.includes(f)) ? 1 : 0);
@@ -296,7 +323,7 @@ export async function runMentor(opts: { userId: string; question: string; contex
 Today: ${today} (${new Date(`${today}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" })}). The days ahead: ${[1, 2, 3, 4, 5, 6, 7].map((n) => new Date(Date.parse(`${today}T12:00:00Z`) + n * 864e5)).map((d) => `${d.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })} ${d.toISOString().slice(0, 10)}`).join(", ")}. App language: ${opts.locale}. ${LANG_RULE[opts.locale]}
 What you remember about this student (id, category, fact):
 ${memText}
-${traps ? `KNOWN TRAPS for this student (checked in December 2026 at the links, the costly ones first):\n${traps}\n` : ""}App data (profile, plan, progress) as JSON:
+${changed ? `FIELD CHANGED: ${changed}\n` : ""}${traps ? `KNOWN TRAPS for this student (checked in December 2026 at the links, the costly ones first):\n${traps}\n` : ""}App data (profile, plan, progress) as JSON:
 ${withoutName(opts.context).slice(0, 14000) || "(no profile yet: suggest filling the profile in the app)"}
 ${named.length ? `Catalogue records of the universities in this conversation:\n${JSON.stringify(named.map((u) => record(u, subjects)))}\n` : ""}Events from Getin's list and fresh Telegram/web feed for their city (${city}), online and worldwide (id: title): ${events || "none"}
 </student_context>`;
@@ -318,6 +345,8 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
 
   const tools: Anthropic.Beta.BetaToolUnion[] = [...CUSTOM_TOOLS, ...(cfg.webSearch ? webTools(4, 3) : [])];
   const actions: string[] = [];
+  /** A change of field for the student to confirm. */
+  let offer: FieldOffer | undefined;
   const sources = new Map<string, string>();
   let answer = "";
   const trace: string[] = [];
@@ -378,6 +407,14 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
         });
         actions.push(`${L.target}: ${u.name} · ${TIER[opts.locale][tier]}`);
         return "ok";
+      }
+      case "propose_field_change": {
+        if (!profile) throw new Error("the student has not filled in the profile yet");
+        const found = normOffer({ to: input.field, also: input.other_fields, unis: (Array.isArray(input.universities) ? input.universities : []).flatMap((x) => findUniversities(String(x))[0]?.id ?? []) });
+        if (!found) throw new Error("unknown field: use an id from the list");
+        if (found.to === profile.major) return "This is already the field in the profile: nothing to change. Say so.";
+        offer = found;
+        return "The window is open for the student. Nothing is saved yet: ask them to check and confirm it there.";
       }
       case "record_score": {
         const test = String(input.test);
@@ -615,6 +652,17 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
   answer = text;
   if (!answer && edits.length && !signal.aborted) answer = opts.locale === "ru" ? "Готово, внёс в приложение." : opts.locale === "uz" ? "Tayyor, ilovaga kiritdim." : "Done, it's in the app.";
 
+  // Small models talk about a change of field without calling the tool. The window opens anyway: the student decides there.
+  if (profile && answer && !offer && !signal.aborted) {
+    const claimed = SAYS_SWITCHED.test(answer) && !edits.length;
+    const recent = [question, ...history.filter((h) => h.role === "user").slice(-2).reverse().map((h) => h.text)];
+    const to = saysSwitch(question, profile) ?? (claimed ? [...recent, answer].map((x) => majorsIn(x).find((id) => id !== profile.major)).find(Boolean) : undefined);
+    if (to) {
+      offer = normOffer({ to, unis: unisIn(question).map((u) => u.id) });
+      answer += `\n\n${CONFIRM[opts.locale](majorName({ major: to }, opts.locale))}`;
+    } else if (claimed && /профил|сфер|направлени|внедря|profil|field/i.test(answer)) answer += `\n\n${NOT_CHANGED[opts.locale]}`;
+  }
+
   // Saved even when the student stopped the answer: the tools have already reported success.
   const stored = edits.length ? await saveEdits(userId, edits) : null;
   if (!answer) {
@@ -622,8 +670,8 @@ ${named.length ? `Catalogue records of the universities in this conversation:\n$
     return;
   }
   const src = [...sources].map(([url, title]) => ({ url, title })).slice(0, 6);
-  await saveTurn(userId, question, answer, { actions, sources: src, next });
-  emit({ t: "done", text: answer, actions, sources: src, next, trace, ...(stored ? { state: stored.data, rev: stored.rev } : {}) });
+  await saveTurn(userId, question, answer, { actions, sources: src, next, ...(offer ? { offer } : {}) });
+  emit({ t: "done", text: answer, actions, sources: src, next, trace, ...(offer ? { offer } : {}), ...(stored ? { state: stored.data, rev: stored.rev } : {}) });
 }
 
 export async function saveTurn(userId: string, question: string, answer: string, meta: object = {}) {
