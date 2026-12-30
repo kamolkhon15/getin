@@ -1,39 +1,6 @@
 {
- "updatedAt": "2026-12-30T13:43:15.838Z",
+ "updatedAt": "2026-12-30T23:18:06.372Z",
  "events": [
-  {
-   "id": "tg-t-me-startupchoyxona-4057",
-   "via": "tg",
-   "source": "startupchoyxona",
-   "postUrl": "https://t.me/startupchoyxona/4057",
-   "published": "2026-12-18T04:20:36+00:00",
-   "image": "https://cdn4.telesco.pe/file/besH7BbrP_v0JYmeeRhWOOoePY5I-uOHtWjKpGH3Vw2zyoHLy6ax_kmTx14oTMk_Q6KV-dWyl79rJWTf_Ejp3WQnAV0h_rqDrfAqs5iXPG5i-ItXG3g-J6M5PemC2BzCMFSQ6l7Vlqxiz5qa8frq8vd3lP-6-nwmXtnFrQGVR5DpdZAXpM0zaiHuToe7N3tfihhy2yU6T4dWxgatSv-aiv_Mc3m0tauhtmYHTAhCfHNTipvSvf7oHfa2f7jTeeWCbAhC5SrInJqzXaCG2yc4szi9QvgQsxfzrCx2NWP6xzPARAzeECB96Jat_wi4qaUA4B3mpoesmwlQLgBjRZGCVw.jpg",
-   "city": "world",
-   "kind": "program",
-   "title": "Гранты на обучение менеджменту и HR от Alpha в честь Нового года",
-   "org": {
-    "ru": "Telegram · @startupchoyxona",
-    "en": "Telegram · @startupchoyxona"
-   },
-   "desc": {
-    "ru": "В преддверии Нового года Alpha объявила приём заявок на получение грантов. Направления обучения: - Школа менеджмента - Школа HR Как получить грант? — Заполнить форму заявки — Написать мотивационное письмо о том, почему именно вам необходимо пройти обучение…",
-    "en": "В преддверии Нового года Alpha объявила приём заявок на получение грантов. Направления обучения: - Школа менеджмента - Школа HR Как получить грант? — Заполнить форму заявки — Написать мотивационное письмо о том, почему именно вам необходимо пройти обучение…"
-   },
-   "date": "2026-12-30",
-   "ages": {
-    "ru": "Школьники и студенты",
-    "en": "Students"
-   },
-   "cost": "unknown",
-   "fields": [
-    "econ"
-   ],
-   "url": "https://alpha.uz/ho-ho-ho",
-   "gives": {
-    "ru": "Программа или грант, который выделит заявку",
-    "en": "A program or grant that makes the application stand out"
-   }
-  },
   {
    "id": "tg-t-me-joinyouthuz-2535",
    "via": "tg",
@@ -75,7 +42,7 @@
    "source": "jasa_project",
    "postUrl": "https://t.me/jasa_project/1836",
    "published": "2026-12-22T16:03:57+00:00",
-   "image": "https://cdn4.telesco.pe/file/B0RZwCnLNpqEG-KHpmxKYQY3thlD6S3FrGC1OFI0EpILhqtU1ECYSwSNLNxScdBkvHTMsrkBXYfSx92vhXG69qjFjzLF37E3UsWjP8AfaNbI-YFZxx15rGSURfFQNu5fgp7KL2tJMH_gI_usVSHAn38jvYUQM97Oh43E3tN5WPlFw-Cxlae2rtl5fyte3f2KMnNAvuLUcp0iVTtlXnOnK52dHCME0rLJcYbA7M2Yzy7NAXvDpQCBeHr2OMDRlluyX4WpKUuRrawIZJECh3Bq0x_PkAxiISmEy74Zv8_f64aLguvlBvKPIU2pcPNnZM1E7UiQ0ORIwfzZ10QMsTwwZQ.jpg",
+   "image": "https://cdn4.telesco.pe/file/r_Bn6_DS97ETgu59aEH9RKbjCG2cXphcrF0tmUOMc7nlE3VvCObYz8xLJnTpjOmS8gcNOF-wuJGCZYfAhkg9PjwNBT3OVvZnll7-5V0P1GTEu717TOznTS4_zEnXXUWlbzZ4Uggl_Y2aOWQeK_-0XuoaVv6FRXZeUKchEGck2n3U1kI8iW7diMPKxDJG0QYawWh57bm75FD5MF5sq5or6YKT9ISHnxj9cclSsudSAZURVa3Q46AlLnzbg4lrSBo2WzJNMaNv0DaVnqbT0JFw6JEQx8iraV7POcA2TRX4KOGc1AaKg7zF5YyZg-k-DqT2Mfa_kE55YjMCyu6rIYeoig.jpg",
    "city": "online",
    "kind": "program",
    "title": "Хочешь на YYGS, LaunchX, Summer Science Program или другую международную программу этим летом?",
@@ -180,7 +147,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4047",
    "published": "2026-12-15T08:30:57+00:00",
-   "image": "https://cdn4.telesco.pe/file/LSOS29XCTzaSke1md-GNY9Zb-qzmaxkcE4CcxxH0Qk3kKNjg9Yd0tmwKXeW0JsCCK44vfOpPqTCoOJFFS_6ZfzrwOCgjaVjYqNGYUVEab8w227xlb9snYqOKN3k1v12s2zRKjJI7ZVW2iMdtGfyVzCr7tcWodVx-C8Dbe26FtlR5akbKCPBnrryBmZMY2ylse5HYI291l1Vddu-YUUSMruIUfSTIt5Yskgc1EBX2UppyygcQpjGUaS6-Q19kbBLNJohl4H_AJuMC_thGqQpGP0wVvVrTo9-yGoBNKn5bVR7oHXyWxj2D9PzbykfvX67Cph2n1WTL_srpjPYOPmk7fw.jpg",
+   "image": "https://cdn4.telesco.pe/file/BAQfDe9S_YAERyXeGY07Q1IcXaZjCSXbsIRTfSgNskhxZHMlT6cL2D8PhBj206o157dlBePzqTDSeEAJVp6wLGpwqUMl7wehfjP2Z3zJM5zlZ3vBmqLDnfAWnfgfF7fQURHdFPLZUNdzdAnhtGM4BTFBXGCiRdHQl3KE4y-LkhieAHtdhqAl8IY_pVGd0ibliQMnU44rIjA5XBl0-0nz7gvEyW1pd3XOkm3W3LOJjbcwzoA0LgBX2TDTy_QniqLlWNy5pAOMm5wz377RV_k5Xx4SaC9U18JW8D_3kgR4eL51ym2e5EtiudZhZ1PH5U-wlkTE93evOfM2PeFBGSodiA.jpg",
    "city": "tashkent",
    "kind": "program",
    "title": "Центробанк Узбекистана и Plug and Play запускают инкубатор для финтех-стартапов",
@@ -215,7 +182,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4054",
    "published": "2026-12-17T07:30:55+00:00",
-   "image": "https://cdn4.telesco.pe/file/FG1pCjUxCl2x-QIhdXz0NnNS5bjPIGB6eWQeIUw1N_PU3pyj5vUq5ecrOIENCq5eXxgS0r01ucgZNWEzkxEucZFGzyXg9uamKRITn3FYWmeLD0iA1uTwKUnQ-SULwWiiKhDKnW2t2Kkz_5WNCB8o30gBK3LGi8YH5VyGLuB8PkOgzW6R0lJSzJJ0B_JSQMp1mybfUTNHT3GgIIg6H0UmAW-SuzE11_2E26N9fPdIYQuuOSCv7Vzy4whFUhCYJ7PvKGvF_DOtuyBj7mIgf0fT9wUt6v02VNnzXza6j-NE5f9xzXRVifTAGYdNiUDyPh33VPINWMnmfcMa9h92v--hQg.jpg",
+   "image": "https://cdn4.telesco.pe/file/bYW99nzyjpt4ptdzsBEDemMt_RePG_fleSmeaywYK4_Yg779Dp_DU1lpIWh1axBWmZE8IMgD4OfEksiCpuUPIuC5I-fyS8GxijraVrlgonb914sZuN8rXLEqRzwL0r5bWrOtJidYaTh_Q22NYj8bB2Hwub0TCXH8LXhalBlR6KMfJoh-KYztgsPhVMu2vjdUYdgPq_1Fx_2foY76yp5VZv7qpSicsXapXcu9qCL2NRBUfynHBwGOBkbIloE4-AKvAZ-0oz_s1cC4zhOxtDinn35KqIGwmvAeNijZUGpddoR5qrLsf493AeqMncipUwIUekvw_CmfjnE--ggsXt0zCg.jpg",
    "city": "tashkent",
    "kind": "program",
    "title": "100 студентов из Узбекистана получат возможность пройти обучение в Сингапуре при поддержке Центрального банка",
@@ -388,7 +355,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4064",
    "published": "2026-12-20T06:18:24+00:00",
-   "image": "https://cdn4.telesco.pe/file/jL26nscdHS7EfVuOa4LuQmD3M1VR9-j2YzQ5X4TS-ZsT28BJMPwFrbdNiER33GARfJJ7AGU7gAsHrXAldhBnbA-wfOGz1mjdlvlBvoWmMdTkvs1eAccz3iZORarj6hDm0EEiFyCos6qgP-luL8TXLZqcpjWz3lXCsMP0VK6Ft-trsZPjuXl0XO1MsPdBXRQBBVlz5IOEHeDZHhp-Ovux7bNDk_O0oG9hOk4nDd6A-VCjYeu3_CucYwE4CcgMHJBX6er3nU1iyVVAobXIe0V5GtaczwxpJWknVvd-0HA0soDcJGDvH0MAmilhcUKfyOMfWpanb_M-EhF59G3Kvv5cvg.jpg",
+   "image": "https://cdn4.telesco.pe/file/IJkTO7VOFmdpZTyFET_oX7HddUuFMfWBSNxZbqkLGyIdXjPYz3_RYSaYCRNr4pTyZTLfAHhmZjvgIElpq8TfBU518WQ-Vqf1s1CutukkGIDT_W8ehCSBbvPesDXxjNrZWuA0lOoNauC_RMcbsQZ2qRYW4iouDxbAHeZBcviQdYu81e_tC0rJXwfdTMusZe4dAPBBM2FBBT-WysKNGpHIeEfQda9-R2mv_YbdSmMozvYro8W2l-sRh9kRXiGkDz0LcJg6dvRGOV4o61KcqPIXS17JDIywBpjytiarg-MacyltTa2dSyv8UqkCp87Lfh7-M3ByujH2PZlw6VuQ6WYTDw.jpg",
    "city": "world",
    "kind": "hackathon",
    "title": "хакатон «Общественная безопасность 2026» с призовым фондом 45 млн сумов",
@@ -490,7 +457,7 @@
    "source": "thinkstepp",
    "postUrl": "https://t.me/thinkstepp/561",
    "published": "2026-12-22T15:55:19+00:00",
-   "image": "https://cdn4.telesco.pe/file/CxqstGNSIm_X3MlFym2f52O5HVc1zJV-O_87Dvjt0vrQz9kTOUU1xCP1fh-C7ZECpXgyrLkqr5K4w6Zf9fCF4LIz0O938whKQzzZrqZeWhKm_KjFSR0A5OHXqlvJJFMStw-AQeSgKeTp69LH5t_OiCE9UO7_I8gOZOa37wfQ2eH7APTgb6HqIRvsElyc-R7J62aNg6zbk0Ob2kEnT3sreXN33DYlesm3AiDAnLjVzlvVPMedoCC_a23ELlM3mZYZj5y4G6A53rh42xlhE1Nw5biUoJa7tv7DDcTEROAoCr2NLDCZqNyyLJ8sfdp4RY0biFwEtvVQzRKTp--HzHXH-w.jpg",
+   "image": "https://cdn4.telesco.pe/file/YcZ63E9c8TeqvlP8Agk0h7lYF0QMXZnszporX8UBXN-LTFebolEX2RrxnT1FKEOLNLycahKqzKBBzkdTCfJvPU2txejamHpKwD3Ux7lTdNaqMKixH7PwN-q778NrvJZ6rE3FuYPl3d9fABIoRGhYMEH6Czuk3QetpX_NL_wMV_vrA22m9_YKyOYdN0ZC8FgAdOEyR5R9qs8Ep3AUdDc7nD81-ENCunPspPkLwp_XgZGaFke2uWmPM1A4Psq2tsF3rNGlKGbGmLRfP5xCuEzL7CAO55OmC9q2hAfI6Y0ElHOqWzFEy65pDJCQlvm6_yn3FfQo_pdQZfRWKky6hjH0Fg.jpg",
    "city": "online",
    "kind": "competition",
    "title": "Essay Prize от Yale Review of International Studies x Lumiere Education: конкурс эссе по международным…",
@@ -593,7 +560,7 @@
    "source": "muncentralasia",
    "postUrl": "https://t.me/muncentralasia/394",
    "published": "2026-12-23T17:35:18+00:00",
-   "image": "https://cdn4.telesco.pe/file/S3F8lCECPd6hPpEZZLRb0dU_60FZe0qeuJh432Sobmo3XIqm1LtYeHI1c7Ir7vY5rLQLz4GnzQWRPUS_GBFNPCnSiP-rpCIJuOFC5zm4JGRvhXSdu10KgiG2rMp_LYsDXPCrJ8KiaI_cZNzpmL4y-WUfOkP8roq7uYnzngh3kDiLJYQOlyz2CGf3w99P6r2_aVUaaHpvrmE26NfhsHYNU8aLONNNkwIFMVG_EL8nuWjnSWiaNt5GxFFetwJRi1UI-uXDb4ULBDyMwQRZfSnipBDUk-3ZTRjoeP9xbA-6mtsJJJRGIxr48zMjl4UaPR6N7lYQZYwvz4ilxlr3Nc7gLw.jpg",
+   "image": "https://cdn4.telesco.pe/file/G6vnejNLjZt2JLQA7UOKJ7YSU901Jqb5hTzrRMLxC99Zw-Wn90xudroopRKCnUE4VKU68Kx89FES4gL9DILeRERL9kLgnUucB2lqOIyDQV45IO9hR8YsOZ0vdjAwUsz-nwRdbCWvvJxLojuiw9FYEVclHX5hiH5ibjQDoJ5b440x3SBoGZFDL1rpZ4k2M0fe4HurRtPd-S0wOWP5XhLV2sY5KAsOLE4jv53t1Hf3TDbQJu-gFKK2R04xJQ5QDObQhcmk2gGZg0CZ1-Cqex6a0u66rn4eiamK9vJrfesXAMxDKCBdP__5RPGFgQlb-4XN821K5SZm0wSGDrkBemcRlw.jpg",
    "city": "world",
    "kind": "mun",
    "title": "MUS X AYA MUN | REFERRAL PROGRAM",
@@ -660,7 +627,7 @@
    "url": "https://t.me/s/startupchoyxona",
    "ok": true,
    "posts": 22,
-   "found": 10
+   "found": 9
   },
   {
    "name": "@muncentralasia",
