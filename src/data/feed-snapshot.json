@@ -1,77 +1,6 @@
 {
- "updatedAt": "2026-12-31T13:56:27.577Z",
+ "updatedAt": "2026-12-31T23:12:04.275Z",
  "events": [
-  {
-   "id": "tg-t-me-joinyouthuz-2535",
-   "via": "tg",
-   "source": "joinyouthuz",
-   "postUrl": "https://t.me/joinyouthuz/2535",
-   "published": "2026-12-22T06:54:59+00:00",
-   "image": "https://cdn4.telesco.pe/file/WNTZ6f4sX1oBFO0YrE7VZKpB3V1-SoGvZOT6eZDTntjX_V_YhYo7WyJbcbMLqj07TVr2fgFNuV7JGkz4MsA1M_-Lb6gIhOX7kMsUA9o7iQGcw6Ho9TEvuBulPzxQyr5z1cn61hsd9NYje-UBDRObjjSQ4-s9k_0nHxhd7TBO8AX0DcP5kVTXNuAFqIDEUEIX8ByXgCO38yoYZ5H4Wc0aO8PdBsmKN1kv1CcZkNsNuhnK7rS5H6A2Ob7uNCqsWYky6qw_XkSYQdvBg9j1svRSaKOQDgkDJwZJv1SJIAu4oQ8VHI5rqF_-3BQbX2FYdiDt2IYV879q2V5Z0sSEwGvufg.jpg",
-   "city": "world",
-   "kind": "program",
-   "title": "OECD Paid Internship Program",
-   "org": {
-    "ru": "Telegram · @joinyouthuz",
-    "en": "Telegram · @joinyouthuz"
-   },
-   "desc": {
-    "ru": "The Program is designed to bring highly qualified and motivated students with diverse backgrounds into the Organisation. Its main goal is to give successful candidates the opportunity to improve their analytical and technical skills in an international…",
-    "en": "The Program is designed to bring highly qualified and motivated students with diverse backgrounds into the Organisation. Its main goal is to give successful candidates the opportunity to improve their analytical and technical skills in an international…"
-   },
-   "date": "2026-12-31",
-   "ages": {
-    "ru": "Школьники и студенты",
-    "en": "Students"
-   },
-   "cost": "unknown",
-   "fields": [
-    "econ",
-    "eco",
-    "art"
-   ],
-   "url": "https://jobs.smartrecruiters.com/OECD/744000159414159-internship-programme",
-   "gives": {
-    "ru": "Программа или грант, который выделит заявку",
-    "en": "A program or grant that makes the application stand out"
-   }
-  },
-  {
-   "id": "tg-t-me-jasa-project-1836",
-   "via": "tg",
-   "source": "jasa_project",
-   "postUrl": "https://t.me/jasa_project/1836",
-   "published": "2026-12-22T16:03:57+00:00",
-   "image": "https://cdn4.telesco.pe/file/r_Bn6_DS97ETgu59aEH9RKbjCG2cXphcrF0tmUOMc7nlE3VvCObYz8xLJnTpjOmS8gcNOF-wuJGCZYfAhkg9PjwNBT3OVvZnll7-5V0P1GTEu717TOznTS4_zEnXXUWlbzZ4Uggl_Y2aOWQeK_-0XuoaVv6FRXZeUKchEGck2n3U1kI8iW7diMPKxDJG0QYawWh57bm75FD5MF5sq5or6YKT9ISHnxj9cclSsudSAZURVa3Q46AlLnzbg4lrSBo2WzJNMaNv0DaVnqbT0JFw6JEQx8iraV7POcA2TRX4KOGc1AaKg7zF5YyZg-k-DqT2Mfa_kE55YjMCyu6rIYeoig.jpg",
-   "city": "online",
-   "kind": "program",
-   "title": "Хочешь на YYGS, LaunchX, Summer Science Program или другую международную программу этим летом?",
-   "org": {
-    "ru": "Telegram · @jasa_project",
-    "en": "Telegram · @jasa_project"
-   },
-   "desc": {
-    "ru": "За 3 недели пройдём весь путь вместе: от поиска fully funded программ до готовой заявки, которую выберут. Открываем набор на Jasa International Programs Bootcamp — зимний поток Старт 5 января · 7 живых вебинаров онлайн Где искать программы, financial aid и…",
-    "en": "За 3 недели пройдём весь путь вместе: от поиска fully funded программ до готовой заявки, которую выберут. Открываем набор на Jasa International Programs Bootcamp — зимний поток Старт 5 января · 7 живых вебинаров онлайн Где искать программы, financial aid и…"
-   },
-   "date": "2027-01-05",
-   "deadline": "2026-12-31",
-   "ages": {
-    "ru": "Школьники и студенты",
-    "en": "Students"
-   },
-   "cost": "free",
-   "fields": [
-    "econ",
-    "law",
-    "art"
-   ],
-   "url": "https://t.me/jasa_project/1836",
-   "gives": {
-    "ru": "Программа или грант, который выделит заявку",
-    "en": "A program or grant that makes the application stand out"
-   }
-  },
   {
    "id": "tg-t-me-startupchoyxona-4085",
    "via": "tg",
@@ -147,7 +76,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4047",
    "published": "2026-12-15T08:30:57+00:00",
-   "image": "https://cdn4.telesco.pe/file/D922dTRpJynsKupkUtXJebfGqsOox3R_2NH2uagJrpVjSQMSqz7b0py1BI50qlSR7Tt3sGpH80qgYaiJ2oC0byN202SrBCsIYi725Q2-lg2U4my_GhxSjEaCZfQJYr0qn7mWW-jJuhlrVLbZDjJgNqYmDND94JP4OY3vcBLFSSMKkkQye-NEDSni10fzznP7mKKIBSinCkYn_qC5eVPx84BS39npvRCttih5_QQVuRIff4zy3pSl1GYdmpI01qNwKQW7yy4D29vmbTuCck_g7XO36kV3y24nXh34orqr1qzWcr9pvs0ej1z0HvxbDC-98Hvd5fOar54QK2_Dq3fl-A.jpg",
+   "image": "https://cdn4.telesco.pe/file/c8nUd8qwi6gtyoBfJfv53vs7NQuitw8mRxqdpLyyjlOXd-Q9OsRBV7f9j_nFPWIYkzMbM8YacxsHEnJs2YvnbR2FePKchbmfEoSChbkvt8QULMmhASBqKJFNEiD_qg6pd6c_59buwpoD0RHM8MmCSl8CF7aTdDFSHvjZespP_RbK1wybaxLY8j3SbLuQJaJa2nPVIPOORZevtbrB9l8U1ayuQVBWzWX8rbnAhiYSL6HlpZVNiF8_gjqDSLBfETKHUxNjzeyO8ahjsDhViVdVVhNt2f-5K1dgAsrT5zJ3yd6DEy35mfG5oGADqMuwQrza4RcWiIXaH-QpurHUi4b91w.jpg",
    "city": "tashkent",
    "kind": "program",
    "title": "Центробанк Узбекистана и Plug and Play запускают инкубатор для финтех-стартапов",
@@ -182,7 +111,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4054",
    "published": "2026-12-17T07:30:55+00:00",
-   "image": "https://cdn4.telesco.pe/file/HDauSVkz5csJNkMAKgNeD0zfHHkFaXTSddu8qj7-QhI5g4svioBAZcwm3ZhzAZQ_cXOX13J2Xt7kicb1RbaoExiuOlJg0a0HyMrwVlRWF0Uk9pO8Pe4aRnhuiHYDXa_XdMhRuXfDdc5MsWhn3t7ZObe0TnQTeFO12r_bInDShbT5AUqzPRdCiMdEm-ISJSp-QnMSCElgB5XO_LOOkT53Je9woUHRL9FnbqwgfPotwCZzgwRV5np7NgNzKDxkJXKSnE-PrdJ5jUi8XfRH_sIGcraGV6nH52yeMK5tEAJHV80SX8OQ3SA3Km7JiFgmxp8tsrrqGrxU3fEBTv7XhWDEoA.jpg",
+   "image": "https://cdn4.telesco.pe/file/bgB6kFveRfPHWalkgdhcMfLgtz0I-UfCYNHsD6iRWWNBKseu3UUvAhT3WndiO3S6GupQkLYuR6Bfey9dnOovt0Nf_EZwDhHerTfLrGQ01v2k7WBIFUNodTPpJtrtutTp6CySfKRzXxHD7YxuYAeJRxfbmEV2OXFp7MAH6B6TAxiuAMuMnUaEpJ4F_ZyKUyF7xIb2XPDH2hE2wSc7W2JT7Gj-VFPmKLwlrkgMENVeksfi2NUkP5ZfysgPxdPm_VCN_G4q3hJln6w36S-tRGXkWfOJgQhIEK2EatQ6isEFZwBMooOtIkIiPz5nkUFTTyskC-rRa1CddI3FiYlpXtTE1A.jpg",
    "city": "tashkent",
    "kind": "program",
    "title": "100 студентов из Узбекистана получат возможность пройти обучение в Сингапуре при поддержке Центрального банка",
@@ -355,7 +284,7 @@
    "source": "startupchoyxona",
    "postUrl": "https://t.me/startupchoyxona/4064",
    "published": "2026-12-20T06:18:24+00:00",
-   "image": "https://cdn4.telesco.pe/file/IJkTO7VOFmdpZTyFET_oX7HddUuFMfWBSNxZbqkLGyIdXjPYz3_RYSaYCRNr4pTyZTLfAHhmZjvgIElpq8TfBU518WQ-Vqf1s1CutukkGIDT_W8ehCSBbvPesDXxjNrZWuA0lOoNauC_RMcbsQZ2qRYW4iouDxbAHeZBcviQdYu81e_tC0rJXwfdTMusZe4dAPBBM2FBBT-WysKNGpHIeEfQda9-R2mv_YbdSmMozvYro8W2l-sRh9kRXiGkDz0LcJg6dvRGOV4o61KcqPIXS17JDIywBpjytiarg-MacyltTa2dSyv8UqkCp87Lfh7-M3ByujH2PZlw6VuQ6WYTDw.jpg",
+   "image": "https://cdn4.telesco.pe/file/hXdRuwFjedgztJwc3ohmohLG0Vs5FR5WKZfN1zJ2zoMgiiJmD2Mu665YFMW6RgF5RdCMk7Xgg_6o93JVcOu9_EYpOAlCixsfB_iJb62Hmr1KpLMjkKnUc_cUXP26KgEUhvufhndxRkwUhZ3Xa2voILmdJuCgg6my-tmKBYelURrMhSoyYP_XBXuMhGGPjpfsC84WHJCWsjBUGO5HL7wNS_SLYjcvVfiPWPO8dEQjkByJ7VxrzXnr-c_UVofwEDrCr0zhHHFxugg-izTslik0Xd2cCDPg3F5C0VPaiMeMgO7tIIZB42PIlSdk0r3FnFcOBQDEy_dRT_bpyNZvGr06EQ.jpg",
    "city": "world",
    "kind": "hackathon",
    "title": "хакатон «Общественная безопасность 2026» с призовым фондом 45 млн сумов",
@@ -457,7 +386,7 @@
    "source": "thinkstepp",
    "postUrl": "https://t.me/thinkstepp/561",
    "published": "2026-12-22T15:55:19+00:00",
-   "image": "https://cdn4.telesco.pe/file/YcZ63E9c8TeqvlP8Agk0h7lYF0QMXZnszporX8UBXN-LTFebolEX2RrxnT1FKEOLNLycahKqzKBBzkdTCfJvPU2txejamHpKwD3Ux7lTdNaqMKixH7PwN-q778NrvJZ6rE3FuYPl3d9fABIoRGhYMEH6Czuk3QetpX_NL_wMV_vrA22m9_YKyOYdN0ZC8FgAdOEyR5R9qs8Ep3AUdDc7nD81-ENCunPspPkLwp_XgZGaFke2uWmPM1A4Psq2tsF3rNGlKGbGmLRfP5xCuEzL7CAO55OmC9q2hAfI6Y0ElHOqWzFEy65pDJCQlvm6_yn3FfQo_pdQZfRWKky6hjH0Fg.jpg",
+   "image": "https://cdn4.telesco.pe/file/QqoneL_06wLJgd35a8eq8BzEAMogVSTzLRpqXL11-gyxvfrny8O6pvFalREOwxQL_ejaDbbMYGz1vL1h4Uw9GtjviTuTg_FtzoFDxzpiRUfypAFdynScZTw23mj6ovxh4LJ_zupt0neXGGa8KESl5CYN_wEaZPQKkI7-9SfwlurHI-JypurXZzicFhcLwG8EEQzm15LZ9br-3JEQJw9ZOXU6If_Ry4JbWNJAdgwwIiHDcxuU2B-extv4pZQVbUfXnG_1XA3rneQ6slXDUQLq69xRMtX6D8uycS2M8toyiRmhOy-vRBz3F8eNocbEByazXcafc7hcNAaF8YOD7h8X0w.jpg",
    "city": "online",
    "kind": "competition",
    "title": "Essay Prize от Yale Review of International Studies x Lumiere Education: конкурс эссе по международным…",
@@ -560,7 +489,7 @@
    "source": "muncentralasia",
    "postUrl": "https://t.me/muncentralasia/394",
    "published": "2026-12-23T17:35:18+00:00",
-   "image": "https://cdn4.telesco.pe/file/G6vnejNLjZt2JLQA7UOKJ7YSU901Jqb5hTzrRMLxC99Zw-Wn90xudroopRKCnUE4VKU68Kx89FES4gL9DILeRERL9kLgnUucB2lqOIyDQV45IO9hR8YsOZ0vdjAwUsz-nwRdbCWvvJxLojuiw9FYEVclHX5hiH5ibjQDoJ5b440x3SBoGZFDL1rpZ4k2M0fe4HurRtPd-S0wOWP5XhLV2sY5KAsOLE4jv53t1Hf3TDbQJu-gFKK2R04xJQ5QDObQhcmk2gGZg0CZ1-Cqex6a0u66rn4eiamK9vJrfesXAMxDKCBdP__5RPGFgQlb-4XN821K5SZm0wSGDrkBemcRlw.jpg",
+   "image": "https://cdn4.telesco.pe/file/KIyHsqTyqzF84y2CIM7A1m__vXoFLH0VCqPqjUP4xrKTyNJ2ygilfPkuFzGcMXnSlTmQ79yFOxhGK5QuDNtCKdqcONq9vfQ_o_6feRHM_NFIgxbEuWk6AJaGfSvMFBPz4mng_g0UfxMY25fGbOiLAq7Z2Dvwcddk5epBicTEi6ukAqnH-yh79A-tmFXGzGqPqQ7cIopDNv9U9PN28HCYHtxQc_cQl4raHo0T_yE_jBpgPHLSbmMQORGr2mVUxKOFGQQ_3OWvGptFsdo1iQL2ePOpzn4qecpGR60iYPS6uuOGBKiRQNo6WisJAVcaw70mVOHJhg4JuK6qRMgPyXA_-w.jpg",
    "city": "world",
    "kind": "mun",
    "title": "MUS X AYA MUN | REFERRAL PROGRAM",
@@ -641,7 +570,7 @@
    "url": "https://t.me/s/joinyouthuz",
    "ok": true,
    "posts": 36,
-   "found": 1
+   "found": 0
   },
   {
    "name": "@thinkstepp",
@@ -655,7 +584,7 @@
    "url": "https://t.me/s/jasa_project",
    "ok": true,
    "posts": 30,
-   "found": 2
+   "found": 1
   },
   {
    "name": "@wydaopportunities",
